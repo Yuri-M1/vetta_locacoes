@@ -82,6 +82,10 @@ select throws_ok(format($$select public.contract_template_publish(%L)$$, pg_temp
 
 select pg_temp.login('00000000-0000-0000-0000-0000000005a1');
 select throws_ok($$update public.contract_templates set name = 'Alterado' where version = 1$$, 'P0001', null, 'modelo publicado é imutável');
+-- Rascunhos criados por migrations posteriores (ex.: modelo para locador PF) não interferem neste teste.
+select pg_temp.logout();
+delete from public.contract_templates where published_at is null;
+select pg_temp.login('00000000-0000-0000-0000-0000000005a1');
 select lives_ok(format($$select public.contract_template_new_draft(%L)$$, pg_temp.tpl()), 'admin cria rascunho a partir do atual');
 select throws_ok(format($$select public.contract_template_new_draft(%L)$$, pg_temp.tpl()), 'P0001', null, 'só um rascunho por vez');
 select throws_ok($$update public.contract_templates set clauses = '[]' where published_at is null$$, '23514', null, 'rascunho precisa de cláusulas');

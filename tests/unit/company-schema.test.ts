@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { companySettingsSchema, type CompanySettingsInput } from '@/schemas/company'
 
 const base: CompanySettingsInput = {
+  person_type: 'pj', cpf: '', rg: '', rg_issuer: '', nationality: '', marital_status: '', profession: '',
   legal_name: 'Vetta Global Ltda', trade_name: '', cnpj: '11.222.333/0001-81', state_registration: '', municipal_registration: '',
   email: '', phone: '', whatsapp: '', website: '', address_zip: '', address_street: '', address_number: '', address_complement: '',
   address_district: '', address_city: '', address_state: '', bank_name: '', bank_code: '', bank_agency: '', bank_account: '',
@@ -29,6 +30,18 @@ describe('schema de dados da empresa', () => {
     expect(companySettingsSchema.safeParse({ ...base, grace_days: '31' }).success).toBe(false)
     expect(companySettingsSchema.safeParse({ ...base, expiry_alert_days: '0' }).success).toBe(false)
     expect(companySettingsSchema.safeParse({ ...base, expiry_alert_days: '121' }).success).toBe(false)
+  })
+  it('locador pessoa física exige CPF; pessoa jurídica exige CNPJ', () => {
+    const pf = companySettingsSchema.safeParse({ ...base, person_type: 'pf', cnpj: '', cpf: '529.982.247-25', marital_status: 'casado' })
+    expect(pf.success).toBe(true)
+    if (pf.success) {
+      expect(pf.data.cpf).toBe('52998224725')
+      expect(pf.data.cnpj).toBeNull()
+      expect(pf.data.marital_status).toBe('casado')
+    }
+    expect(companySettingsSchema.safeParse({ ...base, person_type: 'pf', cnpj: '', cpf: '' }).success).toBe(false)
+    expect(companySettingsSchema.safeParse({ ...base, person_type: 'pf', cpf: '123.456.789-00' }).success).toBe(false)
+    expect(companySettingsSchema.safeParse({ ...base, cnpj: '' }).success).toBe(false)
   })
   it('exige tipo e chave Pix juntos', () => {
     const r = companySettingsSchema.safeParse({ ...base, pix_key: 'financeiro@vetta.com.br' })

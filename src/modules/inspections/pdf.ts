@@ -18,7 +18,7 @@ export type InspectionPdfInput = {
   number: string
   kind: InspectionKind
   status: InspectionStatus
-  company: { name: string; cnpj: string | null; contact: string | null }
+  company: { name: string; document: string | null; contact: string | null }
   performedAt: string // já formatado (Brasília)
   rental: string
   contract: string | null
@@ -79,7 +79,7 @@ export async function renderInspectionPdf(v: InspectionPdfInput): Promise<Buffer
   if (img) doc.image(img, left, top, { width: 110 })
   doc.font('Helvetica-Bold').fontSize(9).fillColor(NAVY).text(v.company.name, left + 140, top + 2, { width: width - 140, align: 'right' })
   doc.font('Helvetica').fontSize(8).fillColor(MUTED)
-  if (v.company.cnpj) doc.text(`CNPJ ${v.company.cnpj}`, { width: width - 140, align: 'right' })
+  if (v.company.document) doc.text(v.company.document, { width: width - 140, align: 'right' })
   if (v.company.contact) doc.text(v.company.contact, { width: width - 140, align: 'right' })
   doc.y = Math.max(doc.y, top + 36) + 8
   doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(1.5).strokeColor(GOLD).stroke()

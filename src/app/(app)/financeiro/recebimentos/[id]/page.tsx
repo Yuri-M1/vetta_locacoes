@@ -39,7 +39,7 @@ export default async function ReceiptPage({ params }: PageProps<'/financeiro/rec
             <p className="text-lg font-semibold">{r.company.name}</p>
             <div className="text-xs text-muted-foreground">
               {r.company.tradeName && <p>{r.company.tradeName}</p>}
-              {r.company.cnpj && <p>CNPJ {r.company.cnpj}</p>}
+              {r.company.document && <p>{r.company.document}</p>}
               {r.company.address && <p>{r.company.address}</p>}
               {r.company.contact && <p>{r.company.contact}</p>}
             </div>
@@ -69,7 +69,7 @@ export default async function ReceiptPage({ params }: PageProps<'/financeiro/rec
           <p>{r.place}</p>
           <div className="mx-auto mt-8 w-64 border-t border-foreground pt-2 text-center text-sm">
             <p className="font-semibold">{r.company.name}</p>
-            {r.company.cnpj && <p className="text-xs text-muted-foreground">CNPJ {r.company.cnpj}</p>}
+            {r.company.document && <p className="text-xs text-muted-foreground">{r.company.document}</p>}
           </div>
           <p className="text-xs text-muted-foreground">{r.registered}</p>
         </CardContent>

@@ -45,7 +45,7 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
   if (img) doc.image(img, left, top, { width: 120 })
   doc.font('Helvetica-Bold').fontSize(9).fillColor(NAVY).text(v['locador.razao_social'], left + 150, top + 2, { width: width - 150, align: 'right' })
   doc.font('Helvetica').fontSize(8).fillColor(MUTED)
-    .text(`CNPJ ${v['locador.cnpj']}`, { width: width - 150, align: 'right' })
+    .text(v['locador.documento'], { width: width - 150, align: 'right' })
     .text(v['locador.contato'], { width: width - 150, align: 'right' })
   doc.y = Math.max(doc.y, top + 40) + 10
   doc.moveTo(left, doc.y).lineTo(left + width, doc.y).lineWidth(1.5).strokeColor(GOLD).stroke()
@@ -116,7 +116,7 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
     doc.font('Helvetica').fontSize(8).fillColor(MUTED).text(`${role}${doc2 ? ` · ${doc2}` : ''}`, x, doc.y, { width: colW, align: 'center' })
   }
   let y = doc.y
-  sign(left, y, v['locador.razao_social'], 'LOCADORA', `CNPJ ${v['locador.cnpj']}`)
+  sign(left, y, v['locador.razao_social'], 'LOCADORA', v['locador.documento'])
   sign(left + colW + 40, y, v['locatario.nome'], 'LOCATÁRIO', `CPF ${v['locatario.cpf']}`)
   doc.y = y + 70
   y = doc.y

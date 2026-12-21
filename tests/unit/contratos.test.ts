@@ -39,6 +39,7 @@ const source = (): ContractSource => ({
     chassis: null, manufacture_year: 2024, model_year: 2025, has_insurance: true, insurer: 'Seguradora X', insurance_policy_number: '987',
   },
   company: {
+    person_type: 'pj', cpf: null, rg: null, rg_issuer: null, nationality: null, marital_status: null, profession: null,
     legal_name: 'Vetta Locações Ltda.', cnpj: '11222333000181', phone: '+551130000000', whatsapp: null, email: 'contato@vetta.com.br',
     address_street: 'Av. Paulista', address_number: '1000', address_complement: 'sala 101', address_district: 'Bela Vista',
     address_city: 'São Paulo', address_state: 'SP', address_zip: '01310100', contract_jurisdiction: null, grace_days: 3,
@@ -104,6 +105,10 @@ describe('valores do contrato', () => {
     if (!r.ok) return
     const v = r.values
     expect(v['locador.cnpj']).toBe('11.222.333/0001-81')
+    expect(v['locador.documento']).toBe('CNPJ 11.222.333/0001-81')
+    expect(v['locador.qualificacao']).toBe(
+      'pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 11.222.333/0001-81, com sede em Av. Paulista, 1000, sala 101, Bela Vista, São Paulo/SP, CEP 01310-100',
+    )
     expect(v['locador.dados_pagamento']).toBe(', chave Pix (CNPJ) 11.222.333/0001-81')
     expect(v['locador.foro']).toBe('São Paulo/SP')
     expect(v['locatario.cpf']).toBe('529.982.247-25')
@@ -131,6 +136,31 @@ describe('valores do contrato', () => {
     const text = renderClauses(seededTemplate(), r.values).map((c) => c.text).join('\n')
     expect(text).not.toMatch(/\{\{|undefined|null/)
     expect(text).toContain('João da Silva')
+  })
+
+  it('locador pessoa física: CPF e qualificação pessoal', () => {
+    const s = source()
+    Object.assign(s.company, {
+      person_type: 'pf', legal_name: 'Maria Souza', cnpj: null, cpf: '52998224725', rg: '12.345.678-9', rg_issuer: 'SSP/SP',
+      nationality: 'brasileira', marital_status: 'casado', profession: 'empresária',
+    })
+    const r = buildContractValues(s)
+    if (!r.ok) throw new Error(r.missing.join('; '))
+    expect(r.values['locador.documento']).toBe('CPF 529.982.247-25')
+    expect(r.values['locador.qualificacao']).toBe(
+      'brasileira, casado(a), empresária, portador(a) do RG nº 12.345.678-9 (SSP/SP), inscrito(a) no CPF sob o nº 529.982.247-25, residente e domiciliado(a) em Av. Paulista, 1000, sala 101, Bela Vista, São Paulo/SP, CEP 01310-100',
+    )
+    const v2 = seededTemplate().map((c) => ({
+      ...c, text: c.text.replace('inscrita no CNPJ sob o nº {{locador.cnpj}}, com sede em {{locador.endereco}}', '{{locador.qualificacao}}'),
+    }))
+    const text = renderClauses(v2, r.values).map((c) => c.text).join('\n')
+    expect(text).toContain('LOCADORA: Maria Souza, brasileira, casado(a)')
+    expect(text).not.toMatch(/inscrita no CNPJ|\{\{/)
+
+    s.company.cpf = null
+    const missing = buildContractValues(s)
+    expect(missing.ok).toBe(false)
+    if (!missing.ok) expect(missing.missing.join(' ')).toMatch(/CPF do locador/)
   })
 
   it('lista o que falta em vez de gerar contrato incompleto', () => {

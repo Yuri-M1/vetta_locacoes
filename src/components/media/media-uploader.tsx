@@ -7,10 +7,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/forms/native-select'
-import { createClient } from '@/lib/supabase/client'
-import { processFile, UnsupportedFileError } from '@/lib/media/process-file'
-import { MAX_UPLOAD_BYTES, MEDIA_TARGETS, type MediaTarget } from '@/modules/media/config'
-import { registerMediaAction } from '@/modules/media/actions'
+import { uploadErrorMessage, uploadMediaFile } from '@/lib/media/upload'
+import { isImageOnlyKind, MEDIA_TARGETS, type MediaTarget } from '@/modules/media/config'
 
 type MediaUploaderProps = {
   target: MediaTarget
@@ -33,43 +31,14 @@ export function MediaUploader({ target, parentId, kinds, kind, onKindChange, onU
 
   async function upload(files: FileList | null) {
     if (!files?.length) return
-    const supabase = createClient()
     let sent = 0
     for (const [index, file] of Array.from(files).entries()) {
       setBusy(files.length > 1 ? `Enviando ${index + 1} de ${files.length}…` : 'Enviando…')
       try {
-        if (file.size > 40 * 1024 * 1024) throw new UnsupportedFileError('Arquivo muito grande (máx. 40 MB antes da compressão).')
-        const processed = await processFile(file, cfg.acceptsPdf)
-        if (processed.main.size > MAX_UPLOAD_BYTES) throw new UnsupportedFileError('O arquivo final passa de 10 MB.')
-
-        const uuid = crypto.randomUUID()
-        const prefix = cfg.pathPrefix(parentId, kind)
-        const path = `${prefix}${uuid}.${processed.extension}`
-        const thumbPath = processed.thumb ? `${prefix}${uuid}.thumb.jpg` : null
-
-        const bucket = supabase.storage.from(cfg.bucket)
-        const { error: upError } = await bucket.upload(path, processed.main, { contentType: processed.mimeType, upsert: false })
-        if (upError) throw new Error(upError.message)
-        if (processed.thumb && thumbPath) {
-          await bucket.upload(thumbPath, processed.thumb, { contentType: 'image/jpeg', upsert: false })
-        }
-
-        const result = await registerMediaAction({
-          target,
-          parentId,
-          kind,
-          path,
-          thumbPath,
-          fileName: file.name.slice(0, 255) || null,
-          mimeType: processed.mimeType,
-          sizeBytes: processed.main.size,
-          sha256: processed.sha256,
-          caption: withCaption ? caption || null : null,
-        })
-        if (!result.ok) throw new UnsupportedFileError(result.error)
+        await uploadMediaFile({ target, parentId, kind, file, caption: withCaption ? caption || null : null })
         sent++
       } catch (error) {
-        toast.error(error instanceof UnsupportedFileError ? error.message : 'Falha no envio. Verifique a conexão e tente novamente.')
+        toast.error(uploadErrorMessage(error))
       }
     }
     setBusy(null)
@@ -80,7 +49,8 @@ export function MediaUploader({ target, parentId, kinds, kind, onKindChange, onU
     }
   }
 
-  const accept = cfg.acceptsPdf ? 'image/*,application/pdf' : 'image/*'
+  const imageOnly = isImageOnlyKind(target, kind)
+  const accept = imageOnly ? 'image/*' : 'image/*,application/pdf'
 
   return (
     <div className="grid gap-3 rounded-xl border border-dashed border-border p-4">
@@ -111,11 +81,13 @@ export function MediaUploader({ target, parentId, kinds, kind, onKindChange, onU
           {busy ? <Loader2 className="animate-spin" /> : <Camera />} Câmera
         </Button>
         <Button type="button" variant="outline" disabled={Boolean(busy)} onClick={() => galleryRef.current?.click()}>
-          <ImagePlus /> {cfg.acceptsPdf ? 'Galeria/PDF' : 'Galeria'}
+          <ImagePlus /> {imageOnly ? 'Galeria' : 'Galeria/PDF'}
         </Button>
       </div>
       <p className="text-xs text-muted-foreground" aria-live="polite">
-        {busy ?? 'As fotos são compactadas no aparelho antes do envio. Arquivos ficam em área privada.'}
+        {busy ?? (imageOnly && cfg.acceptsPdf
+          ? `${kinds[kind] ?? 'Este tipo'} aceita apenas fotos (JPG ou PNG). Arquivos ficam em área privada.`
+          : 'As fotos são compactadas no aparelho antes do envio. Arquivos ficam em área privada.')}
       </p>
     </div>
   )

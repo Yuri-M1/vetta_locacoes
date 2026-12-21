@@ -1,7 +1,7 @@
 'use client'
 
 import { useTransition } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
@@ -13,8 +13,10 @@ import { SubmitButton } from '@/components/forms/submit-button'
 import { applyFieldErrors } from '@/lib/forms'
 import { formatCep, lookupCep, UFS } from '@/lib/br/cep'
 import { formatCnpj, formatDocument } from '@/lib/br/cnpj'
+import { formatCpf } from '@/lib/br/cpf'
+import { MARITAL_STATUS } from '@/lib/labels'
 import { formatPhone, maskPhone } from '@/lib/br/phone'
-import { BANK_ACCOUNT_TYPES, PIX_KEY_TYPES, companySettingsSchema, type CompanySettingsData, type CompanySettingsInput } from '@/schemas/company'
+import { BANK_ACCOUNT_TYPES, PERSON_TYPES, PIX_KEY_TYPES, companySettingsSchema, type CompanySettingsData, type CompanySettingsInput } from '@/schemas/company'
 import { updateCompanySettingsAction } from '@/modules/settings/actions'
 import type { Database } from '@/types/database'
 
@@ -24,9 +26,16 @@ const pct = (n: number) => n.toFixed(2).replace('.', ',')
 
 function toFormValues(s: Settings): CompanySettingsInput {
   return {
+    person_type: s.person_type === 'pf' ? 'pf' : 'pj',
     legal_name: s.legal_name ?? '',
     trade_name: s.trade_name ?? '',
     cnpj: s.cnpj ? formatCnpj(s.cnpj) : '',
+    cpf: s.cpf ? formatCpf(s.cpf) : '',
+    rg: s.rg ?? '',
+    rg_issuer: s.rg_issuer ?? '',
+    nationality: s.nationality ?? '',
+    marital_status: s.marital_status ?? '',
+    profession: s.profession ?? '',
     state_registration: s.state_registration ?? '',
     municipal_registration: s.municipal_registration ?? '',
     email: s.email ?? '',
@@ -64,8 +73,10 @@ export function CompanyForm({ settings }: { settings: Settings }) {
     defaultValues: toFormValues(settings),
     mode: 'onBlur',
   })
-  const { register, formState: { errors, isDirty } } = form
+  const { register, control, formState: { errors, isDirty } } = form
   const err = (k: keyof CompanySettingsInput) => errors[k]?.message
+  const personType = useWatch({ control, name: 'person_type' })
+  const pf = personType === 'pf'
 
   async function fillAddress(cep: string) {
     const address = await lookupCep(cep)
@@ -95,22 +106,55 @@ export function CompanyForm({ settings }: { settings: Settings }) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
-      <FormSection title="Identificação">
-        <FormField id="legal_name" label="Razão social" required error={err('legal_name')} className="sm:col-span-2">
-          <Input autoComplete="organization" {...register('legal_name')} />
+      <FormSection title="Identificação" description="Quem aluga os veículos (a LOCADORA nos contratos): empresa com CNPJ ou pessoa física com CPF.">
+        <FormField id="person_type" label="Tipo de locador" required error={err('person_type')} className="sm:col-span-2">
+          <NativeSelect {...register('person_type')}>
+            {Object.entries(PERSON_TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </NativeSelect>
         </FormField>
-        <FormField id="trade_name" label="Nome fantasia" error={err('trade_name')}>
+        <FormField id="legal_name" label={pf ? 'Nome completo' : 'Razão social'} required error={err('legal_name')} className="sm:col-span-2">
+          <Input autoComplete={pf ? 'name' : 'organization'} {...register('legal_name')} />
+        </FormField>
+        <FormField id="trade_name" label="Nome fantasia" error={err('trade_name')} hint={pf ? 'Opcional: nome usado no sistema e nos recibos.' : undefined}>
           <Input {...register('trade_name')} />
         </FormField>
-        <FormField id="cnpj" label="CNPJ" required error={err('cnpj')} hint="Aceita o formato alfanumérico.">
-          <MaskedInput mask={formatCnpj} autoCapitalize="characters" placeholder="00.000.000/0000-00" {...register('cnpj')} />
-        </FormField>
-        <FormField id="state_registration" label="Inscrição estadual" error={err('state_registration')}>
-          <Input {...register('state_registration')} />
-        </FormField>
-        <FormField id="municipal_registration" label="Inscrição municipal" error={err('municipal_registration')}>
-          <Input {...register('municipal_registration')} />
-        </FormField>
+        {pf ? (
+          <>
+            <FormField id="cpf" label="CPF" required error={err('cpf')}>
+              <MaskedInput mask={formatCpf} inputMode="numeric" placeholder="000.000.000-00" {...register('cpf')} />
+            </FormField>
+            <FormField id="rg" label="RG" error={err('rg')}>
+              <Input {...register('rg')} />
+            </FormField>
+            <FormField id="rg_issuer" label="Órgão emissor do RG" error={err('rg_issuer')} hint="Ex.: SSP/SP">
+              <Input autoCapitalize="characters" {...register('rg_issuer')} />
+            </FormField>
+            <FormField id="nationality" label="Nacionalidade" error={err('nationality')} hint="Ex.: brasileiro(a)">
+              <Input {...register('nationality')} />
+            </FormField>
+            <FormField id="marital_status" label="Estado civil" error={err('marital_status')}>
+              <NativeSelect {...register('marital_status')}>
+                <option value="">Não informado</option>
+                {Object.entries(MARITAL_STATUS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </NativeSelect>
+            </FormField>
+            <FormField id="profession" label="Profissão" error={err('profession')}>
+              <Input {...register('profession')} />
+            </FormField>
+          </>
+        ) : (
+          <>
+            <FormField id="cnpj" label="CNPJ" required error={err('cnpj')} hint="Aceita o formato alfanumérico.">
+              <MaskedInput mask={formatCnpj} autoCapitalize="characters" placeholder="00.000.000/0000-00" {...register('cnpj')} />
+            </FormField>
+            <FormField id="state_registration" label="Inscrição estadual" error={err('state_registration')}>
+              <Input {...register('state_registration')} />
+            </FormField>
+            <FormField id="municipal_registration" label="Inscrição municipal" error={err('municipal_registration')}>
+              <Input {...register('municipal_registration')} />
+            </FormField>
+          </>
+        )}
       </FormSection>
 
       <FormSection title="Contato">

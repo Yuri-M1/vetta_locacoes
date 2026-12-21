@@ -24,7 +24,7 @@ export function MaintenanceAlerts({ alerts, showVehicle = true, limit }: { alert
     <ul className="grid gap-2">
       {shown.map((a) => (
         <li key={`${a.vehicle_id}-${a.category_id}`}>
-          <Link href={`/manutencao/nova?veiculo=${a.vehicle_id}&categoria=${a.category_id}`}
+          <Link href={a.planned_id ? `/manutencao/previstas/${a.planned_id}` : `/manutencao/nova?veiculo=${a.vehicle_id}&categoria=${a.category_id}`}
             className="flex items-start justify-between gap-3 rounded-xl bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10 hover:bg-secondary/50">
             <span className="min-w-0">
               <span className="block text-sm font-medium">
@@ -32,6 +32,7 @@ export function MaintenanceAlerts({ alerts, showVehicle = true, limit }: { alert
                 {showVehicle && a.vehicle && <> · <span className="font-mono">{formatPlate(a.vehicle.plate)}</span> <span className="text-muted-foreground">{a.vehicle.brand} {a.vehicle.model}</span></>}
               </span>
               <span className="block text-xs text-muted-foreground">{detail(a)} · atual {km(a.odometer_km)}</span>
+              {a.planned_date && <span className="block text-xs font-medium">Agendada para {formatDate(a.planned_date)}</span>}
             </span>
             <StatusBadge {...MAINTENANCE_ALERT_STATE[a.state]} />
           </Link>

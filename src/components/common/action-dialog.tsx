@@ -23,7 +23,7 @@ export function DialogField({ name, label, required, hint, children }: { name: s
 }
 
 /** Diálogo com formulário que chama uma Server Action, mostra erros e atualiza a página ao concluir. */
-export function ActionDialog({ title, description, submitLabel, destructive, onClose, action, children, extra }: {
+export function ActionDialog({ title, description, submitLabel, destructive, onClose, action, children, extra, redirectTo }: {
   title: string
   description?: string
   submitLabel: string
@@ -32,6 +32,8 @@ export function ActionDialog({ title, description, submitLabel, destructive, onC
   action: (fd: FormData) => Promise<ActionResult<unknown>>
   children: React.ReactNode
   extra?: React.ReactNode
+  /** Navega para este endereço ao concluir (ex.: o registro deixou de existir). */
+  redirectTo?: string
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -49,6 +51,7 @@ export function ActionDialog({ title, description, submitLabel, destructive, onC
       }
       toast.success(r.message)
       onClose()
+      if (redirectTo) router.push(redirectTo)
       router.refresh()
     })
   }

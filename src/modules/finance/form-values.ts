@@ -1,9 +1,24 @@
 import { toMoneyInput } from '@/lib/br/money'
-import type { ExpenseInput } from '@/schemas/finance'
+import type { ExpenseInput, RecurrenceInput } from '@/schemas/finance'
 import type { Database } from '@/types/database'
 
 // Fora dos módulos 'use client': usado pelas páginas (servidor).
 type ExpenseRow = Database['public']['Tables']['expenses']['Row']
+type RecurrenceRow = Database['public']['Tables']['expense_recurrences']['Row']
+
+export function emptyRecurrence(today: string, vehicleId = ''): RecurrenceInput {
+  return {
+    category: '' as RecurrenceInput['category'], vehicle_id: vehicleId, description: '', amount: '', frequency: 'mensal' as RecurrenceInput['frequency'],
+    start_date: today, end_date: '', payment_method: '', supplier: '', notes: '',
+  }
+}
+
+export function recurrenceToForm(r: RecurrenceRow): RecurrenceInput {
+  return {
+    category: r.category, vehicle_id: r.vehicle_id ?? '', description: r.description, amount: toMoneyInput(r.amount), frequency: r.frequency,
+    start_date: r.start_date, end_date: r.end_date ?? '', payment_method: r.payment_method ?? '', supplier: r.supplier ?? '', notes: r.notes ?? '',
+  }
+}
 
 export function emptyExpense(today: string, vehicleId = ''): ExpenseInput {
   return {

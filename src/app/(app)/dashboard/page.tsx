@@ -121,7 +121,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
   if (setup) {
     const [{ data: company }, { count: usersCount }] = setup
     steps = [
-      { label: 'Razão social e CNPJ', done: Boolean(company?.legal_name && company?.cnpj), href: '/configuracoes/empresa' },
+      { label: 'Nome ou razão social e CPF/CNPJ', done: Boolean(company?.legal_name && (company.person_type === 'pf' ? company.cpf : company.cnpj)), href: '/configuracoes/empresa' },
       {
         label: 'Endereço da empresa',
         done: Boolean(company?.address_zip && company?.address_street && company?.address_city && company?.address_state),

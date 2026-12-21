@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { dbError, type ActionResult } from '@/lib/actions'
 import { formatDateTime, todayISO } from '@/lib/br/date'
 import { renderContractPdf } from './pdf'
-import { formatContractNumber, type Clause, type ContractValues } from './template'
+import { formatContractNumber, placeholdersIn, type Clause, type ContractValues } from './template'
 import { buildContractValues, type ContractSource } from './values'
 
 export type Supa = Awaited<ReturnType<typeof createClient>>
@@ -22,7 +22,7 @@ const RENTAL_COLUMNS = `id, number, status, start_date, expected_end_date, first
   vehicle:vehicles(brand, model, version, color, fuel, plate, renavam, chassis, manufacture_year, model_year, has_insurance,
     insurer, insurance_policy_number)`
 
-const COMPANY_COLUMNS = `legal_name, cnpj, phone, whatsapp, email, address_street, address_number, address_complement,
+const COMPANY_COLUMNS = `person_type, legal_name, cnpj, cpf, rg, rg_issuer, nationality, marital_status, profession, phone, whatsapp, email, address_street, address_number, address_complement,
   address_district, address_city, address_state, address_zip, contract_jurisdiction, grace_days, pix_key, pix_key_type,
   bank_name, bank_code, bank_agency, bank_account, bank_holder_name`
 
@@ -63,6 +63,14 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
     supabase.from('contracts').select('id, status, versions:contract_versions!contract_versions_contract_id_fkey(version)').eq('rental_id', rentalId).maybeSingle(),
   ])
   if (!template) return { ok: false, error: 'Nenhum modelo de contrato publicado. Publique um modelo em Configurações > Contratos.' }
+  const clauses = template.clauses as Clause[]
+  if (loaded.source.company.person_type === 'pf' && clauses.some((c) => placeholdersIn(`${c.title}\n${c.text}`).includes('locador.cnpj'))) {
+    return {
+      ok: false,
+      error: 'O locador está cadastrado como pessoa física, mas o modelo de contrato vigente usa o CNPJ da locadora. '
+        + 'Em Configurações > Contratos, publique o modelo que usa a qualificação da locadora ({{locador.qualificacao}}).',
+    }
+  }
   if (contract?.status === 'assinado') {
     return { ok: false, error: 'O contrato desta locação já foi assinado. Cancele-o antes de gerar uma nova versão.' }
   }
@@ -75,7 +83,7 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
     pdf = await renderContractPdf({
       number,
       version,
-      clauses: template.clauses as Clause[],
+      clauses,
       values: built.values,
       legalReviewed: template.legal_reviewed,
       templateVersion: template.version,

@@ -17,7 +17,7 @@ export async function renderReceiptPdf(r: Receipt, generated: string): Promise<B
   doc.font('Helvetica-Bold').fontSize(15).fillColor(NAVY).text(r.company.name, left, 56, { width })
   doc.font('Helvetica').fontSize(9).fillColor(MUTED)
   if (r.company.tradeName) doc.text(r.company.tradeName, { width })
-  if (r.company.cnpj) doc.text(`CNPJ ${r.company.cnpj}`, { width })
+  if (r.company.document) doc.text(r.company.document, { width })
   if (r.company.address) doc.text(r.company.address, { width })
   if (r.company.contact) doc.text(r.company.contact, { width })
   doc.moveDown(0.6)
@@ -56,7 +56,7 @@ export async function renderReceiptPdf(r: Receipt, generated: string): Promise<B
   doc.moveTo(sx, doc.y).lineTo(sx + 240, doc.y).lineWidth(0.7).strokeColor(NAVY).stroke()
   doc.moveDown(0.4)
   doc.font('Helvetica-Bold').fontSize(10).text(r.company.name, left, doc.y, { width, align: 'center' })
-  if (r.company.cnpj) doc.font('Helvetica').fontSize(9).fillColor(MUTED).text(`CNPJ ${r.company.cnpj}`, { width, align: 'center' })
+  if (r.company.document) doc.font('Helvetica').fontSize(9).fillColor(MUTED).text(r.company.document, { width, align: 'center' })
 
   doc.moveDown(2)
   doc.font('Helvetica').fontSize(8).fillColor(MUTED).text(r.registered, left, doc.y, { width })

@@ -30,9 +30,12 @@ import { PeriodFilter } from '@/components/common/period-filter'
 import { FinanceSnapshot } from '@/components/finance/finance-snapshot'
 import { MaintenanceAlerts } from '@/components/maintenance/maintenance-alerts'
 import { MaintenanceList } from '@/components/maintenance/maintenance-list'
-import { getFinanceSummary } from '@/modules/finance/queries'
-import { getMaintenanceAlerts, listMaintenance } from '@/modules/maintenance/records-queries'
-import { Plus } from 'lucide-react'
+import { PlannedList } from '@/components/maintenance/planned-list'
+import { ExpenseMiniList } from '@/components/finance/expense-mini-list'
+import { RecurrenceList } from '@/components/finance/recurrence-list'
+import { getFinanceSummary, listRecurrences, listVehicleExpenses } from '@/modules/finance/queries'
+import { getMaintenanceAlerts, listMaintenance, listPlannedMaintenance } from '@/modules/maintenance/records-queries'
+import { CalendarPlus, Plus, Repeat } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Veículo' }
 
@@ -54,7 +57,8 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
   // Demonstrativo: período da URL (vindo do dashboard ou do filtro da aba); padrão, últimos 12 meses.
   const finPeriod = parsePeriod({ periodo: firstParam(sp.periodo), de: firstParam(sp.de), ate: firstParam(sp.ate) }, todayISO(), '12m')
   const finQuery = new URLSearchParams({ periodo: finPeriod.preset, ...(finPeriod.preset === 'personalizado' ? { de: finPeriod.from, ate: finPeriod.to } : {}) })
-  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance] = await Promise.all([
+  const canExpenses = can(profile.role, 'finance.manage')
+  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance, planned, expenses, recurrences] = await Promise.all([
     getAlertDays(),
     supabase.from('vehicle_photos').select('thumb_path, storage_path').eq('vehicle_id', id).eq('kind', 'frontal')
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -63,6 +67,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
     getMaintenanceAlerts(id, ['vencida', 'proxima', 'sem_registro', 'ok']),
     listMaintenance({ page: 1, period: null, vehicleId: id }),
     canFinance ? getFinanceSummary(finPeriod, { vehicleId: id }) : Promise.resolve(null),
+    listPlannedMaintenance({ vehicleId: id }),
+    canExpenses ? listVehicleExpenses(id) : Promise.resolve(null),
+    canExpenses ? listRecurrences({ vehicleId: id }) : Promise.resolve([]),
   ])
   const reserved = v.status === 'disponivel' && rentals.some((r) => isOpenRental(r.status))
   const photoUrl = photo
@@ -184,8 +191,17 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
             <div className="grid gap-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm text-muted-foreground">Quilometragem atual: <span className="font-mono text-foreground">{v.odometer_km.toLocaleString('pt-BR')} km</span></p>
-                <Button asChild size="sm"><Link href={`/manutencao/nova?veiculo=${id}`}><Plus /> Registrar manutenção</Link></Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild size="sm" variant="outline"><Link href={`/manutencao/previstas/nova?veiculo=${id}`}><CalendarPlus /> Prever manutenção</Link></Button>
+                  <Button asChild size="sm"><Link href={`/manutencao/nova?veiculo=${id}`}><Plus /> Registrar manutenção</Link></Button>
+                </div>
               </div>
+              <section>
+                <h3 className="mb-2 text-sm font-semibold">Manutenções previstas</h3>
+                {planned.items.length
+                  ? <PlannedList items={planned.items} today={today} showVehicle={false} />
+                  : <p className="text-sm text-muted-foreground">Nenhuma manutenção futura registrada. Use “Prever manutenção” para lançar, por exemplo, a próxima troca de óleo e vê-la na previsão de despesas.</p>}
+              </section>
               {maintAlerts.length > 0 && (
                 <section>
                   <h3 className="mb-2 text-sm font-semibold">Plano preventivo</h3>
@@ -199,6 +215,37 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                 </div>
                 {maint.items.length ? <MaintenanceList items={maint.items} showVehicle={false} /> : <p className="text-sm text-muted-foreground">Nenhuma manutenção registrada.</p>}
               </section>
+              {expenses && (
+                <section className="grid gap-3" data-testid="vehicle-expenses">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-semibold">Outras despesas do veículo</h3>
+                      <p className="text-xs text-muted-foreground">Seguro, rastreador, IPVA, licenciamento e outros custos, pontuais ou recorrentes.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild size="sm" variant="outline"><Link href={`/financeiro/despesas/nova?veiculo=${id}&tipo=recorrente`}><Repeat /> Despesa recorrente</Link></Button>
+                      <Button asChild size="sm" variant="outline"><Link href={`/financeiro/despesas/nova?veiculo=${id}`}><Plus /> Despesa pontual</Link></Button>
+                    </div>
+                  </div>
+                  {recurrences.length > 0 && <RecurrenceList items={recurrences} showVehicle={false} />}
+                  {expenses.upcoming.length > 0 && (
+                    <div>
+                      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Próximas a pagar</h4>
+                      <ExpenseMiniList items={expenses.upcoming} today={today} />
+                    </div>
+                  )}
+                  {expenses.recent.length > 0 && (
+                    <div>
+                      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lançadas recentemente</h4>
+                      <ExpenseMiniList items={expenses.recent} today={today} />
+                    </div>
+                  )}
+                  {!recurrences.length && !expenses.upcoming.length && !expenses.recent.length && (
+                    <p className="text-sm text-muted-foreground">Nenhuma despesa vinculada a este veículo.</p>
+                  )}
+                  <Link href={`/financeiro/despesas?veiculo=${id}`} className="text-sm text-gold hover:underline">Ver todas as despesas do veículo</Link>
+                </section>
+              )}
             </div>
           ) },
           ...(finance ? [{ value: 'financeiro', label: 'Financeiro', content: (

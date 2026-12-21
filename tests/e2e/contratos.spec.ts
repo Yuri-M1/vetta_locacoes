@@ -196,6 +196,8 @@ test.describe('contratos', () => {
   test('administrador: modelos de contrato, rascunho com validação de campos e prévia', async ({ page }, testInfo) => {
     // Só existe um rascunho de modelo por vez: roda em um único projeto para não concorrer.
     test.skip(testInfo.project.name !== 'desktop', 'somente desktop')
+    // A migração 20261227000200 pode deixar um rascunho (modelo para locador PF); este teste parte sem rascunho.
+    await adminClient().from('contract_templates').delete().is('published_at', null)
     await login(page, USERS.admin)
     await gotoReady(page, '/configuracoes/contratos')
     await expect(page.getByText(/v1 · Contrato de locação/)).toBeVisible()

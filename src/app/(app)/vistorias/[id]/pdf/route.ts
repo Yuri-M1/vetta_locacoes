@@ -1,6 +1,6 @@
 import { requirePermission } from '@/lib/auth/session'
 import { createClient } from '@/lib/supabase/server'
-import { formatCnpj } from '@/lib/br/cnpj'
+import { lessorDocument } from '@/lib/company-document'
 import { formatCpf } from '@/lib/br/cpf'
 import { formatDateTime } from '@/lib/br/date'
 import { formatPhone } from '@/lib/br/phone'
@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: RouteContext<'/vistorias
 
   const supabase = await createClient()
   const [{ data: c }, delivery] = await Promise.all([
-    supabase.from('company_settings').select('legal_name, trade_name, cnpj, phone, email').eq('id', 1).maybeSingle(),
+    supabase.from('company_settings').select('person_type, legal_name, trade_name, cnpj, cpf, phone, email').eq('id', 1).maybeSingle(),
     i.kind === 'devolucao'
       ? supabase.from('inspections').select('id').eq('rental_id', i.rental_id).eq('vehicle_id', i.vehicle_id)
           .eq('kind', 'entrega').eq('status', 'concluida').maybeSingle()
@@ -50,7 +50,7 @@ export async function GET(request: Request, { params }: RouteContext<'/vistorias
     status: i.status,
     company: {
       name: c?.legal_name || c?.trade_name || 'Vetta Locações',
-      cnpj: c?.cnpj ? formatCnpj(c.cnpj) : null,
+      document: lessorDocument(c),
       contact: [c?.phone ? formatPhone(c.phone) : null, c?.email].filter(Boolean).join(' · ') || null,
     },
     performedAt: formatDateTime(i.performed_at),

@@ -6,7 +6,10 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/lib/auth/session'
 import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { isValidISODate } from '@/lib/periods'
-import { adjustmentSchema, depositSchema, expenseSchema, payPayableSchema, paymentSchema, reverseSchema } from '@/schemas/finance'
+import {
+  adjustmentSchema, depositSchema, endRecurrenceSchema, expenseSchema, payPayableSchema, paymentSchema, receivableDeleteSchema,
+  receivableEditSchema, recurrenceSchema, reverseSchema,
+} from '@/schemas/finance'
 import { cancelSchema } from '@/schemas/maintenance'
 
 const id = z.uuid()
@@ -70,6 +73,38 @@ export async function adjustReceivableAction(receivableId: string, input: unknow
   if (error) return dbError(error, 'Não foi possível registrar o ajuste.')
   refresh()
   return { ok: true, message: 'Ajuste registrado.' }
+}
+
+export async function updateReceivableAction(receivableId: string, input: unknown): Promise<ActionResult> {
+  await requirePermission('finance.manage')
+  if (!id.safeParse(receivableId).success) return { ok: false, error: 'Parcela inválida.' }
+  const parsed = receivableEditSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  const v = parsed.data
+  const { error } = await rpc('receivable_update', {
+    p_id: receivableId, p_due_date: v.due_date, p_rent: v.rent, p_fee: v.fee, p_discount: v.discount,
+    p_description: v.description, p_reason: v.reason,
+  })
+  if (error) return dbError(error, 'Não foi possível salvar a parcela.')
+  refresh()
+  return { ok: true, message: 'Parcela atualizada.' }
+}
+
+/** Exclui a parcela (ou a cancela, se houver recibos estornados/ajustes no histórico). */
+export async function deleteReceivableAction(receivableId: string, input: unknown): Promise<ActionResult<{ result: 'excluida' | 'cancelada' }>> {
+  await requirePermission('finance.manage')
+  if (!id.safeParse(receivableId).success) return { ok: false, error: 'Parcela inválida.' }
+  const parsed = receivableDeleteSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  const { data, error } = await rpc('receivable_delete', { p_id: receivableId, p_reason: parsed.data.reason })
+  if (error) return dbError(error, 'Não foi possível excluir a parcela.')
+  refresh()
+  const result = data === 'cancelada' ? 'cancelada' : 'excluida'
+  return {
+    ok: true,
+    message: result === 'excluida' ? 'Parcela excluída.' : 'Parcela excluída (mantida como cancelada por ter recibos estornados ou ajustes).',
+    data: { result },
+  }
 }
 
 export async function reversePaymentAction(paymentId: string, input: unknown): Promise<ActionResult> {
@@ -145,6 +180,40 @@ export async function updateExpenseAction(expenseId: string, input: unknown): Pr
   if (!data?.length) return { ok: false, error: 'Despesa não encontrada.' }
   refresh()
   return { ok: true, message: 'Despesa atualizada.' }
+}
+
+// --- Despesas recorrentes ---------------------------------------------------------
+
+/** Cria (id nulo) ou altera uma despesa recorrente; os lançamentos são gerados no banco. */
+export async function saveRecurrenceAction(recurrenceId: string | null, input: unknown): Promise<ActionResult<{ id: string }>> {
+  await requirePermission('finance.manage')
+  if (recurrenceId !== null && !id.safeParse(recurrenceId).success) return { ok: false, error: 'Recorrência inválida.' }
+  const parsed = recurrenceSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  const v = parsed.data
+  const { data, error } = await rpc('expense_recurrence_save', {
+    p_id: recurrenceId, p_category: v.category, p_vehicle: v.vehicle_id, p_description: v.description, p_amount: v.amount,
+    p_frequency: v.frequency, p_start: v.start_date, p_end: v.end_date, p_method: v.payment_method, p_supplier: v.supplier, p_notes: v.notes,
+  })
+  if (error) return dbError(error, 'Não foi possível salvar a despesa recorrente.')
+  refresh()
+  return {
+    ok: true,
+    message: recurrenceId ? 'Despesa recorrente atualizada. Os lançamentos futuros a pagar foram ajustados.' : 'Despesa recorrente criada. Os lançamentos dos próximos 12 meses foram gerados.',
+    data: { id: data as string },
+  }
+}
+
+export async function endRecurrenceAction(recurrenceId: string, input: unknown): Promise<ActionResult> {
+  await requirePermission('finance.manage')
+  if (!id.safeParse(recurrenceId).success) return { ok: false, error: 'Recorrência inválida.' }
+  const parsed = endRecurrenceSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  const { data, error } = await rpc('expense_recurrence_end', { p_id: recurrenceId, p_end: parsed.data.end_date })
+  if (error) return dbError(error, 'Não foi possível encerrar a recorrência.')
+  refresh()
+  const n = Number(data ?? 0)
+  return { ok: true, message: n ? `Recorrência encerrada. ${n} lançamento(s) futuro(s) cancelado(s).` : 'Recorrência encerrada.' }
 }
 
 export async function payExpenseAction(expenseId: string, input: unknown): Promise<ActionResult> {

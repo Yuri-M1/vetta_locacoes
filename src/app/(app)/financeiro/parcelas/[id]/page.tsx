@@ -42,7 +42,21 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
         eyebrow={`Locação ${formatRentalNumber(rental.number)}`}
         title={`${receivableLabel(r)} · vence ${formatDate(r.due_date)}`}
         description={driver.full_name}
-        actions={canManage ? <ReceivableActions receivable={{ id: r.id, status: r.status, balance_amount: Number(r.balance_amount) }} today={today} defaultMethod={rental.payment_method} /> : undefined}
+        actions={canManage ? (
+          <ReceivableActions receivable={{ id: r.id, status: r.status, balance_amount: Number(r.balance_amount) }} today={today} defaultMethod={rental.payment_method}
+            edit={{
+              rentalId: rental.id,
+              label: receivableLabel(r).toLowerCase(),
+              dueDate: r.due_date,
+              rent: Number(r.principal_amount),
+              fee: Number(r.fee_amount),
+              discount: Number(r.discount_amount),
+              description: r.description,
+              amountPaid: Number(r.amount_paid),
+              hasActivePayment: payments.some((p) => !p.reversed_at),
+              prorated: r.days < r.period_days ? `${r.days} de ${r.period_days} dias` : null,
+            }} />
+        ) : undefined}
       />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
@@ -51,6 +65,13 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
             <h2 className="text-sm font-semibold text-gold">Valores</h2>
             <StatusBadge {...RECEIVABLE_SITUATION[sit]} />
           </div>
+          {(Number(r.fee_amount) > 0 || Number(r.discount_amount) > 0) && (
+            <>
+              <AmountRow label="Aluguel" value={formatBRL(r.principal_amount)} />
+              {Number(r.fee_amount) > 0 && <AmountRow label="Taxas" value={formatBRL(r.fee_amount)} />}
+              {Number(r.discount_amount) > 0 && <AmountRow label="Desconto" value={formatBRL(-Number(r.discount_amount))} />}
+            </>
+          )}
           <AmountRow label="Valor da parcela" value={formatBRL(r.original_amount)} />
           {surcharges > 0 && <AmountRow label="Juros e multa" value={formatBRL(surcharges)} />}
           {extraDiscount > 0 && <AmountRow label="Descontos concedidos" value={formatBRL(-extraDiscount)} />}

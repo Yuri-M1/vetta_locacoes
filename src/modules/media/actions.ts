@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { requirePermission, requireProfile } from '@/lib/auth/session'
 import { dbError, type ActionResult } from '@/lib/actions'
-import { MAX_UPLOAD_BYTES, MEDIA_TARGETS, mediaParentPath, type MediaItem, type MediaTarget } from './config'
+import { isImageOnlyKind, MAX_UPLOAD_BYTES, MEDIA_TARGETS, mediaParentPath, type MediaItem, type MediaTarget } from './config'
 
 const SIGNED_URL_SECONDS = 600
 
@@ -37,7 +37,9 @@ export async function registerMediaAction(input: unknown): Promise<ActionResult<
   if (!parsed.success) return { ok: false, error: 'Dados do arquivo inválidos.' }
   const data = parsed.data
   const cfg = MEDIA_TARGETS[data.target]
-  if (data.mimeType === 'application/pdf' && !cfg.acceptsPdf) return { ok: false, error: 'Este campo aceita apenas imagens.' }
+  if (data.mimeType === 'application/pdf' && isImageOnlyKind(data.target, data.kind)) {
+    return { ok: false, error: data.kind === 'foto_perfil' ? 'A foto de perfil precisa ser uma imagem (JPG ou PNG), não PDF.' : 'Este campo aceita apenas imagens.' }
+  }
 
   const prefix = cfg.pathPrefix(data.parentId, data.kind)
   const validPath = (p: string) => p.startsWith(prefix) && FILE_NAME.test(p.slice(prefix.length))

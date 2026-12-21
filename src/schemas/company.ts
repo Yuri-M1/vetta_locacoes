@@ -1,7 +1,12 @@
 import { z } from 'zod'
+import { isValidCnpj, normalizeCnpj } from '@/lib/br/cnpj'
+import { isValidCpf } from '@/lib/br/cpf'
+import { MARITAL_STATUS } from '@/lib/labels'
 import {
-  intInRange, optionalCep, optionalCpfOrCnpj, optionalEmail, optionalPhone, optionalText, optionalUf, percent, requiredCnpj, requiredText,
+  intInRange, optionalCep, optionalCpfOrCnpj, optionalEmail, optionalPhone, optionalText, optionalUf, percent, requiredText,
 } from './common'
+
+export const PERSON_TYPES = { pj: 'Pessoa jurídica (CNPJ)', pf: 'Pessoa física (CPF)' } as const
 
 export const BANK_ACCOUNT_TYPES = { corrente: 'Conta corrente', poupanca: 'Poupança', pagamento: 'Conta de pagamento' } as const
 export const PIX_KEY_TYPES = { cpf: 'CPF', cnpj: 'CNPJ', email: 'E-mail', telefone: 'Telefone', aleatoria: 'Chave aleatória' } as const
@@ -14,9 +19,25 @@ const enumOrNull = <T extends Record<string, string>>(values: T, message: string
 
 export const companySettingsSchema = z
   .object({
-    legal_name: requiredText('a razão social', 200),
+    person_type: z.enum(['pj', 'pf'], { message: 'Selecione o tipo de pessoa.' }),
+    legal_name: requiredText('o nome ou a razão social', 200),
     trade_name: optionalText(120),
-    cnpj: requiredCnpj,
+    // Obrigatório conforme o tipo de pessoa (ver superRefine).
+    cnpj: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || isValidCnpj(v), 'CNPJ inválido.')
+      .transform((v) => (v === '' ? null : normalizeCnpj(v))),
+    cpf: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || isValidCpf(v), 'CPF inválido.')
+      .transform((v) => (v === '' ? null : v.replace(/\D/g, ''))),
+    rg: optionalText(30),
+    rg_issuer: optionalText(30),
+    nationality: optionalText(60),
+    marital_status: enumOrNull(MARITAL_STATUS, 'Estado civil inválido.'),
+    profession: optionalText(100),
     state_registration: optionalText(30),
     municipal_registration: optionalText(30),
     email: optionalEmail,
@@ -50,6 +71,8 @@ export const companySettingsSchema = z
     expiry_alert_days: intInRange('Antecedência dos alertas', 1, 120),
   })
   .superRefine((v, ctx) => {
+    if (v.person_type === 'pj' && !v.cnpj) ctx.addIssue({ code: 'custom', path: ['cnpj'], message: 'Informe o CNPJ.' })
+    if (v.person_type === 'pf' && !v.cpf) ctx.addIssue({ code: 'custom', path: ['cpf'], message: 'Informe o CPF.' })
     if ((v.pix_key_type === null) !== (v.pix_key === null)) {
       ctx.addIssue({ code: 'custom', path: [v.pix_key ? 'pix_key_type' : 'pix_key'], message: 'Informe o tipo e a chave Pix.' })
     }

@@ -9,8 +9,13 @@ type FieldDef = { label: string; example: string }
 
 /** Campos disponíveis no modelo. Chaves fora desta lista são recusadas ao salvar o modelo. */
 export const CONTRACT_FIELDS = {
-  'locador.razao_social': { label: 'Razão social da locadora', example: 'Vetta Locações de Veículos Ltda.' },
-  'locador.cnpj': { label: 'CNPJ da locadora', example: '12.345.678/0001-95' },
+  'locador.razao_social': { label: 'Razão social (ou nome completo) da locadora', example: 'Vetta Locações de Veículos Ltda.' },
+  'locador.qualificacao': {
+    label: 'Qualificação da locadora com endereço (CNPJ ou CPF, conforme o cadastro)',
+    example: 'pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 12.345.678/0001-95, com sede em Av. Paulista, 1000, Bela Vista, São Paulo/SP, CEP 01310-100',
+  },
+  'locador.documento': { label: 'Documento da locadora (CNPJ ou CPF)', example: 'CNPJ 12.345.678/0001-95' },
+  'locador.cnpj': { label: 'CNPJ da locadora (só pessoa jurídica)', example: '12.345.678/0001-95' },
   'locador.endereco': { label: 'Endereço da locadora', example: 'Av. Paulista, 1000, sala 101, Bela Vista, São Paulo/SP, CEP 01310-100' },
   'locador.contato': { label: 'Telefone e e-mail da locadora', example: '(11) 3000-0000, contato@empresa.com.br' },
   'locador.dados_pagamento': { label: 'Dados para pagamento (começa com vírgula)', example: ', chave Pix CNPJ 12.345.678/0001-95' },

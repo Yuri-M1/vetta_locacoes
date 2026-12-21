@@ -153,6 +153,14 @@ export const EXPENSE_CATEGORIES: Record<Enums['expense_category'], string> = {
   despesas_administrativas: 'Despesas administrativas', outras: 'Outras despesas',
 }
 
+export const EXPENSE_FREQUENCIES: Record<Enums['expense_frequency'], string> = { semanal: 'Semanal', mensal: 'Mensal' }
+
+export const PLANNED_MAINTENANCE_STATUS: Record<Enums['planned_maintenance_status'], { label: string; tone: Tone }> = {
+  prevista: { label: 'Prevista', tone: 'info' },
+  realizada: { label: 'Realizada', tone: 'positive' },
+  cancelada: { label: 'Cancelada', tone: 'neutral' },
+}
+
 export const DEPOSIT_MOVEMENT_KINDS: Record<Enums['deposit_movement_kind'], string> = {
   recebimento: 'Recebimento', desconto: 'Desconto', devolucao: 'Devolução',
 }

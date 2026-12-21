@@ -74,8 +74,8 @@ export function ExpenseForm({ expenseId, defaults, vehicles, today }: Props) {
         <FormField id="amount" label="Valor (R$)" required error={err('amount')}>
           <MaskedInput mask={maskMoneyInput} inputMode="decimal" {...register('amount')} />
         </FormField>
-        <FormField id="competence_date" label="Data da despesa (competência)" required error={err('competence_date')} hint="Mês a que a despesa pertence no resultado.">
-          <Input type="date" max={today} {...register('competence_date')} />
+        <FormField id="competence_date" label="Data da despesa (competência)" required error={err('competence_date')} hint="Mês a que a despesa pertence no resultado. Pode ser futura (entra na previsão).">
+          <Input type="date" {...register('competence_date')} />
         </FormField>
         <FormField id="due_date" label="Vencimento" error={err('due_date')}>
           <Input type="date" {...register('due_date')} />

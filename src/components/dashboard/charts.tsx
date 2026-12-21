@@ -367,3 +367,69 @@ export function ExpenseDistributionChart({ data, description }: { data: SliceRow
     </ChartCard>
   )
 }
+
+export type ForecastRow = {
+  month: string
+  revenue: number
+  maintenance: number
+  planned: number
+  expenses: number
+  projected: number
+  [key: string]: unknown
+}
+
+/** Lucro previsto por mês: receita contratada − manutenções (realizadas e previstas) − despesas. */
+export function ForecastChart({ data, description }: { data: ForecastRow[]; description?: string }) {
+  function Content({ active, payload }: RechartsTooltipProps) {
+    const row = payload?.[0]?.payload as ForecastRow | undefined
+    if (!active || !row) return null
+    return (
+      <TooltipBox
+        title={row.month}
+        items={[
+          { label: 'Receita contratada', value: formatBRL(row.revenue) },
+          { label: 'Manutenções realizadas', value: formatBRL(-row.maintenance) },
+          { label: 'Manutenções previstas', value: formatBRL(-row.planned) },
+          { label: 'Despesas', value: formatBRL(-row.expenses) },
+          { label: 'Lucro previsto', value: formatBRL(row.projected), color: row.projected < 0 ? SERIES.negative : SERIES.positive },
+        ]}
+      />
+    )
+  }
+  const signs = new Set(data.map((d) => d.projected < 0))
+  return (
+    <ChartCard
+      title="Lucro previsto por mês"
+      description={description}
+      legend={[
+        ...(signs.has(false) ? [{ label: 'Lucro', color: SERIES.positive }] : []),
+        ...(signs.has(true) ? [{ label: 'Prejuízo', color: SERIES.negative }] : []),
+      ]}
+      rows={data}
+      columns={[
+        { key: 'month', label: 'Mês' },
+        { key: 'revenue', label: 'Receita', format: 'money' },
+        { key: 'maintenance', label: 'Manut. realizadas', format: 'money' },
+        { key: 'planned', label: 'Manut. previstas', format: 'money' },
+        { key: 'expenses', label: 'Despesas', format: 'money' },
+        { key: 'projected', label: 'Lucro previsto', format: 'money' },
+      ]}
+    >
+      <ResponsiveContainer width="100%" height={240}>
+        <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
+          {grid}
+          <XAxis dataKey="month" {...axisProps} />
+          <YAxis {...moneyAxis} />
+          <Tooltip cursor={{ fill: INK.cursor, stroke: 'none' }} content={Content} />
+          <Bar dataKey="projected" name="Lucro previsto" maxBarSize={32}>
+            {data.map((d) => (
+              <Cell key={d.month} fill={d.projected < 0 ? SERIES.negative : SERIES.positive}
+                // Ponta arredondada sempre na extremidade oposta à linha de base.
+                radius={(d.projected < 0 ? [0, 0, 4, 4] : [4, 4, 0, 0]) as unknown as number} />
+            ))}
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  )
+}

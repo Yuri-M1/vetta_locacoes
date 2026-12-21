@@ -86,7 +86,9 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Valores de formulário fora dos módulos `'use client'` | Funções de módulos de cliente não podem ser chamadas no servidor |
 | Cronograma e valores das parcelas calculados no PostgreSQL (`rental_schedule`), inclusive a prévia | Uma única fonte para tela, parcelas geradas e relatórios |
 | Mudanças após a ativação só por RPCs `rental_*` (`security definer`) | Status, parcelas e situação do veículo mudam juntos, na mesma transação |
-| Parcelas nunca apagadas; "vencido" é derivado (em aberto + vencimento < hoje) | Histórico financeiro preservado; não depende de rotina agendada |
+| "Vencido" é derivado (em aberto + vencimento < hoje) | Não depende de rotina agendada |
+| Parcela editável (vencimento, aluguel, taxas, desconto, descrição) e excluível só por RPC com motivo (`receivable_update`/`receivable_delete`) | Negociações com o locatário acontecem; o motivo vai para o histórico da locação e a auditoria guarda antes/depois. Parcela com recebimento ativo não é excluída; com histórico de pagamentos/ajustes vira "cancelada" em vez de sumir |
+| Período da parcela não é editável (use aditamento) | Os dias da parcela definem o pró-rata; mudar isso é mudar o contrato |
 | Disponibilidade por índices únicos parciais | Impede locação dupla mesmo com cliques simultâneos |
 | Segmentos `rental_vehicles` | Troca de veículo sem perder km e histórico de cada carro |
 | Credenciais da nuvem em `.env.nuvem` (não `.env.production`) | O Next carrega `.env.production` sozinho no build/start local |
@@ -118,3 +120,8 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Hospedagem no Cloudflare Workers (OpenNext), publicada por `pnpm deploy:cloudflare` em contêiner Linux a partir de cópia limpa | O OpenNext não roda no Windows; a cópia sem `.env` impede que chaves locais sejam embutidas no Worker |
 | pdfkit dentro do bundle com fontes registradas (`src/lib/pdfkit.ts`), logo dos PDFs embutido (`src/lib/pdf-logo.ts`), patch no `unicode-properties` | O Worker não tem `node_modules` nem `public/` em disco; o mesmo código funciona em Node |
 | Cache incremental do OpenNext só com os arquivos estáticos (sem R2/KV) | As telas são dinâmicas; só /login, /offline etc. são pré-renderizadas |
+| Locador pessoa física ou jurídica (`company_settings.person_type`) com o campo `{{locador.qualificacao}}` no modelo de contrato | O sistema também atende locadores PF; a qualificação muda (CPF, RG, estado civil, profissão × CNPJ e sede). O modelo novo é criado como rascunho para revisão antes de publicar |
+| Foto de perfil do motorista só aceita imagem (constraint no banco + validação na Server Action) | Um PDF enviado como "foto de perfil" nunca aparecia no cabeçalho, e o envio parecia falhar |
+| Despesas recorrentes (`expense_recurrences`) materializadas como despesas pendentes 12 meses à frente, renovadas por pg_cron (06:30 UTC) | As despesas futuras entram nos relatórios, na previsão e em "a pagar" com as mesmas regras das pontuais; cada lançamento pode ser pago ou cancelado individualmente |
+| Manutenções previstas em tabela própria (`planned_maintenances`), fora dos resultados realizados | A previsão não mistura estimativa com custo real; ao registrar a manutenção vinculada, a previsão vira "realizada" (trigger) e sai da projeção |
+| `finance_forecast` = `finance_summary` mês a mês − manutenções previstas (atrasadas contam no mês atual) | Mesma regra de competência dos relatórios; previsão e realizado sempre batem |

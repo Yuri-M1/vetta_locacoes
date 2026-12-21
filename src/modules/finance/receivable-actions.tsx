@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BadgeDollarSign, SlidersHorizontal, Undo2 } from 'lucide-react'
+import { BadgeDollarSign, Pencil, SlidersHorizontal, Trash2, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -11,7 +11,8 @@ import { NativeSelect } from '@/components/forms/native-select'
 import { formatBRL, maskMoneyInput, parseBRL, toMoneyInput } from '@/lib/br/money'
 import { ADJUSTMENT_KINDS, PAYMENT_METHODS } from '@/lib/labels'
 import {
-  adjustReceivableAction, lateChargesAction, payReceivableAction, reverseAdjustmentAction, reversePaymentAction, type LateCharges,
+  adjustReceivableAction, deleteReceivableAction, lateChargesAction, payReceivableAction, reverseAdjustmentAction, reversePaymentAction,
+  updateReceivableAction, type LateCharges,
 } from './actions'
 
 const val = (fd: FormData, k: string) => fd.get(k) ?? ''
@@ -23,9 +24,23 @@ type Props = {
   defaultMethod: string | null
 }
 
-/** Ações da parcela: registrar recebimento e lançar desconto, juros ou multa. */
-export function ReceivableActions({ receivable, today, defaultMethod }: Props) {
-  const [open, setOpen] = useState<'pay' | 'adjust' | null>(null)
+/** Dados atuais da parcela para edição e exclusão. */
+export type ReceivableEditInfo = {
+  rentalId: string
+  label: string
+  dueDate: string
+  rent: number
+  fee: number
+  discount: number
+  description: string | null
+  amountPaid: number
+  hasActivePayment: boolean
+  prorated: string | null
+}
+
+/** Ações da parcela: registrar recebimento, lançar desconto/juros/multa, editar e excluir. */
+export function ReceivableActions({ receivable, today, defaultMethod, edit }: Props & { edit?: ReceivableEditInfo }) {
+  const [open, setOpen] = useState<'pay' | 'adjust' | 'edit' | 'delete' | null>(null)
   const canceled = receivable.status === 'cancelado'
   const paid = receivable.status === 'pago'
   if (canceled) return null
@@ -35,8 +50,12 @@ export function ReceivableActions({ receivable, today, defaultMethod }: Props) {
         <Button onClick={() => setOpen('pay')}><BadgeDollarSign /> Registrar recebimento</Button>
       )}
       <Button variant="outline" onClick={() => setOpen('adjust')}><SlidersHorizontal /> Desconto, juros ou multa</Button>
+      {edit && <Button variant="outline" onClick={() => setOpen('edit')}><Pencil /> Editar parcela</Button>}
+      {edit && <Button variant="outline" className="text-negative" onClick={() => setOpen('delete')}><Trash2 /> Excluir</Button>}
       {open === 'pay' && <PayDialog receivable={receivable} today={today} defaultMethod={defaultMethod} onClose={() => setOpen(null)} />}
       {open === 'adjust' && <AdjustDialog receivableId={receivable.id} today={today} onClose={() => setOpen(null)} />}
+      {open === 'edit' && edit && <EditDialog receivableId={receivable.id} info={edit} onClose={() => setOpen(null)} />}
+      {open === 'delete' && edit && <DeleteDialog receivableId={receivable.id} info={edit} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -151,6 +170,61 @@ function AdjustDialog({ receivableId, today, onClose }: { receivableId: string; 
         <Input id="adjusted_on" name="adjusted_on" type="date" defaultValue={today} max={today} required />
       </Field>
       <Field name="reason" label="Motivo" required><Textarea id="reason" name="reason" rows={2} maxLength={300} required /></Field>
+    </ActionDialog>
+  )
+}
+
+function EditDialog({ receivableId, info, onClose }: { receivableId: string; info: ReceivableEditInfo; onClose: () => void }) {
+  const money = (n: number) => (n ? toMoneyInput(n) : '')
+  const [rent, setRent] = useState(money(info.rent))
+  const [fee, setFee] = useState(money(info.fee))
+  const [discount, setDiscount] = useState(money(info.discount))
+  const total = Math.max(0, cents(rent) + cents(fee) - cents(discount)) / 100
+  return (
+    <ActionDialog title={`Editar ${info.label}`} submitLabel="Salvar parcela" onClose={onClose}
+      description={`Altere o vencimento ou os valores negociados com o motorista. A alteração fica no histórico da locação com o motivo.${info.prorated ? ` Parcela proporcional (${info.prorated}): informe os valores desta parcela.` : ''}`}
+      action={(fd) => updateReceivableAction(receivableId, {
+        due_date: val(fd, 'due_date'), rent: val(fd, 'rent'), fee: val(fd, 'fee'), discount: val(fd, 'discount'),
+        description: val(fd, 'description'), reason: val(fd, 'reason'),
+      })}>
+      <Field name="due_date" label="Vencimento" required>
+        <Input id="due_date" name="due_date" type="date" defaultValue={info.dueDate} required />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field name="rent" label="Aluguel (R$)" required>
+          <MaskedInput mask={maskMoneyInput} id="rent" name="rent" inputMode="decimal" value={rent} onChange={(e) => setRent(e.target.value)} required />
+        </Field>
+        <Field name="fee" label="Taxas (R$)">
+          <MaskedInput mask={maskMoneyInput} id="fee" name="fee" inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value)} />
+        </Field>
+      </div>
+      <Field name="discount" label="Desconto (R$)" hint="Desconto negociado nesta parcela. Para registrar um desconto na hora do pagamento, use “Desconto, juros ou multa”.">
+        <MaskedInput mask={maskMoneyInput} id="discount" name="discount" inputMode="decimal" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+      </Field>
+      <p className="text-sm">Valor da parcela: <span className="font-mono font-semibold" data-testid="edit-total">{formatBRL(total)}</span>
+        {info.amountPaid > 0 && <span className="text-muted-foreground"> · já recebido {formatBRL(info.amountPaid)}</span>}
+      </p>
+      <Field name="description" label="Descrição (opcional)">
+        <Input id="description" name="description" maxLength={300} defaultValue={info.description ?? ''} />
+      </Field>
+      <Field name="reason" label="Motivo da alteração" required>
+        <Textarea id="reason" name="reason" rows={2} maxLength={300} required placeholder="Ex.: troca de data combinada com o motorista" />
+      </Field>
+    </ActionDialog>
+  )
+}
+
+function DeleteDialog({ receivableId, info, onClose }: { receivableId: string; info: ReceivableEditInfo; onClose: () => void }) {
+  return (
+    <ActionDialog destructive title={`Excluir ${info.label}?`} submitLabel="Excluir parcela" onClose={onClose}
+      redirectTo={`/locacoes/${info.rentalId}?aba=cobrancas`}
+      description={info.hasActivePayment
+        ? 'Esta parcela tem recebimento registrado. Estorne o recebimento antes de excluí-la.'
+        : 'A parcela deixa de ser cobrada e sai dos totais. A exclusão fica registrada no histórico da locação com o motivo. Se houver recibos estornados, ela é mantida como cancelada para o histórico.'}
+      action={(fd) => deleteReceivableAction(receivableId, { reason: val(fd, 'reason') })}>
+      <Field name="reason" label="Motivo da exclusão" required>
+        <Textarea id="reason" name="reason" rows={2} maxLength={300} required />
+      </Field>
     </ActionDialog>
   )
 }

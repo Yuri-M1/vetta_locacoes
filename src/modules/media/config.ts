@@ -14,6 +14,8 @@ export const MEDIA_TARGETS = {
     pathPrefix: (id: string, kind: string) => `${id}/${kind}/`,
     acceptsPdf: true,
     personalData: true,
+    // A foto de perfil aparece no cabeçalho do motorista: precisa ser imagem.
+    imageOnlyKinds: ['foto_perfil'],
   },
   vehicle_photo: {
     bucket: 'vehicles',
@@ -56,6 +58,12 @@ export const MEDIA_TARGETS = {
     personalData: false,
   },
 } as const
+
+/** Tipos que aceitam apenas imagens, mesmo quando o destino aceita PDF. */
+export function isImageOnlyKind(target: MediaTarget, kind: string): boolean {
+  const cfg = MEDIA_TARGETS[target]
+  return !cfg.acceptsPdf || ('imageOnlyKinds' in cfg && (cfg.imageOnlyKinds as readonly string[]).includes(kind))
+}
 
 /** Página a revalidar depois de enviar/remover arquivos de cada destino. */
 export function mediaParentPath(target: MediaTarget, parentId: string): string {

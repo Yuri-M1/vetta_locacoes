@@ -15,7 +15,7 @@ export default async function SettingsPage() {
   const available = [
     ...(isAdmin
       ? [
-          { href: '/configuracoes/empresa', icon: Building2, title: 'Dados da empresa', description: 'Razão social, CNPJ, endereço, Pix e padrões de cobrança.' },
+          { href: '/configuracoes/empresa', icon: Building2, title: 'Dados da empresa', description: 'Locador (CNPJ ou CPF), endereço, Pix e padrões de cobrança.' },
           { href: '/configuracoes/usuarios', icon: Users, title: 'Usuários e permissões', description: 'Acessos da equipe e papéis.' },
           { href: '/configuracoes/contratos', icon: FileText, title: 'Contratos e integrações', description: 'Modelos de contrato, WhatsApp e assinatura eletrônica gov.br.' },
         ]

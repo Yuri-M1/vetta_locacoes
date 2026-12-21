@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element -- foto de perfil via URL assinada temporária */
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -14,8 +13,8 @@ import { DetailTabs } from '@/components/common/detail-tabs'
 import { ExpiryBadge } from '@/components/common/expiry-badge'
 import { HistoryTimeline, type HistoryEntry } from '@/components/common/history-timeline'
 import { StatusBadge } from '@/components/common/status-badge'
-import { initials } from '@/lib/initials'
 import { MediaGallery } from '@/components/media/media-gallery'
+import { DriverProfilePhoto } from '@/components/media/profile-photo'
 import { formatCep } from '@/lib/br/cep'
 import { formatCpf } from '@/lib/br/cpf'
 import { formatDate, todayISO } from '@/lib/br/date'
@@ -52,7 +51,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
   const [alertDays, { data: photo }, { data: history }, rentals, finance, openReceivables, contracts] = await Promise.all([
     getAlertDays(),
     supabase.from('driver_documents').select('thumb_path, storage_path').eq('driver_id', id).eq('kind', 'foto_perfil')
-      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      .like('mime_type', 'image/%').order('created_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.rpc('record_history', { p_entity: 'drivers', p_id: id }),
     listRentalsFor('driver_id', id),
     canFinance ? getFinanceSummary(finPeriod, { driverId: id }) : Promise.resolve(null),
@@ -116,11 +115,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
       <Card className="mb-5">
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary ring-1 ring-gold/40">
-              {photoUrl ? <img src={photoUrl} alt={`Foto de ${driver.full_name}`} className="size-full object-cover" /> : (
-                <span className="font-heading text-lg text-gold">{initials(driver.full_name)}</span>
-              )}
-            </span>
+            <DriverProfilePhoto driverId={driver.id} name={driver.full_name} photoUrl={photoUrl ?? null} />
             <div className="min-w-0">
               <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">Motorista</p>
               <h1 className="text-xl leading-tight break-words">{driver.full_name}</h1>

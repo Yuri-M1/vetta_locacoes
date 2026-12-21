@@ -143,6 +143,8 @@ export type MaintenanceAlert = {
   next_km: number | null
   odometer_km: number
   state: MaintenanceAlertState
+  planned_id: string | null
+  planned_date: string | null
   vehicle?: { plate: string; brand: string; model: string }
 }
 
@@ -160,4 +162,47 @@ export async function getMaintenanceAlerts(vehicleId?: string, states: Maintenan
     .filter((a) => states.includes(a.state))
     .map((a) => ({ ...a, vehicle: byId.get(a.vehicle_id) }))
     .sort((a, b) => order[a.state] - order[b.state] || (a.vehicle?.plate ?? '').localeCompare(b.vehicle?.plate ?? '') || a.category_name.localeCompare(b.category_name))
+}
+
+// --- Manutenções previstas -----------------------------------------------------------
+
+export type PlannedMaintenance = Database['public']['Tables']['planned_maintenances']['Row'] & {
+  vehicle: { id: string; plate: string; brand: string; model: string }
+  category: { id: string; name: string }
+}
+
+/** Manutenções previstas em aberto (mais próximas primeiro). */
+export async function listPlannedMaintenance({ vehicleId, until, limit = 50 }: { vehicleId?: string; until?: string; limit?: number } = {}) {
+  const supabase = await createClient()
+  let query = supabase
+    .from('planned_maintenances')
+    .select('*, vehicle:vehicles!inner(id, plate, brand, model), category:maintenance_categories!inner(id, name)', { count: 'exact' })
+    .eq('status', 'prevista')
+  if (vehicleId) query = query.eq('vehicle_id', vehicleId)
+  if (until) query = query.lte('planned_date', until)
+  const { data, count, error } = await query.order('planned_date').order('number').limit(limit)
+  if (error) throw error
+  return { items: (data ?? []) as unknown as PlannedMaintenance[], total: count ?? 0 }
+}
+
+export async function getPlannedMaintenance(id: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('planned_maintenances')
+    .select(
+      '*, vehicle:vehicles(id, plate, brand, model, odometer_km), category:maintenance_categories(id, name, kind, active), ' +
+        'author:profiles!planned_maintenances_created_by_fkey(full_name), ' +
+        'records:maintenance_records!maintenance_records_planned_maintenance_id_fkey(id, number, service_date, total_amount, payment_status)',
+    )
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  type Row = Database['public']['Tables']['planned_maintenances']['Row'] & {
+    vehicle: { id: string; plate: string; brand: string; model: string; odometer_km: number }
+    category: { id: string; name: string; kind: Enums['maintenance_kind']; active: boolean }
+    author: { full_name: string } | null
+    records: { id: string; number: number; service_date: string; total_amount: number; payment_status: Enums['payable_status'] }[]
+  }
+  return data as unknown as Row | null
 }

@@ -12,7 +12,7 @@ import { MediaGallery } from '@/components/media/media-gallery'
 import { formatDate, formatDateTime, todayISO } from '@/lib/br/date'
 import { formatBRL } from '@/lib/br/money'
 import { formatPlate } from '@/lib/br/vehicle'
-import { EXPENSE_CATEGORIES, FINANCE_FILE_KINDS, PAYABLE_STATUS, PAYMENT_METHODS } from '@/lib/labels'
+import { EXPENSE_CATEGORIES, EXPENSE_FREQUENCIES, FINANCE_FILE_KINDS, PAYABLE_STATUS, PAYMENT_METHODS } from '@/lib/labels'
 import { cancelExpenseAction, payExpenseAction } from '@/modules/finance/actions'
 import { getExpense } from '@/modules/finance/queries'
 
@@ -41,6 +41,10 @@ export default async function ExpensePage({ params }: PageProps<'/financeiro/des
         </div>
         <DetailList items={[
           { label: 'Categoria', value: EXPENSE_CATEGORIES[e.category] },
+          ...(e.recurrence ? [{
+            label: 'Recorrência',
+            value: <Link href={`/financeiro/despesas/recorrentes/${e.recurrence.id}`} className="text-gold hover:underline">{EXPENSE_FREQUENCIES[e.recurrence.frequency]} · nº {e.recurrence.number}</Link>,
+          }] : []),
           { label: 'Veículo', value: e.vehicle ? <Link href={`/veiculos/${e.vehicle.id}`} className="hover:underline"><span className="font-mono">{formatPlate(e.vehicle.plate)}</span> · {e.vehicle.brand} {e.vehicle.model}</Link> : 'Operação geral' },
           { label: 'Valor', value: formatBRL(e.amount), mono: true },
           { label: 'Competência', value: formatDate(e.competence_date) },

@@ -1,7 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { formatCep } from '@/lib/br/cep'
-import { formatCnpj } from '@/lib/br/cnpj'
+import { lessorDocument } from '@/lib/company-document'
 import { formatCpf } from '@/lib/br/cpf'
 import { formatDate, formatDateTime } from '@/lib/br/date'
 import { valorPorExtenso } from '@/lib/br/extenso'
@@ -32,7 +32,7 @@ export async function getReceipt(paymentId: string) {
   const supabase = await createClient()
   const { data: c } = await supabase
     .from('company_settings')
-    .select('legal_name, trade_name, cnpj, phone, email, address_street, address_number, address_complement, address_district, address_city, address_state, address_zip')
+    .select('person_type, legal_name, trade_name, cnpj, cpf, phone, email, address_street, address_number, address_complement, address_district, address_city, address_state, address_zip')
     .eq('id', 1)
     .maybeSingle()
 
@@ -73,7 +73,7 @@ export async function getReceipt(paymentId: string) {
     company: {
       name: companyName,
       tradeName: c?.trade_name && c.trade_name !== companyName ? c.trade_name : null,
-      cnpj: c?.cnpj ? formatCnpj(c.cnpj) : null,
+      document: lessorDocument(c),
       address: address || null,
       contact: contact || null,
       city: c?.address_city ?? null,

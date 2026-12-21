@@ -258,7 +258,7 @@ export async function listExpenses({ filter, q, page, period, vehicleId }: {
   const today = todayISO()
   let query = supabase
     .from('expenses')
-    .select('id, number, category, description, competence_date, due_date, amount, status, paid_on, supplier, vehicle:vehicles(id, plate, brand, model)', { count: 'exact' })
+    .select('id, number, category, description, competence_date, due_date, amount, status, paid_on, supplier, recurrence_id, vehicle:vehicles(id, plate, brand, model)', { count: 'exact' })
   if (period) query = query.gte('competence_date', period.from).lte('competence_date', period.to)
   if (vehicleId) query = query.eq('vehicle_id', vehicleId)
   switch (filter) {
@@ -296,11 +296,102 @@ export async function getExpense(id: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('expenses')
-    .select('*, vehicle:vehicles(id, plate, brand, model), author:profiles!expenses_created_by_fkey(full_name)')
+    .select('*, vehicle:vehicles(id, plate, brand, model), author:profiles!expenses_created_by_fkey(full_name), recurrence:expense_recurrences(id, number, frequency, description)')
     .eq('id', id)
     .maybeSingle()
   if (error) throw error
   return data
+}
+
+// --- Despesas recorrentes ---------------------------------------------------------
+
+export type Recurrence = Database['public']['Tables']['expense_recurrences']['Row'] & {
+  vehicle: { id: string; plate: string; brand: string; model: string } | null
+}
+export type RecurrenceListItem = Recurrence & { active: boolean; next: { id: string; competence_date: string; amount: number } | null }
+
+/** Recorrências (ativas primeiro) com o próximo lançamento a pagar. */
+export async function listRecurrences({ vehicleId }: { vehicleId?: string } = {}): Promise<RecurrenceListItem[]> {
+  const supabase = await createClient()
+  const today = todayISO()
+  let query = supabase.from('expense_recurrences').select('*, vehicle:vehicles(id, plate, brand, model)').order('created_at', { ascending: false })
+  if (vehicleId) query = query.eq('vehicle_id', vehicleId)
+  const { data, error } = await query
+  if (error) throw error
+  const rows = (data ?? []) as unknown as Recurrence[]
+  const next = new Map<string, { id: string; competence_date: string; amount: number }>()
+  if (rows.length) {
+    const { data: pending, error: pendingError } = await supabase
+      .from('expenses')
+      .select('id, recurrence_id, competence_date, amount')
+      .in('recurrence_id', rows.map((r) => r.id))
+      .eq('status', 'pendente')
+      .gte('competence_date', today)
+      .order('competence_date')
+    if (pendingError) throw pendingError
+    for (const p of pending ?? []) if (p.recurrence_id && !next.has(p.recurrence_id)) next.set(p.recurrence_id, p)
+  }
+  return rows
+    .map((r) => ({ ...r, active: !r.end_date || r.end_date >= today, next: next.get(r.id) ?? null }))
+    .sort((a, b) => Number(b.active) - Number(a.active))
+}
+
+export async function getRecurrence(id: string) {
+  if (!isUuid(id)) return null
+  const supabase = await createClient()
+  const [{ data, error }, occurrences] = await Promise.all([
+    supabase.from('expense_recurrences').select('*, vehicle:vehicles(id, plate, brand, model), author:profiles!expense_recurrences_created_by_fkey(full_name)')
+      .eq('id', id).maybeSingle(),
+    supabase.from('expenses').select('id, number, competence_date, due_date, amount, status, paid_on, description')
+      .eq('recurrence_id', id).order('competence_date'),
+  ])
+  if (error) throw error
+  if (occurrences.error) throw occurrences.error
+  if (!data) return null
+  type Row = Recurrence & { author: { full_name: string } | null }
+  return { recurrence: data as unknown as Row, occurrences: occurrences.data ?? [] }
+}
+
+/** Últimas despesas e próximas a pagar de um veículo (aba Manutenção do veículo). */
+export async function listVehicleExpenses(vehicleId: string, limit = 6) {
+  const supabase = await createClient()
+  const today = todayISO()
+  const columns = 'id, number, category, description, competence_date, due_date, amount, status, recurrence_id'
+  const [upcoming, recent] = await Promise.all([
+    supabase.from('expenses').select(columns).eq('vehicle_id', vehicleId).eq('status', 'pendente').gte('competence_date', today)
+      .order('competence_date').limit(limit),
+    supabase.from('expenses').select(columns).eq('vehicle_id', vehicleId).neq('status', 'cancelado').lt('competence_date', today)
+      .order('competence_date', { ascending: false }).limit(limit),
+  ])
+  if (upcoming.error) throw upcoming.error
+  if (recent.error) throw recent.error
+  return { upcoming: upcoming.data ?? [], recent: recent.data ?? [] }
+}
+
+// --- Previsão de resultado (calculada no banco) -------------------------------------
+
+export type ForecastMonth = Database['public']['Functions']['finance_forecast']['Returns'][number]
+
+export async function getForecast(period: { from: string; to: string }, vehicleId?: string): Promise<ForecastMonth[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('finance_forecast', { p_from: period.from, p_to: period.to, p_vehicle: vehicleId ?? undefined })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Despesas a pagar com competência no período (lista da previsão). */
+export async function listPendingExpenses(period: { from: string; to: string }, vehicleId?: string, limit = 40) {
+  const supabase = await createClient()
+  let query = supabase
+    .from('expenses')
+    .select('id, number, category, description, competence_date, due_date, amount, status, recurrence_id, vehicle:vehicles(id, plate)', { count: 'exact' })
+    .eq('status', 'pendente')
+    .gte('competence_date', period.from)
+    .lte('competence_date', period.to)
+  if (vehicleId) query = query.eq('vehicle_id', vehicleId)
+  const { data, count, error } = await query.order('competence_date').limit(limit)
+  if (error) throw error
+  return { items: data ?? [], total: count ?? 0 }
 }
 
 export async function getVehicleOptions() {

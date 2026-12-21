@@ -13,6 +13,7 @@ import { MaskedInput } from '@/components/forms/masked-input'
 import { NativeSelect } from '@/components/forms/native-select'
 import { SubmitButton } from '@/components/forms/submit-button'
 import { applyFieldErrors } from '@/lib/forms'
+import { formatDate } from '@/lib/br/date'
 import { formatBRL, maskMoneyInput, parseBRL } from '@/lib/br/money'
 import { formatPlate } from '@/lib/br/vehicle'
 import { MAINTENANCE_KINDS, PAYMENT_METHODS } from '@/lib/labels'
@@ -28,11 +29,13 @@ type Props = {
     rentalsByVehicle: Record<string, { id: string; label: string; start: string; end: string | null }[]>
   }
   today: string
+  /** Manutenção prevista que este registro realiza (vínculo definido só na criação). */
+  planned?: { id: string; number: number; description: string; planned_date: string; estimated_amount: number }
 }
 
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 7)
 
-export function MaintenanceForm({ recordId, defaults, options, today }: Props) {
+export function MaintenanceForm({ recordId, defaults, options, today, planned }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const form = useForm<MaintenanceRecordInput, unknown, MaintenanceRecordData>({
@@ -68,6 +71,13 @@ export function MaintenanceForm({ recordId, defaults, options, today }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <input type="hidden" {...register('planned_maintenance_id')} />
+      {planned && (
+        <p className="rounded-xl bg-info/10 px-4 py-3 text-sm" data-testid="planned-notice">
+          Realizando a manutenção prevista nº {planned.number} ({planned.description}, prevista para {formatDate(planned.planned_date)}
+          {Number(planned.estimated_amount) ? `, estimativa ${formatBRL(planned.estimated_amount)}` : ''}). Ao salvar, ela sai da previsão de despesas.
+        </p>
+      )}
       <FormSection title="Serviço">
         <FormField id="vehicle_id" label="Veículo" required error={err('vehicle_id')} hint={recordId ? 'O veículo não pode ser trocado depois do registro.' : undefined}>
           <NativeSelect {...register('vehicle_id', { onChange: () => setValue('rental_id', '') })}>

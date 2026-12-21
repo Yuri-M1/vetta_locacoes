@@ -132,7 +132,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
         </div>
       </div>
       {canFinance
-        ? <p className="text-xs text-muted-foreground">Toque em uma parcela para registrar recebimento, juros, multa ou desconto.</p>
+        ? <p className="text-xs text-muted-foreground">Toque em uma parcela para registrar recebimento, juros, multa ou desconto, ou para editar o vencimento e os valores ou excluí-la.</p>
         : <p className="text-xs text-muted-foreground">Recebimentos são registrados pela administração ou gerência.</p>}
       <ul className="grid gap-2">
         {items.map((i) => {

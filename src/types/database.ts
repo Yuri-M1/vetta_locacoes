@@ -39,14 +39,14 @@ export type Database = {
                   ]
                 },"company_settings": {
                   Row: {
-                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"bank_account": string | null,"bank_account_type": string | null,"bank_agency": string | null,"bank_code": string | null,"bank_holder_document": string | null,"bank_holder_name": string | null,"bank_name": string | null,"cnpj": string | null,"contract_jurisdiction": string | null,"created_at": string,"email": string | null,"expiry_alert_days": number,"grace_days": number,"id": number,"late_fee_percent": number,"legal_name": string | null,"logo_path": string | null,"monthly_interest_percent": number,"municipal_registration": string | null,"phone": string | null,"pix_key": string | null,"pix_key_type": string | null,"require_signed_contract": boolean,"state_registration": string | null,"trade_name": string | null,"updated_at": string,"updated_by": string | null,"website": string | null,"whatsapp": string | null
+                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"bank_account": string | null,"bank_account_type": string | null,"bank_agency": string | null,"bank_code": string | null,"bank_holder_document": string | null,"bank_holder_name": string | null,"bank_name": string | null,"cnpj": string | null,"contract_jurisdiction": string | null,"cpf": string | null,"created_at": string,"email": string | null,"expiry_alert_days": number,"grace_days": number,"id": number,"late_fee_percent": number,"legal_name": string | null,"logo_path": string | null,"marital_status": Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent": number,"municipal_registration": string | null,"nationality": string | null,"person_type": string,"phone": string | null,"pix_key": string | null,"pix_key_type": string | null,"profession": string | null,"require_signed_contract": boolean,"rg": string | null,"rg_issuer": string | null,"state_registration": string | null,"trade_name": string | null,"updated_at": string,"updated_by": string | null,"website": string | null,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"logo_path"?: string | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"require_signed_contract"?: boolean,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
                   }
                   Update: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"logo_path"?: string | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"require_signed_contract"?: boolean,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
                   }
                   Relationships: [
                     {
@@ -343,16 +343,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"expenses": {
+                },"expense_recurrences": {
                   Row: {
-                    "amount": number,"cancel_reason": string | null,"canceled_at": string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"notes": string | null,"number": number,"paid_on": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"status": Database["public"]['Enums']["payable_status"],"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
+                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at": string,"created_by": string | null,"description": string,"end_date": string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id": string,"notes": string | null,"number": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description": string,"end_date"?: string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category"?: Database["public"]['Enums']["expense_category"],"competence_date"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount"?: number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description"?: string,"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date"?: string,"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expense_recurrences_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_recurrences_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_recurrences_vehicle_id_fkey"
+      columns: ["vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "amount": number,"cancel_reason": string | null,"canceled_at": string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"notes": string | null,"number": number,"paid_on": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"recurrence_id": string | null,"status": Database["public"]['Enums']["payable_status"],"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category"?: Database["public"]['Enums']["expense_category"],"competence_date"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -360,6 +392,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_recurrence_id_fkey"
+      columns: ["recurrence_id"]
+isOneToOne: false
+      referencedRelation: "expense_recurrences"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expenses_updated_by_fkey"
@@ -511,14 +549,14 @@ isOneToOne: false
                   ]
                 },"maintenance_records": {
                   Row: {
-                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount": number,"notes": string | null,"number": number,"odometer_km": number | null,"paid_on": string | null,"parts_amount": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"payment_status": Database["public"]['Enums']["payable_status"],"rental_id": string | null,"service_date": string,"supplier": string | null,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount": number,"notes": string | null,"number": number,"odometer_km": number | null,"paid_on": string | null,"parts_amount": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"payment_status": Database["public"]['Enums']["payable_status"],"planned_maintenance_id": string | null,"rental_id": string | null,"service_date": string,"supplier": string | null,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"rental_id"?: string | null,"service_date": string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date": string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"rental_id"?: string | null,"service_date"?: string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date"?: string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -532,6 +570,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_records_planned_maintenance_id_fkey"
+      columns: ["planned_maintenance_id"]
+isOneToOne: false
+      referencedRelation: "planned_maintenances"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "maintenance_records_rental_id_fkey"
@@ -655,6 +699,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payments_vehicle_id_fkey"
+      columns: ["vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"planned_maintenances": {
+                  Row: {
+                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"estimated_amount": number,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes": string | null,"number": number,"planned_date": string,"planned_km": number | null,"realized_at": string | null,"status": Database["public"]['Enums']["planned_maintenance_status"],"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"estimated_amount"?: number,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: never,"planned_date": string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"estimated_amount"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: never,"planned_date"?: string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "planned_maintenances_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "maintenance_categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "planned_maintenances_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "planned_maintenances_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "planned_maintenances_vehicle_id_fkey"
       columns: ["vehicle_id"]
 isOneToOne: false
       referencedRelation: "vehicles"
@@ -1024,9 +1106,20 @@ isOneToOne: false
               "category": string,"records": number,"source": string,"total": number
             }[]
                            },
+"expense_recurrence_end":
+{ Args: { "p_end": string,"p_id": string }; Returns: number
+                           },
+"expense_recurrence_save":
+{ Args: { "p_amount": number,"p_category": Database["public"]['Enums']["expense_category"],"p_description": string,"p_end": string,"p_frequency": Database["public"]['Enums']["expense_frequency"],"p_id": string,"p_method": Database["public"]['Enums']["payment_method"],"p_notes": string,"p_start": string,"p_supplier": string,"p_vehicle": string }; Returns: string
+                           },
 "finance_by_vehicle":
 { Args: { "p_driver"?: string,"p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
               "brand": string,"expenses": number,"expenses_paid": number,"maintenance": number,"maintenance_paid": number,"margin": number,"model": string,"plate": string,"received": number,"result_cash": number,"result_competence": number,"revenue": number,"vehicle_id": string,"vehicle_status": Database["public"]['Enums']["vehicle_status"]
+            }[]
+                           },
+"finance_forecast":
+{ Args: { "p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "expenses": number,"maintenance": number,"maintenance_planned": number,"month": string,"receivable_open": number,"received": number,"result": number,"result_projected": number,"revenue": number
             }[]
                            },
 "finance_monthly":
@@ -1054,7 +1147,7 @@ isOneToOne: false
                            },
 "maintenance_alerts":
 { Args: { "p_vehicle"?: string }; Returns: {
-              "category_id": string,"category_name": string,"interval_km": number,"interval_months": number,"last_date": string,"last_km": number,"next_date": string,"next_km": number,"odometer_km": number,"state": string,"vehicle_id": string
+              "category_id": string,"category_name": string,"interval_km": number,"interval_months": number,"last_date": string,"last_km": number,"next_date": string,"next_km": number,"odometer_km": number,"planned_date": string,"planned_id": string,"state": string,"vehicle_id": string
             }[]
                            },
 "maintenance_by_category":
@@ -1068,12 +1161,54 @@ isOneToOne: false
 "receivable_adjust":
 { Args: { "p_amount": number,"p_date"?: string,"p_kind": Database["public"]['Enums']["adjustment_kind"],"p_reason": string,"p_receivable": string }; Returns: string
                            },
+"receivable_delete":
+{ Args: { "p_id": string,"p_reason": string }; Returns: string
+                           },
 "receivable_late_charges":
 { Args: { "p_paid_on": string,"p_receivable": string }; Returns: Json
                            },
 "receivable_pay":
 { Args: { "p_amount": number,"p_discount"?: number,"p_discount_reason"?: string,"p_fine"?: number,"p_interest"?: number,"p_method": Database["public"]['Enums']["payment_method"],"p_notes"?: string,"p_paid_on": string,"p_receivable": string,"p_reference"?: string }; Returns: string
                            },
+"receivable_update":
+{ Args: { "p_description": string,"p_discount": number,"p_due_date": string,"p_fee": number,"p_id": string,"p_reason": string,"p_rent": number }; Returns: {
+              "amount_paid": number,
+"balance_amount": number | null,
+"base_amount": number,
+"base_discount": number,
+"base_fee": number,
+"canceled_at": string | null,
+"canceled_reason": string | null,
+"created_at": string,
+"days": number,
+"description": string | null,
+"discount_amount": number | null,
+"driver_id": string,
+"due_date": string,
+"extra_discount": number,
+"fee_amount": number | null,
+"id": string,
+"installment_number": number,
+"kind": Database["public"]['Enums']["receivable_kind"],
+"original_amount": number | null,
+"paid_at": string | null,
+"period_days": number,
+"period_end": string | null,
+"period_start": string | null,
+"principal_amount": number | null,
+"rental_id": string,
+"status": Database["public"]['Enums']["receivable_status"],
+"surcharge_amount": number,
+"updated_amount": number | null,
+"updated_at": string,
+"vehicle_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "receivables"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "record_history":
 { Args: { "p_entity": string,"p_id": string }; Returns: {
               "action": string,"actor_name": string,"changed_fields": (string)[],"details": Json,"occurred_at": string,"table_name": string
@@ -1113,7 +1248,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "acquisition_type": "a_vista"|"financiado"|"consorcio"|"leasing"|"outro","adjustment_kind": "desconto"|"juros"|"multa","app_role": "admin"|"gerente"|"operador","billing_period": "semanal"|"mensal","contract_delivery_channel": "whatsapp"|"manual","contract_document_kind": "original"|"assinado","contract_status": "gerado"|"enviado_whatsapp"|"aguardando_assinatura"|"assinado"|"cancelado"|"substituido","deposit_movement_kind": "recebimento"|"desconto"|"devolucao","driver_document_kind": "foto_perfil"|"cnh_frente"|"cnh_verso"|"identidade"|"comprovante_residencia"|"outro","driver_status": "em_analise"|"ativo"|"inativo"|"bloqueado","expense_category": "seguro"|"ipva"|"licenciamento"|"rastreador"|"administracao"|"despesas_administrativas"|"outras","finance_file_kind": "comprovante"|"nota_fiscal"|"boleto"|"outro","fuel_type": "flex"|"gasolina"|"etanol"|"diesel"|"gnv"|"eletrico"|"hibrido","inspection_condition": "otimo"|"bom"|"regular"|"ruim","inspection_kind": "entrega"|"devolucao","inspection_photo_kind": "frente"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interior"|"painel"|"pneus"|"para_brisa"|"avaria","inspection_status": "rascunho"|"concluida"|"cancelada","maintenance_file_kind": "foto"|"nota_fiscal"|"comprovante","maintenance_kind": "preventiva"|"corretiva","marital_status": "solteiro"|"casado"|"uniao_estavel"|"divorciado"|"separado"|"viuvo","payable_status": "pendente"|"pago"|"cancelado","payment_method": "pix"|"boleto"|"transferencia"|"dinheiro"|"cartao"|"outro","receivable_kind": "aluguel"|"km_excedente","receivable_status": "em_aberto"|"parcialmente_pago"|"pago"|"cancelado","rental_event_kind": "criada"|"ativada"|"suspensa"|"retomada"|"encerrada"|"cancelada"|"renovada"|"aditada"|"troca_veiculo"|"pagamento"|"estorno"|"ajuste"|"caucao"|"contrato"|"vistoria","rental_status": "pre_cadastro"|"aguardando_contrato"|"aguardando_assinatura"|"contrato_assinado"|"ativa"|"suspensa"|"encerrada"|"cancelada","vehicle_document_kind": "crlv"|"apolice_seguro"|"ipva"|"nota_fiscal"|"outro","vehicle_photo_kind": "frontal"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interna"|"painel"|"adicional","vehicle_status": "disponivel"|"locado"|"em_manutencao"|"indisponivel"|"vendido"
+            "acquisition_type": "a_vista"|"financiado"|"consorcio"|"leasing"|"outro","adjustment_kind": "desconto"|"juros"|"multa","app_role": "admin"|"gerente"|"operador","billing_period": "semanal"|"mensal","contract_delivery_channel": "whatsapp"|"manual","contract_document_kind": "original"|"assinado","contract_status": "gerado"|"enviado_whatsapp"|"aguardando_assinatura"|"assinado"|"cancelado"|"substituido","deposit_movement_kind": "recebimento"|"desconto"|"devolucao","driver_document_kind": "foto_perfil"|"cnh_frente"|"cnh_verso"|"identidade"|"comprovante_residencia"|"outro","driver_status": "em_analise"|"ativo"|"inativo"|"bloqueado","expense_category": "seguro"|"ipva"|"licenciamento"|"rastreador"|"administracao"|"despesas_administrativas"|"outras","expense_frequency": "semanal"|"mensal","finance_file_kind": "comprovante"|"nota_fiscal"|"boleto"|"outro","fuel_type": "flex"|"gasolina"|"etanol"|"diesel"|"gnv"|"eletrico"|"hibrido","inspection_condition": "otimo"|"bom"|"regular"|"ruim","inspection_kind": "entrega"|"devolucao","inspection_photo_kind": "frente"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interior"|"painel"|"pneus"|"para_brisa"|"avaria","inspection_status": "rascunho"|"concluida"|"cancelada","maintenance_file_kind": "foto"|"nota_fiscal"|"comprovante","maintenance_kind": "preventiva"|"corretiva","marital_status": "solteiro"|"casado"|"uniao_estavel"|"divorciado"|"separado"|"viuvo","payable_status": "pendente"|"pago"|"cancelado","payment_method": "pix"|"boleto"|"transferencia"|"dinheiro"|"cartao"|"outro","planned_maintenance_status": "prevista"|"realizada"|"cancelada","receivable_kind": "aluguel"|"km_excedente","receivable_status": "em_aberto"|"parcialmente_pago"|"pago"|"cancelado","rental_event_kind": "criada"|"ativada"|"suspensa"|"retomada"|"encerrada"|"cancelada"|"renovada"|"aditada"|"troca_veiculo"|"pagamento"|"estorno"|"ajuste"|"caucao"|"contrato"|"vistoria"|"parcela_editada"|"parcela_excluida","rental_status": "pre_cadastro"|"aguardando_contrato"|"aguardando_assinatura"|"contrato_assinado"|"ativa"|"suspensa"|"encerrada"|"cancelada","vehicle_document_kind": "crlv"|"apolice_seguro"|"ipva"|"nota_fiscal"|"outro","vehicle_photo_kind": "frontal"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interna"|"painel"|"adicional","vehicle_status": "disponivel"|"locado"|"em_manutencao"|"indisponivel"|"vendido"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1233,7 +1368,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "acquisition_type": ["a_vista", "financiado", "consorcio", "leasing", "outro"],"adjustment_kind": ["desconto", "juros", "multa"],"app_role": ["admin", "gerente", "operador"],"billing_period": ["semanal", "mensal"],"contract_delivery_channel": ["whatsapp", "manual"],"contract_document_kind": ["original", "assinado"],"contract_status": ["gerado", "enviado_whatsapp", "aguardando_assinatura", "assinado", "cancelado", "substituido"],"deposit_movement_kind": ["recebimento", "desconto", "devolucao"],"driver_document_kind": ["foto_perfil", "cnh_frente", "cnh_verso", "identidade", "comprovante_residencia", "outro"],"driver_status": ["em_analise", "ativo", "inativo", "bloqueado"],"expense_category": ["seguro", "ipva", "licenciamento", "rastreador", "administracao", "despesas_administrativas", "outras"],"finance_file_kind": ["comprovante", "nota_fiscal", "boleto", "outro"],"fuel_type": ["flex", "gasolina", "etanol", "diesel", "gnv", "eletrico", "hibrido"],"inspection_condition": ["otimo", "bom", "regular", "ruim"],"inspection_kind": ["entrega", "devolucao"],"inspection_photo_kind": ["frente", "traseira", "lateral_esquerda", "lateral_direita", "interior", "painel", "pneus", "para_brisa", "avaria"],"inspection_status": ["rascunho", "concluida", "cancelada"],"maintenance_file_kind": ["foto", "nota_fiscal", "comprovante"],"maintenance_kind": ["preventiva", "corretiva"],"marital_status": ["solteiro", "casado", "uniao_estavel", "divorciado", "separado", "viuvo"],"payable_status": ["pendente", "pago", "cancelado"],"payment_method": ["pix", "boleto", "transferencia", "dinheiro", "cartao", "outro"],"receivable_kind": ["aluguel", "km_excedente"],"receivable_status": ["em_aberto", "parcialmente_pago", "pago", "cancelado"],"rental_event_kind": ["criada", "ativada", "suspensa", "retomada", "encerrada", "cancelada", "renovada", "aditada", "troca_veiculo", "pagamento", "estorno", "ajuste", "caucao", "contrato", "vistoria"],"rental_status": ["pre_cadastro", "aguardando_contrato", "aguardando_assinatura", "contrato_assinado", "ativa", "suspensa", "encerrada", "cancelada"],"vehicle_document_kind": ["crlv", "apolice_seguro", "ipva", "nota_fiscal", "outro"],"vehicle_photo_kind": ["frontal", "traseira", "lateral_esquerda", "lateral_direita", "interna", "painel", "adicional"],"vehicle_status": ["disponivel", "locado", "em_manutencao", "indisponivel", "vendido"]
+            "acquisition_type": ["a_vista", "financiado", "consorcio", "leasing", "outro"],"adjustment_kind": ["desconto", "juros", "multa"],"app_role": ["admin", "gerente", "operador"],"billing_period": ["semanal", "mensal"],"contract_delivery_channel": ["whatsapp", "manual"],"contract_document_kind": ["original", "assinado"],"contract_status": ["gerado", "enviado_whatsapp", "aguardando_assinatura", "assinado", "cancelado", "substituido"],"deposit_movement_kind": ["recebimento", "desconto", "devolucao"],"driver_document_kind": ["foto_perfil", "cnh_frente", "cnh_verso", "identidade", "comprovante_residencia", "outro"],"driver_status": ["em_analise", "ativo", "inativo", "bloqueado"],"expense_category": ["seguro", "ipva", "licenciamento", "rastreador", "administracao", "despesas_administrativas", "outras"],"expense_frequency": ["semanal", "mensal"],"finance_file_kind": ["comprovante", "nota_fiscal", "boleto", "outro"],"fuel_type": ["flex", "gasolina", "etanol", "diesel", "gnv", "eletrico", "hibrido"],"inspection_condition": ["otimo", "bom", "regular", "ruim"],"inspection_kind": ["entrega", "devolucao"],"inspection_photo_kind": ["frente", "traseira", "lateral_esquerda", "lateral_direita", "interior", "painel", "pneus", "para_brisa", "avaria"],"inspection_status": ["rascunho", "concluida", "cancelada"],"maintenance_file_kind": ["foto", "nota_fiscal", "comprovante"],"maintenance_kind": ["preventiva", "corretiva"],"marital_status": ["solteiro", "casado", "uniao_estavel", "divorciado", "separado", "viuvo"],"payable_status": ["pendente", "pago", "cancelado"],"payment_method": ["pix", "boleto", "transferencia", "dinheiro", "cartao", "outro"],"planned_maintenance_status": ["prevista", "realizada", "cancelada"],"receivable_kind": ["aluguel", "km_excedente"],"receivable_status": ["em_aberto", "parcialmente_pago", "pago", "cancelado"],"rental_event_kind": ["criada", "ativada", "suspensa", "retomada", "encerrada", "cancelada", "renovada", "aditada", "troca_veiculo", "pagamento", "estorno", "ajuste", "caucao", "contrato", "vistoria", "parcela_editada", "parcela_excluida"],"rental_status": ["pre_cadastro", "aguardando_contrato", "aguardando_assinatura", "contrato_assinado", "ativa", "suspensa", "encerrada", "cancelada"],"vehicle_document_kind": ["crlv", "apolice_seguro", "ipva", "nota_fiscal", "outro"],"vehicle_photo_kind": ["frontal", "traseira", "lateral_esquerda", "lateral_direita", "interna", "painel", "adicional"],"vehicle_status": ["disponivel", "locado", "em_manutencao", "indisponivel", "vendido"]
           }
         }
 } as const

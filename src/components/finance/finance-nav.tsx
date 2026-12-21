@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/financeiro/recebimentos', label: 'Recebimentos' },
   { href: '/financeiro/despesas', label: 'Despesas' },
   { href: '/financeiro/caucoes', label: 'Cauções' },
+  { href: '/financeiro/previsao', label: 'Previsão' },
 ]
 
 /** Submenu do financeiro (rola na horizontal no celular). */

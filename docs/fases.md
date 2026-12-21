@@ -513,3 +513,40 @@
   worker, nenhum erro no console. Usuários de teste temporários criados e apagados.
 - Pendente (usuário): Supabase > Authentication > URL Configuration com a URL do Worker; plano
   Workers Paid para uso contínuo (CPU medida acima do limite do plano gratuito).
+
+---
+
+## Ajustes solicitados em 21/12/2026
+
+1. **Foto do motorista** — causa: o enviador de documentos aceitava PDF no tipo "Foto de perfil"
+   (o primeiro da lista), e o cabeçalho só mostra imagens. Agora há um botão de câmera no próprio
+   avatar (`DriverProfilePhoto`), o tipo "Foto de perfil" só aceita imagem (tela, Server Action e
+   constraint no banco) e PDFs já gravados como foto foram reclassificados como "Outro"
+   (`20261227000500`).
+2. **Locador PF ou PJ** — "Tipo de locador" em Configurações > Empresa; para PF: nome completo,
+   CPF, RG, nacionalidade, estado civil e profissão. Recibos, PDFs de vistoria e contrato usam
+   `locador.documento` (CPF ou CNPJ). O contrato usa o novo campo `{{locador.qualificacao}}`; a
+   migração cria um **rascunho** do modelo com esse campo, que o administrador deve revisar e
+   publicar (a geração para locador PF é bloqueada com aviso enquanto o modelo atual citar o CNPJ).
+3. **Parcelas editáveis** — "Editar parcela" (vencimento, aluguel, taxas, desconto, descrição) e
+   "Excluir", com motivo obrigatório, por RPC (`receivable_update`, `receivable_delete`). Eventos
+   `parcela_editada`/`parcela_excluida` no histórico da locação; auditoria completa.
+4. **Outras despesas do veículo** — despesas pontuais (agora também com data futura) e
+   **recorrentes** semanais ou mensais (seguro, rastreador…), em Financeiro > Despesas >
+   Recorrentes e na aba Manutenção do veículo. Os lançamentos são gerados 12 meses à frente e
+   renovados todo dia pelo pg_cron; editar ou encerrar uma recorrência ajusta os lançamentos
+   futuros ainda não pagos.
+5. **Manutenção futura e previsão** — "Prever manutenção" (data, custo estimado, km) em
+   Manutenção e na aba do veículo; alertas preventivos mostram "Agendada para…". "Registrar
+   realização" abre o formulário já preenchido e vincula o registro (a previsão sai da projeção).
+   Nova tela **Financeiro > Previsão**: receita contratada, custos (manutenções realizadas e
+   previstas, despesas inclusive recorrentes) e lucro previsto mês a mês, por frota ou veículo
+   (`finance_forecast`).
+
+Migrações: `20261227000100` a `20261227000500`.
+
+### Verificação
+- Banco (pgTAP): 328 (58 novos em `08_ajustes.test.sql`).
+- Unitários: 116. E2E: `ajustes.spec.ts` (foto, locador PF, edição/exclusão de parcela, despesa
+  recorrente do veículo, manutenção prevista → previsão → realização), celular e desktop.
+

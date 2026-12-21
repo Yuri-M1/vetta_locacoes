@@ -28,7 +28,7 @@ export type ContractSource = {
     'brand' | 'model' | 'version' | 'color' | 'fuel' | 'plate' | 'renavam' | 'chassis' | 'manufacture_year' | 'model_year'
     | 'has_insurance' | 'insurer' | 'insurance_policy_number'>
   company: Pick<Tables['company_settings']['Row'],
-    'legal_name' | 'cnpj' | 'phone' | 'whatsapp' | 'email' | 'address_street' | 'address_number' | 'address_complement'
+    'person_type' | 'legal_name' | 'cnpj' | 'cpf' | 'rg' | 'rg_issuer' | 'nationality' | 'marital_status' | 'profession' | 'phone' | 'whatsapp' | 'email' | 'address_street' | 'address_number' | 'address_complement'
     | 'address_district' | 'address_city' | 'address_state' | 'address_zip' | 'contract_jurisdiction' | 'grace_days'
     | 'pix_key' | 'pix_key_type' | 'bank_name' | 'bank_code' | 'bank_agency' | 'bank_account' | 'bank_holder_name'>
   /** Data de emissão 'AAAA-MM-DD' (fuso de Brasília). */
@@ -89,11 +89,32 @@ function paymentDetails(c: ContractSource['company']): string {
   return ''
 }
 
+/**
+ * Qualificação da LOCADORA no preâmbulo, com o endereço.
+ * PJ: "pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ..., com sede em ...".
+ * PF: "brasileiro(a), casado(a), empresário(a), portador(a) do RG nº ... (SSP/SP), inscrito(a) no CPF
+ * sob o nº ..., residente e domiciliado(a) em ..." (dados não informados são omitidos).
+ */
+export function lessorQualification(c: ContractSource['company']): string {
+  if (c.person_type !== 'pf') {
+    return `pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${formatCnpj(c.cnpj ?? '')}, com sede em ${address(c)}`
+  }
+  return [
+    filled(c.nationality) ? c.nationality.trim() : null,
+    c.marital_status ? MARITAL_STATUS[c.marital_status].toLowerCase() : null,
+    filled(c.profession) ? c.profession.trim() : null,
+    filled(c.rg) ? `portador(a) do RG nº ${c.rg.trim()}${filled(c.rg_issuer) ? ` (${c.rg_issuer.trim()})` : ''}` : null,
+    `inscrito(a) no CPF sob o nº ${formatCpf(c.cpf ?? '')}`,
+    `residente e domiciliado(a) em ${address(c)}`,
+  ].filter(filled).join(', ')
+}
+
 export function buildContractValues(src: ContractSource): ContractBuild {
   const { rental: r, driver: d, vehicle: v, company: c } = src
   const missing: string[] = []
-  if (!filled(c.legal_name)) missing.push('Razão social da empresa (Configurações > Empresa)')
-  if (!filled(c.cnpj)) missing.push('CNPJ da empresa (Configurações > Empresa)')
+  const pf = c.person_type === 'pf'
+  if (!filled(c.legal_name)) missing.push(`${pf ? 'Nome completo do locador' : 'Razão social da empresa'} (Configurações > Empresa)`)
+  if (pf ? !filled(c.cpf) : !filled(c.cnpj)) missing.push(`${pf ? 'CPF do locador' : 'CNPJ da empresa'} (Configurações > Empresa)`)
   if (!filled(c.address_street) || !filled(c.address_city) || !filled(c.address_state)) missing.push('Endereço da empresa (Configurações > Empresa)')
   if (!filled(c.phone) && !filled(c.whatsapp) && !filled(c.email)) missing.push('Telefone ou e-mail da empresa (Configurações > Empresa)')
   if (!filled(d.address_street) || !filled(d.address_city) || !filled(d.address_state)) missing.push('Endereço do motorista (cadastro do motorista)')
@@ -118,7 +139,10 @@ export function buildContractValues(src: ContractSource): ContractBuild {
 
   const values: ContractValues = {
     'locador.razao_social': c.legal_name!.trim(),
-    'locador.cnpj': formatCnpj(c.cnpj!),
+    'locador.qualificacao': lessorQualification(c),
+    'locador.documento': pf ? `CPF ${formatCpf(c.cpf!)}` : `CNPJ ${formatCnpj(c.cnpj!)}`,
+    // Pessoa física: o contrato não é gerado com modelos que usam este campo (ver service.ts).
+    'locador.cnpj': c.cnpj ? formatCnpj(c.cnpj) : '',
     'locador.endereco': address(c),
     'locador.contato': [c.phone ? formatPhone(c.phone) : c.whatsapp ? formatPhone(c.whatsapp) : null, c.email].filter(filled).join(', '),
     'locador.dados_pagamento': paymentDetails(c),

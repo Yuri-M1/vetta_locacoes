@@ -32,6 +32,8 @@ export const maintenanceRecordSchema = z
     due_date: optionalDate,
     paid_on: optionalDate,
     notes: optionalText(2000),
+    /** Manutenção prevista atendida por este registro (só na criação). */
+    planned_maintenance_id: z.union([z.uuid(), z.literal('')]).optional().transform((v) => (v ? v : null)),
   })
   .superRefine((v, ctx) => {
     if (v.payment_status === 'pago' && !v.paid_on) {
@@ -43,5 +45,20 @@ export const maintenanceRecordSchema = z
   })
 export type MaintenanceRecordInput = z.input<typeof maintenanceRecordSchema>
 export type MaintenanceRecordData = z.output<typeof maintenanceRecordSchema>
+
+/** Manutenção futura (previsão de despesa). */
+export const plannedMaintenanceSchema = z.object({
+  vehicle_id: z.uuid({ message: 'Selecione o veículo.' }),
+  category_id: z.uuid({ message: 'Selecione a categoria.' }),
+  kind: requiredEnum(MAINTENANCE_KINDS, 'Selecione o tipo.'),
+  description: requiredText('a descrição', 500),
+  planned_date: requiredDate('a data prevista'),
+  planned_km: optionalInt('Quilometragem prevista', 0, 3_000_000),
+  estimated_amount: moneyOrZero,
+  supplier: optionalText(150),
+  notes: optionalText(2000),
+})
+export type PlannedMaintenanceInput = z.input<typeof plannedMaintenanceSchema>
+export type PlannedMaintenanceData = z.output<typeof plannedMaintenanceSchema>
 
 export const cancelSchema = z.object({ reason: requiredText('o motivo do cancelamento', 300) })

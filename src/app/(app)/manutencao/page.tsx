@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Plus, Wrench } from 'lucide-react'
+import { CalendarPlus, Plus, Receipt, Wrench } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
+import { can } from '@/lib/auth/permissions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { PageHeader } from '@/components/layout/page-header'
@@ -13,6 +14,7 @@ import { UrlSelect } from '@/components/common/url-select'
 import { AmountRow } from '@/components/finance/stat-card'
 import { MaintenanceAlerts } from '@/components/maintenance/maintenance-alerts'
 import { MaintenanceList } from '@/components/maintenance/maintenance-list'
+import { PlannedList } from '@/components/maintenance/planned-list'
 import { todayISO } from '@/lib/br/date'
 import { formatBRL } from '@/lib/br/money'
 import { formatPlate } from '@/lib/br/vehicle'
@@ -21,46 +23,68 @@ import { parsePeriod, periodLabel } from '@/lib/periods'
 import { firstParam } from '@/lib/search'
 import { getVehicleOptions } from '@/modules/finance/queries'
 import {
-  getMaintenanceAlerts, getMaintenanceByCategory, getMaintenanceOptions, listMaintenance, MAINTENANCE_FILTERS, PAGE_SIZE,
+  getMaintenanceAlerts, getMaintenanceByCategory, getMaintenanceOptions, listMaintenance, listPlannedMaintenance, MAINTENANCE_FILTERS, PAGE_SIZE,
 } from '@/modules/maintenance/records-queries'
 
 export const metadata: Metadata = { title: 'Manutenção' }
 
 export default async function MaintenancePage({ searchParams }: PageProps<'/manutencao'>) {
-  await requirePermission('maintenance.manage')
+  const profile = await requirePermission('maintenance.manage')
   const sp = await searchParams
+  const today = todayISO()
   const q = firstParam(sp.q)
   const filter = firstParam(sp.situacao)
   const vehicleId = firstParam(sp.veiculo)
   const categoryId = firstParam(sp.categoria)
   const page = parsePage(sp.pagina)
-  const period = parsePeriod({ periodo: firstParam(sp.periodo), de: firstParam(sp.de), ate: firstParam(sp.ate) }, todayISO())
+  const period = parsePeriod({ periodo: firstParam(sp.periodo), de: firstParam(sp.de), ate: firstParam(sp.ate) }, today)
   const uuid = /^[0-9a-f-]{36}$/i
   const vId = vehicleId && uuid.test(vehicleId) ? vehicleId : undefined
   const cId = categoryId && uuid.test(categoryId) ? categoryId : undefined
   // "A pagar" mostra todas as pendências, de qualquer data.
   const usePeriod = filter !== 'a_pagar'
 
-  const [{ items, total }, byCategory, alerts, vehicles, { categories }] = await Promise.all([
+  const [{ items, total }, byCategory, alerts, vehicles, { categories }, planned] = await Promise.all([
     listMaintenance({ q, filter, page, period: usePeriod ? period : null, vehicleId: vId, categoryId: cId }),
     getMaintenanceByCategory(period, vId),
     getMaintenanceAlerts(vId),
     getVehicleOptions(),
     getMaintenanceOptions(),
+    listPlannedMaintenance({ vehicleId: vId, limit: 8 }),
   ])
   const totalCost = byCategory.reduce((s, c) => s + Math.round(Number(c.total) * 100), 0) / 100
   const newHref = `/manutencao/nova${vId ? `?veiculo=${vId}` : ''}`
+  const plannedHref = `/manutencao/previstas/nova${vId ? `?veiculo=${vId}` : ''}`
+  const canFinance = can(profile.role, 'finance.manage')
 
   return (
     <>
       <PageHeader eyebrow="Frota" title="Manutenção" description={`${periodLabel(period)} · ${formatBRL(totalCost)} em manutenções`}
-        actions={<Button asChild><Link href={newHref}><Plus /> Registrar manutenção</Link></Button>} />
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {canFinance && <Button variant="outline" asChild><Link href={`/financeiro/despesas/nova${vId ? `?veiculo=${vId}` : ''}`}><Receipt /> Outras despesas</Link></Button>}
+            <Button variant="outline" asChild><Link href={plannedHref}><CalendarPlus /> Prever manutenção</Link></Button>
+            <Button asChild><Link href={newHref}><Plus /> Registrar manutenção</Link></Button>
+          </div>
+        } />
 
       {alerts.length > 0 && (
         <section className="mb-5">
           <h2 className="mb-2 text-base font-semibold">Preventivas vencidas ou próximas</h2>
           <MaintenanceAlerts alerts={alerts} showVehicle={!vId} limit={8} />
           {alerts.length > 8 && <p className="mt-2 text-xs text-muted-foreground">Mais {alerts.length - 8} alerta(s). Filtre por veículo para ver todos.</p>}
+        </section>
+      )}
+
+      {planned.items.length > 0 && (
+        <section className="mb-5">
+          <h2 className="mb-2 text-base font-semibold">Manutenções previstas</h2>
+          <PlannedList items={planned.items} today={today} showVehicle={!vId} />
+          {planned.total > planned.items.length && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Mais {planned.total - planned.items.length} prevista(s).{canFinance ? <> Veja todas na <Link href="/financeiro/previsao" className="underline">previsão financeira</Link>.</> : ' Filtre por veículo para ver todas.'}
+            </p>
+          )}
         </section>
       )}
 
