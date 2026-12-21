@@ -1,0 +1,25 @@
+// Cloudflare Workers (adaptador OpenNext). Publicação: `pnpm deploy:cloudflare` — ver docs/implantacao.md.
+// Sem valores reais aqui: as variáveis públicas entram no build a partir de .env.nuvem e a chave de
+// serviço do Supabase vai como segredo do Worker (--secrets-file), nunca para o navegador.
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "vetta-locacoes",
+	"main": ".open-next/worker.js",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Autorreferência exigida pelo OpenNext (o nome precisa ser igual ao do Worker).
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "vetta-locacoes"
+		}
+	],
+	// Endereço temporário: https://vetta-locacoes.<subdomínio-da-conta>.workers.dev
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": { "enabled": true }
+}

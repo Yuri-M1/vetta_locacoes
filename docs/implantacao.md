@@ -30,10 +30,49 @@
 > O `supabase/seed.sql` e `scripts/criar-usuarios-demo.mjs` são exclusivos do ambiente local.
 > O script de demonstração se recusa a rodar contra URLs que não sejam localhost.
 
-## 2. Hospedagem do Next.js
+## 2. Hospedagem: Cloudflare Workers
 
-Qualquer provedor com runtime Node (ex.: Vercel). Variáveis: veja `.env.example`.
-`SUPABASE_SERVICE_ROLE_KEY` deve ser configurada apenas como variável de servidor.
+Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),
+com o adaptador [OpenNext para Cloudflare](https://opennext.js.org/cloudflare). Configuração em
+`wrangler.jsonc` e `open-next.config.ts`.
+
+### Publicar uma nova versão
+
+```bash
+pnpm deploy:cloudflare
+```
+
+Requisitos na máquina: **Docker em execução** e `npx wrangler login` feito uma vez (conta do
+Cloudflare). O script `scripts/deploy-cloudflare.mjs`:
+
+1. copia só os arquivos versionados (`git ls-files`) para uma pasta temporária, **sem nenhum
+   `.env`** — o adaptador embute no Worker o conteúdo de `.env`/`.env.local` como valores padrão,
+   e na pasta do projeto isso levaria as chaves do Supabase local para a nuvem (o script confere
+   o resultado e cancela se algo for embutido);
+2. faz o build e a publicação num contêiner Linux (`node:24-bookworm`): o OpenNext não funciona
+   no Windows (cria links simbólicos, que exigem o Modo de Desenvolvedor);
+3. lê de `.env.nuvem` as variáveis públicas (`NEXT_PUBLIC_*`, embutidas no build) e envia
+   `SUPABASE_SERVICE_ROLE_KEY` e as `WHATSAPP_*` (se houver) como **segredos do Worker**.
+
+Para ativar o WhatsApp ou trocar uma chave: edite `.env.nuvem` e rode `pnpm deploy:cloudflare` de
+novo. Migrations novas vão para a nuvem **antes** da publicação do código que depende delas.
+
+### Ao trocar para um domínio próprio
+1. Cloudflare > Workers & Pages > vetta-locacoes > Settings > Domains & Routes > *Add custom domain*.
+2. Atualize `NEXT_PUBLIC_SITE_URL` em `.env.nuvem` e rode `pnpm deploy:cloudflare` (a URL entra no build).
+3. Atualize Site URL e Redirect URLs no Supabase (seção 1, passo 4).
+
+### Observações
+- **Plano:** a conta está no Workers Free (10 ms de CPU por requisição, 100 mil requisições/dia).
+  Medido na publicação (21/12/2026, 501 requisições, nenhum erro): CPU mediana ≈ 11 ms, p90 ≈ 109 ms,
+  máximo ≈ 480 ms (dashboard, relatórios e PDFs). O Cloudflare tolera excessos ocasionais, mas com uso
+  real as telas mais pesadas tendem a falhar com **erro 1102**. Para uso contínuo, assine o
+  **Workers Paid** (US$ 5/mês; Workers & Pages > Plans): limite padrão de 30 s de CPU, sem mudar código.
+- Logs: Cloudflare > Workers & Pages > vetta-locacoes > Observability (já ligado no `wrangler.jsonc`).
+- O pdfkit e o logo dos PDFs vão dentro do bundle (`src/lib/pdfkit.ts`, `src/lib/pdf-logo.ts`): no
+  Worker não há sistema de arquivos com `node_modules` ou `public/`. A dependência
+  `unicode-properties` tem um patch (`patches/`) pelo mesmo motivo.
+- Alternativa sem Cloudflare: qualquer provedor com runtime Node (`pnpm build && pnpm start`).
 
 ## 3. WhatsApp Business Cloud API (envio de contratos)
 

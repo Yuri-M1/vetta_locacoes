@@ -5,6 +5,7 @@ Plataforma da **Vetta Global** para administrar a locação de veículos a motor
 Mobile first e instalável como PWA.
 
 > Status: **Fases 1 a 7 concluídas.** Veja o plano em [docs/fases.md](docs/fases.md).
+> Em uso: https://vetta-locacoes.yuri-yca.workers.dev (Cloudflare Workers; ver [docs/implantacao.md](docs/implantacao.md)).
 
 ## Stack
 
@@ -45,6 +46,7 @@ Serviços locais: Studio <http://127.0.0.1:54323> · e-mails (Mailpit) <http://1
 | `pnpm db:types` | Regenera `src/types/database.ts` a partir do banco local |
 | `pnpm admin:criar -- --email x --nome "Y"` | Cria o primeiro administrador (qualquer ambiente) |
 | `pnpm marca:gerar` | Regenera logotipos e ícones do PWA |
+| `pnpm deploy:cloudflare` | Build e publicação no Cloudflare Workers (exige Docker e `wrangler login`) |
 
 ## Documentação
 

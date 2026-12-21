@@ -1,5 +1,5 @@
 import 'server-only'
-import PDFDocument from 'pdfkit'
+import PDFDocument from '@/lib/pdfkit'
 import { formatBRL } from '@/lib/br/money'
 import { formatCell } from './format'
 import type { Dataset } from './types'

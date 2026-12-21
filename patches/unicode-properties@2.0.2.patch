@@ -1,0 +1,15 @@
+diff --git a/binaryTrie.node.js b/binaryTrie.node.js
+index 89e331384ab2b4b7c26a2f3ad9076722b662e842..9d5e3ed22fd2ab28ade870656fb75c98b5620b85 100644
+--- a/binaryTrie.node.js
++++ b/binaryTrie.node.js
+@@ -1,5 +1,4 @@
+-import { readFileSync } from 'node:fs';
+-
+-export function getBinaryTrie() {
+-  return readFileSync(new URL('./data.trie', import.meta.url));  
+-}
+\ No newline at end of file
++// Patch Vetta: usa o trie embutido (base64) em vez de ler data.trie do disco com
++// readFileSync(new URL(..., import.meta.url)), que quebra quando o pacote é empacotado
++// (Turbopack / Cloudflare Workers). Mesmo dado, sem acesso ao sistema de arquivos.
++export { getBinaryTrie } from './binaryTrie.browser.js';

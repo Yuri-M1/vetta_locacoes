@@ -14,10 +14,6 @@ const nextConfig: NextConfig = {
   // Partial Prefetching. Reavaliado na Fase 7: mantido desligado — ver docs/arquitetura.md.
   cacheComponents: false,
   poweredByHeader: false,
-  // Geração de PDF/Excel no servidor: carregados do node_modules (pdfkit lê os arquivos de fonte em tempo de execução).
-  serverExternalPackages: ['pdfkit', 'exceljs'],
-  // Logo PNG lido do disco pelos PDFs (contratos e recibos) também nas implantações serverless.
-  outputFileTracingIncludes: { '/*': ['./public/brand/vetta-logo-documento.png'] },
   turbopack: {
     rules: {
       '*.css': {

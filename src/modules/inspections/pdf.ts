@@ -1,7 +1,6 @@
 import 'server-only'
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-import PDFDocument from 'pdfkit'
+import PDFDocument from '@/lib/pdfkit'
+import { pdfLogo } from '@/lib/pdf-logo'
 import { footer, pdfToBuffer } from '@/modules/reports/render-pdf'
 import {
   ACCESSORIES, CHECKLIST_ITEMS, CONDITIONS, PHOTO_LABELS, fuelLabel, type Checklist, type InspectionComparison,
@@ -38,16 +37,6 @@ export type InspectionPdfInput = {
   generated: string
 }
 
-let logoCache: Buffer | null = null
-async function logo(): Promise<Buffer | null> {
-  if (logoCache) return logoCache
-  try {
-    logoCache = await readFile(path.join(process.cwd(), 'public', 'brand', 'vetta-logo-documento.png'))
-    return logoCache
-  } catch {
-    return null
-  }
-}
 
 const km = (n: number | null) => (n == null ? '—' : `${new Intl.NumberFormat('pt-BR').format(n)} km`)
 
@@ -85,7 +74,7 @@ export async function renderInspectionPdf(v: InspectionPdfInput): Promise<Buffer
   }
 
   // Cabeçalho
-  const img = await logo()
+  const img = pdfLogo()
   const top = doc.page.margins.top
   if (img) doc.image(img, left, top, { width: 110 })
   doc.font('Helvetica-Bold').fontSize(9).fillColor(NAVY).text(v.company.name, left + 140, top + 2, { width: width - 140, align: 'right' })

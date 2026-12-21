@@ -1,5 +1,5 @@
 import 'server-only'
-import PDFDocument from 'pdfkit'
+import PDFDocument from '@/lib/pdfkit'
 import { footer, pdfToBuffer } from '@/modules/reports/render-pdf'
 import type { Receipt } from './receipt'
 

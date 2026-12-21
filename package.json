@@ -17,6 +17,7 @@
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
     "db:usuarios-demo": "node --env-file=.env.local scripts/criar-usuarios-demo.mjs",
     "db:demo": "node --env-file=.env.local --conditions=react-server --import tsx scripts/dados-demo.ts",
+    "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
     "admin:criar": "node --env-file=.env.local scripts/criar-admin.mjs",
     "marca:gerar": "node scripts/gerar-marca.mjs"
   },
@@ -46,6 +47,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.2",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
@@ -61,7 +63,13 @@
     "tsx": "^4.23.16",
     "typescript": "^5",
     "vite-tsconfig-paths": "^6.1.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "4.176.0"
   },
-  "packageManager": "pnpm@9.15.9"
+  "packageManager": "pnpm@9.15.9",
+  "pnpm": {
+    "patchedDependencies": {
+      "unicode-properties@2.0.2": "patches/unicode-properties@2.0.2.patch"
+    }
+  }
 }

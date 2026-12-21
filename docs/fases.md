@@ -494,3 +494,22 @@
   provisória do administrador no primeiro acesso.
 - Credenciais do WhatsApp Cloud API (ver docs/implantacao.md) e revisão jurídica da minuta e do
   termo da vistoria.
+
+---
+
+## Implantação no Cloudflare Workers (21/12/2026)
+
+- Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** com o adaptador OpenNext
+  (`@opennextjs/cloudflare` 1.21, `wrangler` 4.176), banco no Supabase em nuvem (us-east-1).
+- `pnpm deploy:cloudflare` (`scripts/deploy-cloudflare.mjs`): cópia limpa sem `.env`, build e
+  publicação em contêiner Linux, chave de serviço como segredo do Worker. Detalhes em
+  [implantacao.md](implantacao.md).
+- Ajustes de código para o Worker: pdfkit dentro do bundle com fontes registradas
+  (`src/lib/pdfkit.ts`), logo dos PDFs embutido (`src/lib/pdf-logo.ts`, gerado por
+  `pnpm marca:gerar`), patch no `unicode-properties` (lia um arquivo do disco ao carregar),
+  `serverExternalPackages` removido.
+- Testado no endereço publicado: login, 20 telas (390 px), exportação PDF/Excel de relatórios,
+  prévia do contrato com logo, Server Action (perfil), operador bloqueado no financeiro, service
+  worker, nenhum erro no console. Usuários de teste temporários criados e apagados.
+- Pendente (usuário): Supabase > Authentication > URL Configuration com a URL do Worker; plano
+  Workers Paid para uso contínuo (CPU medida acima do limite do plano gratuito).

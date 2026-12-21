@@ -4,7 +4,7 @@
 
 ```
 Navegador (PWA, mobile first)
-   │  Server Components / Server Actions (Next.js 16, runtime Node)
+   │  Server Components / Server Actions (Next.js 16; Cloudflare Workers via OpenNext, nodejs_compat)
    ▼
 Next.js ──► Supabase (cliente com a sessão do usuário; RLS aplicado)
    │
@@ -115,3 +115,6 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Vistoria orienta a ativação/encerramento, mas não bloqueia | Operação não para se a vistoria não puder ser feita; o diálogo avisa e sugere a km registrada |
 | Service worker só com arquivos públicos imutáveis + `/offline`; sem fila de envio | Nenhum dado pessoal ou financeiro fica no aparelho; reenvio automático poderia duplicar pagamentos |
 | Dados de demonstração por script opcional (`pnpm db:demo`) que usa as RPCs do sistema | Cenários realistas sem contornar regras; `db:reset` continua determinístico para os testes |
+| Hospedagem no Cloudflare Workers (OpenNext), publicada por `pnpm deploy:cloudflare` em contêiner Linux a partir de cópia limpa | O OpenNext não roda no Windows; a cópia sem `.env` impede que chaves locais sejam embutidas no Worker |
+| pdfkit dentro do bundle com fontes registradas (`src/lib/pdfkit.ts`), logo dos PDFs embutido (`src/lib/pdf-logo.ts`), patch no `unicode-properties` | O Worker não tem `node_modules` nem `public/` em disco; o mesmo código funciona em Node |
+| Cache incremental do OpenNext só com os arquivos estáticos (sem R2/KV) | As telas são dinâmicas; só /login, /offline etc. são pré-renderizadas |

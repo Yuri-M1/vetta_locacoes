@@ -49,3 +49,8 @@ next-env.d.ts
 
 # Claude Code (configurações locais)
 .claude/settings.local.json
+
+# Cloudflare (OpenNext / Wrangler)
+/.open-next/
+/.wrangler/
+.dev.vars*

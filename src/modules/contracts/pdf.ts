@@ -1,7 +1,6 @@
 import 'server-only'
-import path from 'node:path'
-import { readFile } from 'node:fs/promises'
-import PDFDocument from 'pdfkit'
+import PDFDocument from '@/lib/pdfkit'
+import { pdfLogo } from '@/lib/pdf-logo'
 import { footer, pdfToBuffer } from '@/modules/reports/render-pdf'
 import { clauseHeading, renderClauses, type Clause, type ContractValues } from './template'
 
@@ -23,16 +22,6 @@ export type ContractPdfInput = {
   preview?: boolean
 }
 
-let logoCache: Buffer | null = null
-async function logo(): Promise<Buffer | null> {
-  if (logoCache) return logoCache
-  try {
-    logoCache = await readFile(path.join(process.cwd(), 'public', 'brand', 'vetta-logo-documento.png'))
-    return logoCache
-  } catch {
-    return null
-  }
-}
 
 /** Contrato de locação em PDF (A4 retrato), com quadro-resumo, cláusulas e bloco de assinaturas. */
 export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer> {
@@ -51,7 +40,7 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Buffer
   const ensure = (h: number) => { if (doc.y + h > bottom()) doc.addPage() }
 
   // Cabeçalho
-  const img = await logo()
+  const img = pdfLogo()
   const top = doc.page.margins.top
   if (img) doc.image(img, left, top, { width: 120 })
   doc.font('Helvetica-Bold').fontSize(9).fillColor(NAVY).text(v['locador.razao_social'], left + 150, top + 2, { width: width - 150, align: 'right' })

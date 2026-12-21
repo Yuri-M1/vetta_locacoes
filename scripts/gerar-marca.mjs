@@ -169,6 +169,13 @@ for (const [name, svg, size] of pngs) {
 await sharp(Buffer.from(appIcon)).resize(180, 180).png().toFile(path.resolve('src/app/apple-icon.png'))
 // Logo para PDFs (contratos, recibos): o pdfkit não desenha SVG.
 await sharp(Buffer.from(files['vetta-logo-claro.svg']), { density: 300 }).resize({ width: 1180 }).png().toFile(path.join(OUT, 'vetta-logo-documento.png'))
+// O mesmo PNG embutido em src/lib/pdf-logo.ts (no Cloudflare Workers o servidor não lê public/).
+{
+  const b64 = (await fs.readFile(path.join(OUT, 'vetta-logo-documento.png'))).toString('base64')
+  const src = await fs.readFile(path.resolve('src/lib/pdf-logo.ts'), 'utf8')
+  const lines = b64.match(/.{1,100}/g).map((l) => `  '${l}'`).join(',\n')
+  await fs.writeFile(path.resolve('src/lib/pdf-logo.ts'), src.replace(/const LOGO_PNG_BASE64 = \[[\s\S]*?\]\.join\(''\)/, `const LOGO_PNG_BASE64 = [\n${lines},\n].join('')`))
+}
 
 // Prévia para conferência visual contra o quadro de identidade
 const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
