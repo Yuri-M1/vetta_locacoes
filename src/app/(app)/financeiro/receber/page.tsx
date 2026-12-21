@@ -30,6 +30,7 @@ export default async function ReceivablesPage({ searchParams }: PageProps<'/fina
           description={filtered ? 'Ajuste a busca ou os filtros.' : 'As parcelas são geradas na ativação das locações.'} />
       ) : (
         <>
+          <p className="mb-3 text-xs text-muted-foreground">Toque em uma parcela para registrar o pagamento.</p>
           <ReceivableList items={items} today={today} />
           <Pagination page={page} pageSize={PAGE_SIZE} total={total} basePath="/financeiro/receber" params={{ q, situacao: filter }} />
         </>

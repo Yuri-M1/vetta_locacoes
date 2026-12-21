@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import { PwaClient } from '@/components/pwa/pwa-client'
 import './globals.css'
 
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], weight: ['600', '700'] })
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster />
+        <PwaClient />
       </body>
     </html>
   )

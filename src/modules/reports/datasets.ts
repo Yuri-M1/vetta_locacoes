@@ -11,6 +11,8 @@ import { formatRentalNumber, receivableSituation } from '@/lib/rentals'
 import { todayISO } from '@/lib/br/date'
 import { getFinanceByVehicle, getFinanceSummary } from '@/modules/finance/queries'
 import { getMaintenanceByCategory } from '@/modules/maintenance/records-queries'
+import { CONDITIONS, INSPECTION_KINDS, INSPECTION_STATUS, damagedItems, formatInspectionNumber, fuelLabel, type Checklist } from '@/modules/inspections/config'
+import { localDateTimeToISO } from '@/schemas/inspections'
 import type { Database } from '@/types/database'
 import { REPORT_SITUATIONS, REPORT_TYPES, sumMoney, type Column, type Dataset, type ReportFilters } from './types'
 
@@ -332,5 +334,61 @@ export async function buildReport(f: ReportFilters): Promise<Dataset> {
         truncated: list.length > MAX_ROWS,
       }
     }
+
+    case 'vistorias': {
+      // Período pela data e hora da vistoria, no horário de Brasília.
+      const start = localDateTimeToISO(`${from}T00:00`) ?? `${from}T03:00:00Z`
+      const endIso = localDateTimeToISO(`${to}T23:59`)
+      const end = endIso ? new Date(Date.parse(endIso) + 60_000).toISOString() : `${to}T23:59:59Z`
+      let q = supabase
+        .from('inspections')
+        .select('id, number, kind, status, performed_at, odometer_km, fuel_level, general_condition, checklist, accessories, rental:rentals!inner(number), driver:drivers!inner(full_name), vehicle:vehicles!inner(plate)')
+        .gte('performed_at', start).lt('performed_at', end)
+      if (f.vehicleId) q = q.eq('vehicle_id', f.vehicleId)
+      if (f.driverId) q = q.eq('driver_id', f.driverId)
+      if (rentalId) q = q.eq('rental_id', rentalId)
+      switch (f.situation) {
+        case 'concluidas': case 'com_avarias': q = q.eq('status', 'concluida'); break
+        case 'andamento': q = q.eq('status', 'rascunho'); break
+        case 'canceladas': q = q.eq('status', 'cancelada'); break
+        default: q = q.neq('status', 'cancelada')
+      }
+      const { data, error } = await q.order('performed_at').limit(MAX_ROWS + 1)
+      if (error) throw error
+      type Row = {
+        id: string; number: number; kind: Enums['inspection_kind']; status: Enums['inspection_status']; performed_at: string
+        odometer_km: number | null; fuel_level: number | null; general_condition: Enums['inspection_condition'] | null
+        checklist: unknown; accessories: string[]; rental: { number: number }; driver: { full_name: string }; vehicle: { plate: string }
+      }
+      let list = ((data ?? []) as unknown as Row[]).map((r) => ({ ...r, damages: damagedItems(r.checklist as Checklist) }))
+      if (f.situation === 'com_avarias') list = list.filter((r) => r.damages.length > 0)
+      const columns: Column[] = [
+        { key: 'number', label: 'Vistoria', type: 'text' },
+        { key: 'date', label: 'Data', type: 'date' },
+        { key: 'kind', label: 'Tipo', type: 'text' },
+        { key: 'rental', label: 'Locação', type: 'text' },
+        { key: 'driver', label: 'Motorista', type: 'text', width: 2 },
+        { key: 'plate', label: 'Placa', type: 'text' },
+        { key: 'km', label: 'Km', type: 'int' },
+        { key: 'fuel', label: 'Combustível', type: 'text' },
+        { key: 'condition', label: 'Condições', type: 'text' },
+        { key: 'damages', label: 'Avarias', type: 'text', width: 2 },
+        { key: 'status', label: 'Situação', type: 'text' },
+      ]
+      const rows = list.slice(0, MAX_ROWS).map((r) => ({
+        number: formatInspectionNumber(r.number), date: isoDateBR(r.performed_at),
+        kind: INSPECTION_KINDS[r.kind], rental: formatRentalNumber(r.rental.number), driver: r.driver.full_name,
+        plate: formatPlate(r.vehicle.plate), km: r.odometer_km, fuel: fuelLabel(r.fuel_level),
+        condition: r.general_condition ? CONDITIONS[r.general_condition] : '—',
+        damages: r.damages.length ? r.damages.map((x) => x.label).join(', ') : 'Nenhuma',
+        status: INSPECTION_STATUS[r.status].label, _href: `/vistorias/${r.id}`,
+      }))
+      return { title, columns, rows, totals: null, notes, truncated: list.length > MAX_ROWS }
+    }
   }
+}
+
+/** Data (AAAA-MM-DD) de um instante no horário de Brasília. */
+function isoDateBR(iso: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso))
 }

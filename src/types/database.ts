@@ -375,6 +375,100 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"inspection_photos": {
+                  Row: {
+                    "caption": string | null,"created_at": string,"id": string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                  }
+                  Update: {
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id"?: string,"kind"?: Database["public"]['Enums']["inspection_photo_kind"],"mime_type"?: string,"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inspection_photos_inspection_id_fkey"
+      columns: ["inspection_id"]
+isOneToOne: false
+      referencedRelation: "inspections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspection_photos_uploaded_by_fkey"
+      columns: ["uploaded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inspections": {
+                  Row: {
+                    "accessories": (string)[],"cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"checklist": NonNullable<Json>,"contract_id": string | null,"created_at": string,"created_by": string | null,"driver_id": string,"finished_at": string | null,"finished_by": string | null,"fuel_level": number | null,"general_condition": Database["public"]['Enums']["inspection_condition"] | null,"id": string,"kind": Database["public"]['Enums']["inspection_kind"],"notes": string | null,"number": number,"odometer_km": number | null,"performed_at": string,"rental_id": string,"status": Database["public"]['Enums']["inspection_status"],"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id": string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind": Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"performed_at"?: string,"rental_id": string,"status"?: Database["public"]['Enums']["inspection_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                  }
+                  Update: {
+                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind"?: Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"performed_at"?: string,"rental_id"?: string,"status"?: Database["public"]['Enums']["inspection_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inspections_canceled_by_fkey"
+      columns: ["canceled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_contract_id_fkey"
+      columns: ["contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_driver_id_fkey"
+      columns: ["driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_finished_by_fkey"
+      columns: ["finished_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_rental_id_fkey"
+      columns: ["rental_id"]
+isOneToOne: false
+      referencedRelation: "rental_deposits"
+      referencedColumns: ["rental_id"]
+    },{
+      foreignKeyName: "inspections_rental_id_fkey"
+      columns: ["rental_id"]
+isOneToOne: false
+      referencedRelation: "rentals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_vehicle_id_fkey"
+      columns: ["vehicle_id"]
+isOneToOne: false
+      referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"maintenance_categories": {
                   Row: {
                     "active": boolean,"created_at": string,"description": string | null,"id": string,"interval_km": number | null,"interval_months": number | null,"kind": Database["public"]['Enums']["maintenance_kind"],"name": string,"updated_at": string
@@ -943,6 +1037,18 @@ isOneToOne: false
 "finance_summary":
 { Args: { "p_driver"?: string,"p_from": string,"p_rental"?: string,"p_to": string,"p_vehicle"?: string }; Returns: Json
                            },
+"inspection_cancel":
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"inspection_create":
+{ Args: { "p_kind": Database["public"]['Enums']["inspection_kind"],"p_rental": string }; Returns: string
+                           },
+"inspection_finish":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"inspection_save":
+{ Args: { "p_accessories": (string)[],"p_checklist": Json,"p_condition": Database["public"]['Enums']["inspection_condition"],"p_fuel": number,"p_id": string,"p_notes": string,"p_odometer": number,"p_performed_at": string }; Returns: undefined
+                           },
 "log_event":
 { Args: { "p_action": string,"p_context"?: Json,"p_record_id"?: string,"p_table_name"?: string }; Returns: string
                            },
@@ -1007,7 +1113,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "acquisition_type": "a_vista"|"financiado"|"consorcio"|"leasing"|"outro","adjustment_kind": "desconto"|"juros"|"multa","app_role": "admin"|"gerente"|"operador","billing_period": "semanal"|"mensal","contract_delivery_channel": "whatsapp"|"manual","contract_document_kind": "original"|"assinado","contract_status": "gerado"|"enviado_whatsapp"|"aguardando_assinatura"|"assinado"|"cancelado"|"substituido","deposit_movement_kind": "recebimento"|"desconto"|"devolucao","driver_document_kind": "foto_perfil"|"cnh_frente"|"cnh_verso"|"identidade"|"comprovante_residencia"|"outro","driver_status": "em_analise"|"ativo"|"inativo"|"bloqueado","expense_category": "seguro"|"ipva"|"licenciamento"|"rastreador"|"administracao"|"despesas_administrativas"|"outras","finance_file_kind": "comprovante"|"nota_fiscal"|"boleto"|"outro","fuel_type": "flex"|"gasolina"|"etanol"|"diesel"|"gnv"|"eletrico"|"hibrido","maintenance_file_kind": "foto"|"nota_fiscal"|"comprovante","maintenance_kind": "preventiva"|"corretiva","marital_status": "solteiro"|"casado"|"uniao_estavel"|"divorciado"|"separado"|"viuvo","payable_status": "pendente"|"pago"|"cancelado","payment_method": "pix"|"boleto"|"transferencia"|"dinheiro"|"cartao"|"outro","receivable_kind": "aluguel"|"km_excedente","receivable_status": "em_aberto"|"parcialmente_pago"|"pago"|"cancelado","rental_event_kind": "criada"|"ativada"|"suspensa"|"retomada"|"encerrada"|"cancelada"|"renovada"|"aditada"|"troca_veiculo"|"pagamento"|"estorno"|"ajuste"|"caucao"|"contrato","rental_status": "pre_cadastro"|"aguardando_contrato"|"aguardando_assinatura"|"contrato_assinado"|"ativa"|"suspensa"|"encerrada"|"cancelada","vehicle_document_kind": "crlv"|"apolice_seguro"|"ipva"|"nota_fiscal"|"outro","vehicle_photo_kind": "frontal"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interna"|"painel"|"adicional","vehicle_status": "disponivel"|"locado"|"em_manutencao"|"indisponivel"|"vendido"
+            "acquisition_type": "a_vista"|"financiado"|"consorcio"|"leasing"|"outro","adjustment_kind": "desconto"|"juros"|"multa","app_role": "admin"|"gerente"|"operador","billing_period": "semanal"|"mensal","contract_delivery_channel": "whatsapp"|"manual","contract_document_kind": "original"|"assinado","contract_status": "gerado"|"enviado_whatsapp"|"aguardando_assinatura"|"assinado"|"cancelado"|"substituido","deposit_movement_kind": "recebimento"|"desconto"|"devolucao","driver_document_kind": "foto_perfil"|"cnh_frente"|"cnh_verso"|"identidade"|"comprovante_residencia"|"outro","driver_status": "em_analise"|"ativo"|"inativo"|"bloqueado","expense_category": "seguro"|"ipva"|"licenciamento"|"rastreador"|"administracao"|"despesas_administrativas"|"outras","finance_file_kind": "comprovante"|"nota_fiscal"|"boleto"|"outro","fuel_type": "flex"|"gasolina"|"etanol"|"diesel"|"gnv"|"eletrico"|"hibrido","inspection_condition": "otimo"|"bom"|"regular"|"ruim","inspection_kind": "entrega"|"devolucao","inspection_photo_kind": "frente"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interior"|"painel"|"pneus"|"para_brisa"|"avaria","inspection_status": "rascunho"|"concluida"|"cancelada","maintenance_file_kind": "foto"|"nota_fiscal"|"comprovante","maintenance_kind": "preventiva"|"corretiva","marital_status": "solteiro"|"casado"|"uniao_estavel"|"divorciado"|"separado"|"viuvo","payable_status": "pendente"|"pago"|"cancelado","payment_method": "pix"|"boleto"|"transferencia"|"dinheiro"|"cartao"|"outro","receivable_kind": "aluguel"|"km_excedente","receivable_status": "em_aberto"|"parcialmente_pago"|"pago"|"cancelado","rental_event_kind": "criada"|"ativada"|"suspensa"|"retomada"|"encerrada"|"cancelada"|"renovada"|"aditada"|"troca_veiculo"|"pagamento"|"estorno"|"ajuste"|"caucao"|"contrato"|"vistoria","rental_status": "pre_cadastro"|"aguardando_contrato"|"aguardando_assinatura"|"contrato_assinado"|"ativa"|"suspensa"|"encerrada"|"cancelada","vehicle_document_kind": "crlv"|"apolice_seguro"|"ipva"|"nota_fiscal"|"outro","vehicle_photo_kind": "frontal"|"traseira"|"lateral_esquerda"|"lateral_direita"|"interna"|"painel"|"adicional","vehicle_status": "disponivel"|"locado"|"em_manutencao"|"indisponivel"|"vendido"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1127,7 +1233,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "acquisition_type": ["a_vista", "financiado", "consorcio", "leasing", "outro"],"adjustment_kind": ["desconto", "juros", "multa"],"app_role": ["admin", "gerente", "operador"],"billing_period": ["semanal", "mensal"],"contract_delivery_channel": ["whatsapp", "manual"],"contract_document_kind": ["original", "assinado"],"contract_status": ["gerado", "enviado_whatsapp", "aguardando_assinatura", "assinado", "cancelado", "substituido"],"deposit_movement_kind": ["recebimento", "desconto", "devolucao"],"driver_document_kind": ["foto_perfil", "cnh_frente", "cnh_verso", "identidade", "comprovante_residencia", "outro"],"driver_status": ["em_analise", "ativo", "inativo", "bloqueado"],"expense_category": ["seguro", "ipva", "licenciamento", "rastreador", "administracao", "despesas_administrativas", "outras"],"finance_file_kind": ["comprovante", "nota_fiscal", "boleto", "outro"],"fuel_type": ["flex", "gasolina", "etanol", "diesel", "gnv", "eletrico", "hibrido"],"maintenance_file_kind": ["foto", "nota_fiscal", "comprovante"],"maintenance_kind": ["preventiva", "corretiva"],"marital_status": ["solteiro", "casado", "uniao_estavel", "divorciado", "separado", "viuvo"],"payable_status": ["pendente", "pago", "cancelado"],"payment_method": ["pix", "boleto", "transferencia", "dinheiro", "cartao", "outro"],"receivable_kind": ["aluguel", "km_excedente"],"receivable_status": ["em_aberto", "parcialmente_pago", "pago", "cancelado"],"rental_event_kind": ["criada", "ativada", "suspensa", "retomada", "encerrada", "cancelada", "renovada", "aditada", "troca_veiculo", "pagamento", "estorno", "ajuste", "caucao", "contrato"],"rental_status": ["pre_cadastro", "aguardando_contrato", "aguardando_assinatura", "contrato_assinado", "ativa", "suspensa", "encerrada", "cancelada"],"vehicle_document_kind": ["crlv", "apolice_seguro", "ipva", "nota_fiscal", "outro"],"vehicle_photo_kind": ["frontal", "traseira", "lateral_esquerda", "lateral_direita", "interna", "painel", "adicional"],"vehicle_status": ["disponivel", "locado", "em_manutencao", "indisponivel", "vendido"]
+            "acquisition_type": ["a_vista", "financiado", "consorcio", "leasing", "outro"],"adjustment_kind": ["desconto", "juros", "multa"],"app_role": ["admin", "gerente", "operador"],"billing_period": ["semanal", "mensal"],"contract_delivery_channel": ["whatsapp", "manual"],"contract_document_kind": ["original", "assinado"],"contract_status": ["gerado", "enviado_whatsapp", "aguardando_assinatura", "assinado", "cancelado", "substituido"],"deposit_movement_kind": ["recebimento", "desconto", "devolucao"],"driver_document_kind": ["foto_perfil", "cnh_frente", "cnh_verso", "identidade", "comprovante_residencia", "outro"],"driver_status": ["em_analise", "ativo", "inativo", "bloqueado"],"expense_category": ["seguro", "ipva", "licenciamento", "rastreador", "administracao", "despesas_administrativas", "outras"],"finance_file_kind": ["comprovante", "nota_fiscal", "boleto", "outro"],"fuel_type": ["flex", "gasolina", "etanol", "diesel", "gnv", "eletrico", "hibrido"],"inspection_condition": ["otimo", "bom", "regular", "ruim"],"inspection_kind": ["entrega", "devolucao"],"inspection_photo_kind": ["frente", "traseira", "lateral_esquerda", "lateral_direita", "interior", "painel", "pneus", "para_brisa", "avaria"],"inspection_status": ["rascunho", "concluida", "cancelada"],"maintenance_file_kind": ["foto", "nota_fiscal", "comprovante"],"maintenance_kind": ["preventiva", "corretiva"],"marital_status": ["solteiro", "casado", "uniao_estavel", "divorciado", "separado", "viuvo"],"payable_status": ["pendente", "pago", "cancelado"],"payment_method": ["pix", "boleto", "transferencia", "dinheiro", "cartao", "outro"],"receivable_kind": ["aluguel", "km_excedente"],"receivable_status": ["em_aberto", "parcialmente_pago", "pago", "cancelado"],"rental_event_kind": ["criada", "ativada", "suspensa", "retomada", "encerrada", "cancelada", "renovada", "aditada", "troca_veiculo", "pagamento", "estorno", "ajuste", "caucao", "contrato", "vistoria"],"rental_status": ["pre_cadastro", "aguardando_contrato", "aguardando_assinatura", "contrato_assinado", "ativa", "suspensa", "encerrada", "cancelada"],"vehicle_document_kind": ["crlv", "apolice_seguro", "ipva", "nota_fiscal", "outro"],"vehicle_photo_kind": ["frontal", "traseira", "lateral_esquerda", "lateral_direita", "interna", "painel", "adicional"],"vehicle_status": ["disponivel", "locado", "em_manutencao", "indisponivel", "vendido"]
           }
         }
 } as const

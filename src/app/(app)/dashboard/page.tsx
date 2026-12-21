@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import {
-  AlertTriangle, Banknote, Car, CarFront, CheckCircle2, ChevronRight, Circle, FileSignature, KeyRound, Plus, Users, Wrench,
+  AlertTriangle, Banknote, Car, CarFront, CheckCircle2, ChevronRight, Circle, FileSignature, KeyRound, Plus, Users, Wallet, Wrench,
 } from 'lucide-react'
 import { format } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
@@ -217,12 +217,18 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
             {greeting()}, {firstName}
           </h1>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
           {can(profile.role, 'rentals.manage') && (
             <Button asChild className="col-span-2 sm:col-span-1"><Link href="/locacoes/nova"><Plus /> Nova locação</Link></Button>
           )}
           <Button asChild variant="outline"><Link href="/motoristas/novo"><Plus /> Novo motorista</Link></Button>
           <Button asChild variant="outline"><Link href="/veiculos/novo"><Plus /> Novo veículo</Link></Button>
+          {canFinance && (
+            <Button asChild variant="outline"><Link href="/financeiro/receber?situacao=abertas"><Wallet /> Registrar pagamento</Link></Button>
+          )}
+          {can(profile.role, 'maintenance.manage') && (
+            <Button asChild variant="outline" className={canFinance ? '' : 'col-span-2 sm:col-span-1'}><Link href="/manutencao/nova"><Wrench /> Registrar manutenção</Link></Button>
+          )}
         </div>
       </div>
 

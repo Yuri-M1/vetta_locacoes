@@ -8,7 +8,7 @@
 | 4 — Financeiro | Contas a receber, recebimentos, manutenção, despesas, cauções, relatórios | ✅ Concluída |
 | 5 — Contratos | Modelos, PDF, WhatsApp, fluxo Gov.br, documentos assinados | ✅ Concluída |
 | 6 — Dashboard | Indicadores, gráficos, rentabilidade por veículo, filtros, alertas | ✅ Concluída |
-| 7 — Vistorias e acabamento | Vistorias, relatórios, service worker/offline, testes completos | Próxima |
+| 7 — Vistorias e acabamento | Vistorias, relatórios, service worker/offline, testes completos | ✅ Concluída |
 
 ---
 
@@ -419,6 +419,78 @@
 - Títulos dos alertas não eram cabeçalhos semânticos: agora `h3` (leitores de tela).
 
 ### Pendências
-- Aplicar `20261225000100_dashboard.sql` no Supabase em nuvem (aguardando autorização).
+- ~~Aplicar `20261225000100_dashboard.sql` no Supabase em nuvem~~ (aplicada no início da Fase 7).
 - Itens anteriores: desativar o cadastro público na nuvem, criar o primeiro administrador,
   trocar a senha do banco, credenciais do WhatsApp e revisão jurídica da minuta.
+
+---
+
+## Fase 7 — Vistorias e acabamento (relatório)
+
+### Implementado
+- **Vistorias de entrega e devolução** (`/vistorias`, aba **Vistorias** na locação):
+  - Iniciadas pela locação (entrega antes da ativação ou com a locação em andamento; devolução com
+    a locação ativa, suspensa ou recém-encerrada). Uma vistoria válida por locação, veículo e tipo.
+  - Tela guiada para o celular: data e hora, quilometragem (entrega já vem com a km do veículo),
+    combustível em oitavos, condições gerais, **8 fotos obrigatórias** na ordem ao redor do carro
+    (câmera traseira ou galeria), fotos de detalhe de avarias com legenda, checklist de 10 itens
+    (OK/avaria com descrição), 10 acessórios e observações. Pendências mostradas antes de concluir;
+    aviso ao sair com alterações não salvas.
+  - Fotos comprimidas no aparelho, enviadas direto ao bucket privado `inspections` e registradas
+    com SHA-256; cada foto é gravada assim que enviada (não se perde se a conexão cair depois).
+  - **Concluída = imutável** (dados e fotos). Correção: cancelar com motivo (rascunho: equipe;
+    concluída: admin/gerente) e fazer outra. Conclusão e cancelamento entram no histórico da locação.
+  - **Relatório em PDF** gerado sob demanda: identificação, registro, checklist, acessórios,
+    comparação com a entrega (na devolução), fotos e lista de integridade (SHA-256), linhas de
+    assinatura. Visualização e download auditados.
+  - **Comparação entrega × devolução**: km rodados, combustível, condições, avarias novas,
+    acessórios não devolvidos e fotos lado a lado por posição.
+  - Diálogos de **ativar** e **encerrar** a locação mostram a situação da vistoria e já sugerem a
+    km registrada nela (a vistoria orienta, não bloqueia).
+- **Relatórios**: novo relatório "Vistorias" (período, veículo, motorista, locação e situação,
+  inclusive "concluídas com avarias"), com Excel e PDF.
+- **PWA / offline**: service worker (`public/sw.js`) que guarda apenas arquivos públicos e
+  imutáveis (`/_next/static`, ícones, logos) e a página `/offline`. Telas autenticadas, dados,
+  PDFs, documentos e fotos **nunca** ficam no aparelho; nenhuma ação é enfileirada para reenvio
+  (evita pagamentos duplicados). Aviso "Sem conexão" no topo quando o aparelho perde a rede.
+- **Ações rápidas** no painel: Nova locação, Novo motorista, Novo veículo, **Registrar pagamento**
+  (admin/gerente) e **Registrar manutenção**.
+- **Dados de demonstração** opcionais: `pnpm db:demo` (só banco local; recusa outras URLs) cria,
+  pelas mesmas regras do sistema, 5 locações (3 ativas com atrasos e pagamento parcial, 1 encerrada
+  com km excedente e caução devolvida com desconto, 1 aguardando assinatura), parcelas, pagamentos,
+  cauções, manutenções, despesas e contratos reais em PDF, além de 3 motoristas e 2 veículos.
+  Somados ao seed: 8 motoristas, 7 veículos e 18 categorias de manutenção. Tudo marcado "(DEMO)".
+- Correção de risco herdado (Fase 2): a limpeza de arquivos órfãos não remove mais um arquivo que
+  já esteja registrado em outro cadastro.
+
+### Migrations
+- `20261226000100_vistorias_enums.sql`: evento de locação `vistoria`.
+- `20261226000200_vistorias.sql`: `inspections` e `inspection_photos` (RLS: leitura e fotos
+  pela equipe ativa; vistoria só pelas RPCs), listas fechadas de checklist/acessórios/fotos,
+  trigger que congela fotos fora do rascunho, auditoria e RPCs `inspection_create`,
+  `inspection_save`, `inspection_finish` e `inspection_cancel`.
+
+### Testes
+- Unitários: 114 (11 novos) — listas da vistoria iguais às do banco, comparação, datas no fuso de
+  Brasília, formulário.
+- Banco (pgTAP): 270 (32 novos em `07_vistorias.test.sql`): segurança, criação por situação da
+  locação, validações, fotos obrigatórias, avaria exige foto, imutabilidade, km da devolução,
+  cancelamento por papel e nova vistoria após cancelar.
+- E2E: 55 aprovados + 3 pulados de propósito — vistoria completa no celular e no desktop (8 fotos reais, entrega, ativação com a km
+  da vistoria, devolução com avaria, comparação, PDF, histórico) e cancelamento pelo gerente.
+- Conferência visual a 360 px e desktop: sem erros no console e sem rolagem horizontal.
+
+### Problemas identificados e corrigidos
+- Zod 4 exige todas as chaves em `z.record(z.enum(...))`: salvar um rascunho com checklist
+  incompleto falharia. Trocado por `z.partialRecord` (o banco continua exigindo tudo ao concluir).
+- Listas com texto truncado alargavam a grade a 360 px: colunas com `minmax(0, 1fr)`.
+- A seta "→" não existe na fonte padrão do PDF: trocada por "entrega / devolução".
+- `process.exit` com conexões abertas abortava o Node no Windows (script de demonstração).
+
+### Pendências (do usuário)
+- ~~Aplicar `20261226000100` e `20261226000200` no Supabase em nuvem~~ — aplicadas em 21/12/2026
+  (simulação antes; acesso sem login às tabelas e funções de vistoria conferido como negado).
+- Desativar o cadastro público no painel do Supabase, trocar a senha do banco e trocar a senha
+  provisória do administrador no primeiro acesso.
+- Credenciais do WhatsApp Cloud API (ver docs/implantacao.md) e revisão jurídica da minuta e do
+  termo da vistoria.

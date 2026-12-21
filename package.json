@@ -16,6 +16,7 @@
     "db:reset": "supabase db reset && node --env-file=.env.local scripts/criar-usuarios-demo.mjs",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
     "db:usuarios-demo": "node --env-file=.env.local scripts/criar-usuarios-demo.mjs",
+    "db:demo": "node --env-file=.env.local --conditions=react-server --import tsx scripts/dados-demo.ts",
     "admin:criar": "node --env-file=.env.local scripts/criar-admin.mjs",
     "marca:gerar": "node scripts/gerar-marca.mjs"
   },

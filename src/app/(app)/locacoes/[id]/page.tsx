@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Car, History, UserRound } from 'lucide-react'
+import { Car, ClipboardCheck, GitCompareArrows, History, UserRound } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { createClient } from '@/lib/supabase/server'
@@ -24,6 +24,10 @@ import { DepositPanel } from '@/components/finance/deposit-panel'
 import { getRentalDeposit } from '@/modules/finance/queries'
 import { getRentalContract } from '@/modules/contracts/queries'
 import { ContractPanel } from '@/components/contracts/contract-panel'
+import { Button } from '@/components/ui/button'
+import { StartInspectionButton } from '@/components/inspections/inspection-actions'
+import { INSPECTION_KINDS, INSPECTION_STATUS, formatInspectionNumber, fuelLabel } from '@/modules/inspections/config'
+import { getRentalInspections } from '@/modules/inspections/queries'
 
 export const metadata: Metadata = { title: 'Locação' }
 
@@ -43,13 +47,14 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
   if (!r || !r.driver || !r.vehicle) notFound()
 
   const canFinance = can(profile.role, 'finance.view')
-  const [{ data: receivables }, { data: segments }, { data: events }, available, deposit, contract] = await Promise.all([
+  const [{ data: receivables }, { data: segments }, { data: events }, available, deposit, contract, inspections] = await Promise.all([
     supabase.from('receivables').select('*').eq('rental_id', id).order('kind').order('installment_number'),
     supabase.from('rental_vehicles').select('*, vehicle:vehicles(brand, model, plate)').eq('rental_id', id).order('start_date'),
     supabase.from('rental_events').select('*, actor:profiles(full_name)').eq('rental_id', id).order('occurred_at', { ascending: false }),
     r.status === 'ativa' || r.status === 'suspensa' ? getAvailableVehicles() : Promise.resolve([]),
     canFinance ? getRentalDeposit(id) : Promise.resolve(null),
     getRentalContract(id),
+    getRentalInspections(id),
   ])
   const { data: company } = await supabase.from('company_settings').select('require_signed_contract').eq('id', 1).maybeSingle()
   const requireSigned = Boolean(company?.require_signed_contract)
@@ -186,6 +191,66 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
     </ul>
   )
 
+  // Vistorias: válidas (não canceladas) do veículo atual orientam os botões e os diálogos.
+  const current = inspections.filter((i) => i.vehicle_id === r.vehicle.id && i.status !== 'cancelada')
+  const hintOf = (kind: 'entrega' | 'devolucao') => {
+    const i = current.find((x) => x.kind === kind)
+    return i ? { status: i.status as 'rascunho' | 'concluida', odometer: i.odometer_km } : null
+  }
+  const deliveryHint = hintOf('entrega')
+  const returnHint = hintOf('devolucao')
+  const pre = ['pre_cadastro', 'aguardando_contrato', 'aguardando_assinatura', 'contrato_assinado'].includes(r.status)
+  const canStartDelivery = !deliveryHint && (pre || r.status === 'ativa' || r.status === 'suspensa')
+  const canStartReturn = !returnHint && ['ativa', 'suspensa', 'encerrada'].includes(r.status)
+  // Pares entrega × devolução concluídas por veículo (troca de veículo gera mais de um par).
+  const pairs = [...new Set(inspections.map((i) => i.vehicle_id))].flatMap((vehicleId) => {
+    const d = inspections.find((i) => i.vehicle_id === vehicleId && i.kind === 'entrega' && i.status === 'concluida')
+    const ret = inspections.find((i) => i.vehicle_id === vehicleId && i.kind === 'devolucao' && i.status === 'concluida')
+    return d && ret ? [{ vehicleId, plate: d.vehicle.plate, delivery: d.id, ret: ret.id }] : []
+  })
+
+  const vistorias = (
+    <div className="grid grid-cols-1 gap-3">
+      {(canStartDelivery || canStartReturn) && (
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
+          {canStartDelivery && <StartInspectionButton rentalId={r.id} kind="entrega" />}
+          {canStartReturn && <StartInspectionButton rentalId={r.id} kind="devolucao" variant={canStartDelivery ? 'outline' : 'default'} />}
+        </div>
+      )}
+      {pairs.map((pr) => (
+        <Button key={pr.vehicleId} asChild variant="outline" className="justify-start">
+          <Link href={`/vistorias/comparar?entrega=${pr.delivery}&devolucao=${pr.ret}`}>
+            <GitCompareArrows /> Comparar entrega × devolução{pairs.length > 1 ? ` · ${formatPlate(pr.plate)}` : ''}
+          </Link>
+        </Button>
+      ))}
+      {inspections.length === 0 ? (
+        <EmptyState icon={ClipboardCheck} title="Nenhuma vistoria"
+          description="Faça a vistoria de entrega antes de ativar e a de devolução ao receber o veículo de volta." />
+      ) : (
+        <ul className="grid grid-cols-1 gap-2">
+          {inspections.map((i) => (
+            <li key={i.id}>
+              <Link href={`/vistorias/${i.id}`} className={`flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10 hover:bg-secondary/50 ${i.status === 'cancelada' ? 'opacity-60' : ''}`}>
+                <ClipboardCheck className="size-5 shrink-0 text-gold" aria-hidden />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium">{INSPECTION_KINDS[i.kind]} · <span className="font-mono">{formatInspectionNumber(i.number)}</span></span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {formatDateTime(i.performed_at)} · <span className="font-mono">{formatPlate(i.vehicle.plate)}</span>
+                    {i.odometer_km !== null && ` · ${km(i.odometer_km)}`}
+                    {i.fuel_level !== null && ` · ${fuelLabel(i.fuel_level)}`}
+                  </span>
+                </span>
+                <StatusBadge {...INSPECTION_STATUS[i.status]} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-muted-foreground">Vistorias concluídas não podem ser alteradas. Para corrigir, cancele com motivo e faça outra.</p>
+    </div>
+  )
+
   const historico = (
     <ol className="grid gap-3 border-l border-border pl-4">
       {(events ?? []).map((e) => (
@@ -239,6 +304,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
             availableVehicles={available}
             canAmend={can(profile.role, 'rentals.amend')}
             contract={{ status: contract.contract?.status ?? null, requireSigned }}
+            inspections={{ delivery: deliveryHint, ret: returnHint }}
           />
         </CardContent>
       </Card>
@@ -254,6 +320,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
               data={deposit} canManage={can(profile.role, 'finance.manage')} today={today} />,
           }] : []),
           { value: 'veiculos', label: 'Veículos', content: veiculos },
+          { value: 'vistorias', label: 'Vistorias', content: vistorias },
           {
             value: 'contrato', label: 'Contrato',
             content: <ContractPanel rental={{ id: r.id, number: r.number, status: r.status }} data={contract}

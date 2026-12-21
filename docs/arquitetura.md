@@ -18,7 +18,9 @@ PostgreSQL = fonte oficial dos dados. Cálculos financeiros em SQL (funções/vi
 - **Server Actions** validam a entrada com os mesmos schemas Zod do formulário
   (`src/schemas`), devolvem `ActionResult` e traduzem erros do banco sem expor detalhes.
 - **Renderização dinâmica**: todas as telas são por usuário; `cacheComponents` está desligado
-  em `next.config.ts` (o template do Next 16.5 o liga por padrão). Reavaliar na Fase 7.
+  em `next.config.ts` (o template do Next 16.5 o liga por padrão). Reavaliado na Fase 7: mantido
+  desligado — praticamente nada é compartilhável entre usuários e os dados financeiros precisam
+  estar sempre atuais. `experimental.useOffline` também não é usado (reenvia Server Actions).
 
 ## Estrutura
 
@@ -107,3 +109,9 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Inadimplência mensal = saldo atual em atraso das parcelas vencidas no mês | Mesma definição do card; não depende de reconstruir saldos históricos |
 | Filtros do dashboard na URL (`periodo`, `veiculo`, `motorista`) | Link compartilhável, botão voltar funciona, tudo renderizado no servidor |
 | Paleta dos gráficos fixa por série (`components/dashboard/charts.tsx`), validada para o tema escuro | Cor identifica a série em todos os gráficos; legível para daltônicos; tabela como alternativa |
+| Vistoria concluída imutável; correção por cancelamento com motivo e nova vistoria | Valor de prova: o que foi registrado na entrega não pode mudar depois da devolução |
+| Listas de checklist, acessórios e fotos obrigatórias fechadas no banco (`private.inspection_*`) e espelhadas no front (teste unitário compara) | O banco valida a conclusão; a tela não aceita item que o banco não conhece |
+| PDF da vistoria gerado sob demanda (não armazenado), com SHA-256 de cada foto | Sempre reflete o registro imutável; as fotos originais ficam no Storage com hash gravado |
+| Vistoria orienta a ativação/encerramento, mas não bloqueia | Operação não para se a vistoria não puder ser feita; o diálogo avisa e sugere a km registrada |
+| Service worker só com arquivos públicos imutáveis + `/offline`; sem fila de envio | Nenhum dado pessoal ou financeiro fica no aparelho; reenvio automático poderia duplicar pagamentos |
+| Dados de demonstração por script opcional (`pnpm db:demo`) que usa as RPCs do sistema | Cenários realistas sem contornar regras; `db:reset` continua determinístico para os testes |

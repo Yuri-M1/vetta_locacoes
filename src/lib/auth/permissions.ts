@@ -35,6 +35,7 @@ export const PERMISSIONS = {
   'contracts.manage': ['admin', 'gerente', 'operador'],
   'contracts.cancel': ['admin', 'gerente'],
   'contracts.templates': ['admin'],
+  'inspections.cancel': ['admin', 'gerente'],
   'reports.view': ['admin', 'gerente'],
   'settings.company': ['admin'],
   'settings.users': ['admin'],

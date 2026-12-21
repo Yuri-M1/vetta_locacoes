@@ -63,7 +63,7 @@ export async function registerMediaAction(input: unknown): Promise<ActionResult<
   // Tabela escolhida por configuração fixa (MEDIA_TARGETS), nunca pela entrada do usuário.
   const { data: inserted, error } = await supabase.from(cfg.table).insert(row as never).select('id').single()
   if (error || !inserted) {
-    await removeOrphans(cfg.bucket, [data.path, data.thumbPath])
+    await removeOrphans(cfg.bucket, cfg.table, [data.path, data.thumbPath])
     return dbError(error, 'Não foi possível registrar o arquivo.')
   }
 
@@ -155,11 +155,24 @@ export async function deleteMediaAction(target: MediaTarget, id: string): Promis
   return { ok: true, message: 'Arquivo removido.' }
 }
 
-/** Limpeza de arquivos enviados cujo registro falhou (usa a service role: o usuário pode não ter permissão de remoção). */
-async function removeOrphans(bucket: string, paths: (string | null)[]) {
+/**
+ * Limpeza de arquivos enviados cujo registro falhou (usa a service role: o usuário pode não ter
+ * permissão de remoção). Nunca remove um caminho que já pertence a um registro existente —
+ * do contrário, reenviar o caminho de um arquivo alheio apagaria o original.
+ */
+async function removeOrphans(bucket: string, table: string, paths: (string | null)[]) {
   const list = paths.filter((p): p is string => Boolean(p))
   if (!list.length) return
-  const { error } = await createAdminClient().storage.from(bucket).remove(list)
+  const admin = createAdminClient()
+  const quoted = list.map((p) => `"${p.replace(/"/g, '')}"`).join(',')
+  // Tabela vem de MEDIA_TARGETS (configuração fixa), nunca da entrada do usuário.
+  const { data: used, error: checkError } = await admin.from(table as never).select('storage_path, thumb_path')
+    .or(`storage_path.in.(${quoted}),thumb_path.in.(${quoted})`)
+  if (checkError) return console.error('[media] orphan check', checkError)
+  const taken = new Set(((used ?? []) as { storage_path: string; thumb_path: string | null }[]).flatMap((u) => [u.storage_path, u.thumb_path]))
+  const free = list.filter((p) => !taken.has(p))
+  if (!free.length) return
+  const { error } = await admin.storage.from(bucket).remove(free)
   if (error) console.error('[media] orphan cleanup', error)
 }
 

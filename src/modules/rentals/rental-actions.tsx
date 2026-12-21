@@ -42,6 +42,21 @@ export type RentalActionsProps = {
   canAmend: boolean
   /** Situação do contrato (null = sem contrato) e exigência de assinatura antes da entrega. */
   contract?: { status: string | null; requireSigned: boolean }
+  /** Vistorias do veículo atual (km da concluída, se houver). Só orienta: a vistoria não é obrigatória. */
+  inspections?: { delivery: InspectionHint; ret: InspectionHint }
+}
+
+type InspectionHint = { status: 'rascunho' | 'concluida'; odometer: number | null } | null
+
+function InspectionNotice({ hint, kind }: { hint: InspectionHint | undefined; kind: 'entrega' | 'devolução' }) {
+  if (hint?.status === 'concluida') {
+    return <p className="rounded-lg bg-positive/10 p-3 text-sm text-positive">Vistoria de {kind} concluída{hint.odometer !== null ? ` com ${hint.odometer.toLocaleString('pt-BR')} km` : ''}.</p>
+  }
+  return (
+    <p className="rounded-lg bg-warning/10 p-3 text-sm text-warning">
+      {hint?.status === 'rascunho' ? `A vistoria de ${kind} está em andamento. Recomenda-se concluí-la antes.` : `Recomenda-se fazer a vistoria de ${kind} (aba Vistorias) antes de confirmar.`}
+    </p>
+  )
 }
 
 export function RentalActions(props: RentalActionsProps) {
@@ -142,8 +157,9 @@ function ReturnStatusField({ name = 'vehicle_status', label = 'Situação do ve�
 
 // --- Diálogos específicos ------------------------------------------------------------
 
-function ActivateDialog({ rental, vehicleOdometer, contract, onClose }: RentalActionsProps & { onClose: () => void }) {
+function ActivateDialog({ rental, vehicleOdometer, contract, inspections, onClose }: RentalActionsProps & { onClose: () => void }) {
   const unsigned = contract && contract.status !== 'assinado'
+  const inspected = inspections?.delivery?.status === 'concluida' ? inspections.delivery.odometer : null
   return (
     <SimpleDialog title="Ativar locação" onClose={onClose} submitLabel="Ativar e gerar parcelas"
       description="Confirma a entrega do veículo: ele passa a constar como locado e as parcelas são geradas."
@@ -155,16 +171,18 @@ function ActivateDialog({ rental, vehicleOdometer, contract, onClose }: RentalAc
             : contract.status ? 'O contrato desta locação ainda não foi assinado. Recomenda-se ativar só depois da assinatura.' : 'Esta locação ainda não tem contrato gerado.'}
         </p>
       )}
+      {inspections && <InspectionNotice hint={inspections.delivery} kind="entrega" />}
       <Field name="odometer_start" label="Km na entrega" required hint={`Km cadastrada do veículo: ${vehicleOdometer.toLocaleString('pt-BR')}.`}>
-        <Input id="odometer_start" name="odometer_start" inputMode="numeric" defaultValue={String(vehicleOdometer)} required />
+        <Input id="odometer_start" name="odometer_start" inputMode="numeric" defaultValue={String(inspected ?? vehicleOdometer)} required />
       </Field>
     </SimpleDialog>
   )
 }
 
-function CloseDialog({ rental, today, segment, onClose }: RentalActionsProps & { onClose: () => void }) {
+function CloseDialog({ rental, today, segment, inspections, onClose }: RentalActionsProps & { onClose: () => void }) {
   const [endDate, setEndDate] = useState(today < rental.expected_end_date ? today : rental.expected_end_date)
-  const [km, setKm] = useState('')
+  const inspectedKm = inspections?.ret?.status === 'concluida' ? inspections.ret.odometer : null
+  const [km, setKm] = useState(inspectedKm !== null ? String(inspectedKm) : '')
   const [preview, setPreview] = useState<ClosePreview | null>(null)
   const [previewError, setPreviewError] = useState<string | null>(null)
 
@@ -214,6 +232,7 @@ function CloseDialog({ rental, today, segment, onClose }: RentalActionsProps & {
           )}
         </div>
       }>
+      {inspections && <InspectionNotice hint={inspections.ret} kind="devolução" />}
       <div className="grid grid-cols-2 gap-3">
         <Field name="end_date" label="Data da devolução" required>
           <Input id="end_date" name="end_date" type="date" value={endDate} min={segment?.start_date} max={today} onChange={(e) => setEndDate(e.target.value)} required />

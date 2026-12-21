@@ -11,7 +11,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Todas as telas são autenticadas e por usuário (sessão em cookies, dados financeiros
   // sempre atuais). Por isso usamos renderização dinâmica, sem Cache Components /
-  // Partial Prefetching. Reavaliar na Fase 7 (otimização) — ver docs/arquitetura.md.
+  // Partial Prefetching. Reavaliado na Fase 7: mantido desligado — ver docs/arquitetura.md.
   cacheComponents: false,
   poweredByHeader: false,
   // Geração de PDF/Excel no servidor: carregados do node_modules (pdfkit lê os arquivos de fonte em tempo de execução).
@@ -27,7 +27,18 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        // Service worker: sempre a versão mais recente e restrito à própria origem.
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ]
   },
 }
 

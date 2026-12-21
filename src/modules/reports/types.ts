@@ -8,6 +8,7 @@ export const REPORT_TYPES = {
   despesas: { label: 'Despesas (manutenção e operacionais)', filters: ['veiculo', 'categoria', 'situacao'] },
   manutencao_categorias: { label: 'Manutenção por categoria', filters: ['veiculo'] },
   caucoes: { label: 'Cauções', filters: ['veiculo', 'motorista', 'locacao', 'situacao'] },
+  vistorias: { label: 'Vistorias', filters: ['veiculo', 'motorista', 'locacao', 'situacao'] },
 } as const
 
 export type ReportType = keyof typeof REPORT_TYPES
@@ -30,6 +31,12 @@ export const REPORT_SITUATIONS: Partial<Record<ReportType, { value: string; labe
     { value: 'a_receber', label: 'A receber' },
     { value: 'com_saldo', label: 'Com saldo em poder da Vetta' },
     { value: 'a_devolver', label: 'A devolver (locações encerradas)' },
+  ],
+  vistorias: [
+    { value: 'concluidas', label: 'Concluídas' },
+    { value: 'com_avarias', label: 'Concluídas com avarias' },
+    { value: 'andamento', label: 'Em andamento' },
+    { value: 'canceladas', label: 'Canceladas' },
   ],
 }
 

@@ -4,7 +4,7 @@ Plataforma da **Vetta Global** para administrar a locação de veículos a motor
 (Uber, 99): frota, motoristas, locações, cobranças, manutenção, contratos e vistorias.
 Mobile first e instalável como PWA.
 
-> Status: **Fase 1 — Fundação concluída.** Veja o plano em [docs/fases.md](docs/fases.md).
+> Status: **Fases 1 a 7 concluídas.** Veja o plano em [docs/fases.md](docs/fases.md).
 
 ## Stack
 
@@ -41,6 +41,7 @@ Serviços locais: Studio <http://127.0.0.1:54323> · e-mails (Mailpit) <http://1
 | `pnpm test:db` | Testes de RLS e regras do banco (pgTAP) |
 | `pnpm test:e2e` | Testes E2E (Playwright, celular 360px e desktop) — exige `pnpm build` |
 | `pnpm db:reset` | Recria o banco local e os usuários de demonstração |
+| `pnpm db:demo` | Opcional, só local: locações, pagamentos, despesas e contratos de demonstração |
 | `pnpm db:types` | Regenera `src/types/database.ts` a partir do banco local |
 | `pnpm admin:criar -- --email x --nome "Y"` | Cria o primeiro administrador (qualquer ambiente) |
 | `pnpm marca:gerar` | Regenera logotipos e ícones do PWA |

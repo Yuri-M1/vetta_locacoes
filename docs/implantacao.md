@@ -55,6 +55,15 @@ equipe registra a entrega manual.
 5. Configure as variáveis **apenas no servidor** (veja `.env.example`) e reinicie a aplicação.
    Configurações > Contratos e integrações mostra "Configurado".
 
+### Testar antes do número oficial
+- O app de testes da Meta já vem com um **número remetente de teste** gratuito. Em *API Setup*,
+  adicione até 5 **números destinatários de teste** (cada um confirma por código no WhatsApp) e use
+  o Phone number ID do número de teste. Só esses destinatários recebem as mensagens.
+- **Não registre um número pessoal como remetente**: ao ativar um número na Cloud API ele deixa de
+  funcionar no aplicativo WhatsApp comum daquele celular. Use um número dedicado da empresa.
+- O token temporário do painel expira em 24 horas; para uso contínuo, gere o token permanente do
+  usuário do sistema (passo 2).
+
 ## 4. Verificação pós-implantação
 
 - Login, recuperação de senha (e-mail chega e o link funciona) e logout.
@@ -69,4 +78,18 @@ equipe registra a entrega manual.
 - Publicar a versão do modelo revisada por advogado antes do uso comercial.
 - Dashboard (gerente): trocar o período e os filtros de veículo/motorista; conferir que os cards
   batem com Financeiro no mesmo período; abrir um veículo pelo ranking. Operador não vê valores.
+- Vistorias: iniciar a vistoria de entrega de uma locação de homologação pelo celular, fotografar
+  com a câmera, concluir, abrir o PDF e a comparação após a devolução.
 - Instalação do PWA no celular (Android: "Instalar app"; iOS: Compartilhar > Tela de início).
+  Com o app aberto, ativar o modo avião: aparece o aviso "Sem conexão" e, ao navegar, a página
+  offline. Em DevTools > Application > Cache Storage só devem existir arquivos `/_next/static`,
+  ícones, logos e `/offline`.
+
+## 5. Ambiente local: dados de demonstração
+
+```bash
+pnpm db:reset   # banco limpo, seed (empresa, motoristas e veículos DEMO) e usuários de demonstração
+pnpm db:demo    # opcional: locações, parcelas, pagamentos, cauções, manutenções, despesas e contratos
+```
+O `db:demo` recusa qualquer URL que não seja localhost/127.0.0.1. Rode os testes E2E sem ele
+(ou após um novo `db:reset`).

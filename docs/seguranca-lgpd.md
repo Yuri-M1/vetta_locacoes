@@ -48,13 +48,19 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   download de contrato também são auditados (`contract.viewed`, `contract.downloaded`).
 - "Assinado" exige o PDF assinado no Storage, hash diferente do original e confirmação de que a
   assinatura foi conferida no validador oficial. Envio pelo WhatsApp nunca marca como assinado.
-- Testes: `supabase/tests/database/01_fundacao_rls.test.sql` (27), `02_cadastros.test.sql` (32), `03_locacoes.test.sql` (39), `04_financeiro.test.sql` (62) e `05_contratos.test.sql` (56).
+- Vistorias: leitura pela equipe ativa; criação, gravação, conclusão e cancelamento só pelas RPCs
+  (sem INSERT/UPDATE/DELETE pela API). Fotos: inseridas/removidas pela equipe apenas enquanto a
+  vistoria está em rascunho (trigger); concluída ou cancelada fica congelada. Cancelar vistoria
+  concluída: admin/gerente, com motivo. Visualização e download do PDF auditados
+  (`inspection.viewed`, `inspection.downloaded`).
+- Testes: `supabase/tests/database/01_fundacao_rls.test.sql` (27), `02_cadastros.test.sql` (32), `03_locacoes.test.sql` (39), `04_financeiro.test.sql` (62), `05_contratos.test.sql` (56), `06_dashboard.test.sql` (22) e `07_vistorias.test.sql` (32).
 
 ## Storage
 
 | Bucket | Público | Leitura | Envio | Alteração/remoção |
 | --- | --- | --- | --- | --- |
-| drivers, vehicles, inspections | não | equipe ativa | equipe ativa | admin, gerente |
+| drivers, vehicles | não | equipe ativa | equipe ativa | admin, gerente |
+| inspections (`{vistoria}/{tipo}/{uuid}.jpg`) | não | equipe ativa | equipe ativa | só o servidor, ao remover foto de vistoria em rascunho; concluída é preservada |
 | financial-documents (comprovantes, notas, boletos) | não | admin, gerente | admin, gerente | admin, gerente |
 | contracts (`{locação}/{versão}/original.pdf` e `assinado-{uuid}.pdf`) | não | equipe ativa | equipe ativa | **ninguém** (originais e assinados são preservados; só o servidor remove envios recusados que não chegaram a ser registrados) |
 | branding | sim (logotipo) | público | admin | admin |
@@ -89,3 +95,8 @@ permitidos são restringidos no próprio bucket.
   prescricional aplicável (mín. 5 anos após o encerramento); documentos de motoristas sem
   locação, descartados após 12 meses de inatividade; auditoria, 5 anos.
 - Direitos do titular (acesso, correção, eliminação quando cabível) atendidos pelo administrador.
+- Fotos de vistoria: só do veículo (orientar a não fotografar pessoas ou documentos pessoais do
+  motorista); bucket privado, URL assinada temporária, sem nome ou CPF no caminho.
+- **Aparelho (PWA)**: o service worker não guarda telas, dados, PDFs, documentos nem fotos; ao sair
+  da conta nada sensível permanece em cache. A página offline não contém dados.
+- Dados de demonstração (`pnpm db:demo`) só podem ser criados no banco local e levam "(DEMO)".
