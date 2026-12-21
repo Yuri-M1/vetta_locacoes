@@ -7,10 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/forms/native-select'
-import { PERIOD_PRESETS, type Period } from '@/lib/periods'
+import { PERIOD_PRESETS, type Period, type PeriodPreset } from '@/lib/periods'
 
 /** Seleção de período sincronizada com a URL (`periodo`, `de`, `ate`). */
-export function PeriodFilter({ period, className }: { period: Period; className?: string }) {
+export function PeriodFilter({ period, className, presets }: { period: Period; className?: string; presets?: readonly PeriodPreset[] }) {
   const router = useRouter()
   const pathname = usePathname()
   const [pending, startTransition] = useTransition()
@@ -41,7 +41,7 @@ export function PeriodFilter({ period, className }: { period: Period; className?
               if (e.target.value !== 'personalizado') go({ periodo: e.target.value, de: null, ate: null })
             }}
           >
-            {PERIOD_PRESETS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+            {PERIOD_PRESETS.filter((p) => !presets || presets.includes(p.value)).map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
           </NativeSelect>
         </div>
         {preset === 'personalizado' && (

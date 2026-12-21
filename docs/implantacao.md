@@ -67,4 +67,6 @@ equipe registra a entrega manual.
   cadastrar uma locação de homologação, abrir a aba Contrato e conferir o PDF; registrar a
   entrega e o upload de um PDF assinado de teste; abrir a prévia em Configurações > Contratos.
 - Publicar a versão do modelo revisada por advogado antes do uso comercial.
+- Dashboard (gerente): trocar o período e os filtros de veículo/motorista; conferir que os cards
+  batem com Financeiro no mesmo período; abrir um veículo pelo ranking. Operador não vê valores.
 - Instalação do PWA no celular (Android: "Instalar app"; iOS: Compartilhar > Tela de início).

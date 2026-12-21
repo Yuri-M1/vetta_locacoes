@@ -101,7 +101,7 @@ export async function buildReport(f: ReportFilters): Promise<Dataset> {
     }
 
     case 'veiculos': {
-      const data = (await getFinanceByVehicle(f.period)).filter((v) => !f.vehicleId || v.vehicle_id === f.vehicleId)
+      const data = await getFinanceByVehicle(f.period, { vehicleId: f.vehicleId ?? undefined })
       const columns: Column[] = [
         { key: 'vehicle', label: 'Veículo', type: 'text', width: 2.2 },
         { key: 'status', label: 'Situação', type: 'text' },

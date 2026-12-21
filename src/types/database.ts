@@ -925,9 +925,19 @@ isOneToOne: false
 "deposit_reverse":
 { Args: { "p_movement": string,"p_reason": string }; Returns: undefined
                            },
+"expense_distribution":
+{ Args: { "p_driver"?: string,"p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "category": string,"records": number,"source": string,"total": number
+            }[]
+                           },
 "finance_by_vehicle":
-{ Args: { "p_from": string,"p_to": string }; Returns: {
-              "brand": string,"expenses": number,"expenses_paid": number,"maintenance": number,"maintenance_paid": number,"model": string,"plate": string,"received": number,"result_cash": number,"result_competence": number,"revenue": number,"vehicle_id": string,"vehicle_status": Database["public"]['Enums']["vehicle_status"]
+{ Args: { "p_driver"?: string,"p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "brand": string,"expenses": number,"expenses_paid": number,"maintenance": number,"maintenance_paid": number,"margin": number,"model": string,"plate": string,"received": number,"result_cash": number,"result_competence": number,"revenue": number,"vehicle_id": string,"vehicle_status": Database["public"]['Enums']["vehicle_status"]
+            }[]
+                           },
+"finance_monthly":
+{ Args: { "p_driver"?: string,"p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "default_rate": number,"due_to_date": number,"expenses": number,"expenses_paid": number,"maintenance": number,"maintenance_paid": number,"month": string,"overdue": number,"received": number,"rent": number,"result_cash": number,"result_competence": number,"revenue": number
             }[]
                            },
 "finance_summary":

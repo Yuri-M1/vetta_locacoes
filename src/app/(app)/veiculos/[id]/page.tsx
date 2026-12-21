@@ -25,7 +25,8 @@ import { getAlertDays } from '@/modules/drivers/queries'
 import { listRentalsFor } from '@/modules/rentals/queries'
 import { RentalsTab } from '@/components/rentals/rentals-tab'
 import { isOpenRental } from '@/lib/rentals'
-import { presetRange, periodLabel } from '@/lib/periods'
+import { parsePeriod, periodLabel } from '@/lib/periods'
+import { PeriodFilter } from '@/components/common/period-filter'
 import { FinanceSnapshot } from '@/components/finance/finance-snapshot'
 import { MaintenanceAlerts } from '@/components/maintenance/maintenance-alerts'
 import { MaintenanceList } from '@/components/maintenance/maintenance-list'
@@ -42,14 +43,17 @@ const km = new Intl.NumberFormat('pt-BR')
 export default async function VehiclePage({ params, searchParams }: PageProps<'/veiculos/[id]'>) {
   const profile = await requirePermission('vehicles.manage')
   const { id } = await params
-  const tab = firstParam((await searchParams).aba)
+  const sp = await searchParams
+  const tab = firstParam(sp.aba)
   const supabase = await createClient()
 
   const { data: v } = await supabase.from('vehicles').select('*').eq('id', id).is('deleted_at', null).maybeSingle()
   if (!v) notFound()
 
   const canFinance = can(profile.role, 'finance.view')
-  const finPeriod = { ...presetRange('12m', todayISO()), preset: '12m' as const }
+  // Demonstrativo: período da URL (vindo do dashboard ou do filtro da aba); padrão, últimos 12 meses.
+  const finPeriod = parsePeriod({ periodo: firstParam(sp.periodo), de: firstParam(sp.de), ate: firstParam(sp.ate) }, todayISO(), '12m')
+  const finQuery = new URLSearchParams({ periodo: finPeriod.preset, ...(finPeriod.preset === 'personalizado' ? { de: finPeriod.from, ate: finPeriod.to } : {}) })
   const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance] = await Promise.all([
     getAlertDays(),
     supabase.from('vehicle_photos').select('thumb_path, storage_path').eq('vehicle_id', id).eq('kind', 'frontal')
@@ -199,8 +203,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
           ) },
           ...(finance ? [{ value: 'financeiro', label: 'Financeiro', content: (
             <div className="grid gap-3">
+              <PeriodFilter period={finPeriod} />
               <p className="text-sm text-muted-foreground">{periodLabel(finPeriod)}. Valores calculados no banco; cauções ficam fora do resultado.</p>
-              <FinanceSnapshot s={finance} title="Veículo" scope="vehicle" reportHref={`/relatorios?relatorio=resumo&periodo=12m&veiculo=${id}`} />
+              <FinanceSnapshot s={finance} title="Veículo" scope="vehicle" reportHref={`/relatorios?relatorio=resumo&${finQuery}&veiculo=${id}`} />
             </div>
           ) }] : []),
           {

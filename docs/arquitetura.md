@@ -37,6 +37,7 @@ src/
     forms/             form-field, masked-input, native-select, password-input…
     common/            logo, selos (situação/vencimento), lista/busca/filtros, abas, histórico
     media/             envio (câmera/galeria), galeria e visualização em tela cheia
+    dashboard/         gráficos (Recharts, com visão em tabela) e ranking por veículo
   lib/
     br/                CPF, CNPJ (inclui alfanumérico), telefone, CEP, BRL, datas (America/Sao_Paulo)
     auth/              permissões (matriz por papel), sessão, rotas públicas
@@ -102,3 +103,7 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Integração de WhatsApp atrás de uma interface (`WhatsappProvider`) e lida só no servidor | Troca de provedor sem mexer no fluxo; token nunca chega ao navegador |
 | "Assinado" só com o PDF assinado no Storage + confirmação da conferência | Envio não é assinatura (regra da especificação); trilha com hash e autor |
 | Assinatura gov.br manual (upload) com interface `SignatureProvider` reservada | A API oficial exige credenciamento no ITI; nada é simulado enquanto isso |
+| Série mensal do dashboard calculada chamando `finance_summary` mês a mês | Uma única regra de competência/caixa: gráfico, cards e relatórios sempre batem |
+| Inadimplência mensal = saldo atual em atraso das parcelas vencidas no mês | Mesma definição do card; não depende de reconstruir saldos históricos |
+| Filtros do dashboard na URL (`periodo`, `veiculo`, `motorista`) | Link compartilhável, botão voltar funciona, tudo renderizado no servidor |
+| Paleta dos gráficos fixa por série (`components/dashboard/charts.tsx`), validada para o tema escuro | Cor identifica a série em todos os gráficos; legível para daltônicos; tabela como alternativa |

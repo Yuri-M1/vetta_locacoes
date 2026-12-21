@@ -38,9 +38,11 @@ export async function getFinanceSummary(period: { from: string; to: string }, fi
 
 export type VehicleResult = Database['public']['Functions']['finance_by_vehicle']['Returns'][number]
 
-export async function getFinanceByVehicle(period: { from: string; to: string }) {
+export async function getFinanceByVehicle(period: { from: string; to: string }, filters: { vehicleId?: string; driverId?: string } = {}) {
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('finance_by_vehicle', { p_from: period.from, p_to: period.to })
+  const { data, error } = await supabase.rpc('finance_by_vehicle', {
+    p_from: period.from, p_to: period.to, p_vehicle: filters.vehicleId ?? undefined, p_driver: filters.driverId ?? undefined,
+  })
   if (error) throw error
   return data ?? []
 }

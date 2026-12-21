@@ -21,7 +21,7 @@ export function StatCard({ label, value, detail, tone = 'default', href, classNa
   const body = (
     <>
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className={cn('font-mono text-lg font-semibold tabular-nums sm:text-xl', TONES[tone])}>{value}</span>
+      <span className={cn('font-mono text-base font-semibold tracking-tight whitespace-nowrap tabular-nums sm:text-xl sm:tracking-normal', TONES[tone])}>{value}</span>
       {detail && <span className="text-xs text-muted-foreground">{detail}</span>}
     </>
   )

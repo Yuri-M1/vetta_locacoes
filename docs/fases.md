@@ -7,8 +7,8 @@
 | 3 — Operação | Locações, disponibilidade, recorrência de cobranças, histórico | ✅ Concluída |
 | 4 — Financeiro | Contas a receber, recebimentos, manutenção, despesas, cauções, relatórios | ✅ Concluída |
 | 5 — Contratos | Modelos, PDF, WhatsApp, fluxo Gov.br, documentos assinados | ✅ Concluída |
-| 6 — Dashboard | Indicadores, gráficos, rentabilidade por veículo, filtros, alertas | Próxima |
-| 7 — Vistorias e acabamento | Vistorias, relatórios, service worker/offline, testes completos | — |
+| 6 — Dashboard | Indicadores, gráficos, rentabilidade por veículo, filtros, alertas | ✅ Concluída |
+| 7 — Vistorias e acabamento | Vistorias, relatórios, service worker/offline, testes completos | Próxima |
 
 ---
 
@@ -360,5 +360,65 @@
 ### Pendências
 - Revisão jurídica da minuta e publicação de nova versão marcada como revisada.
 - Credenciais do WhatsApp Business (Meta) e modelo de mensagem aprovado (ver `implantacao.md`).
-- Aplicar `20261224000100` e `20261224000200` no Supabase em nuvem (aguardando autorização).
+- ~~Aplicar `20261224000100` e `20261224000200` no Supabase em nuvem~~ — aplicadas em 20/12/2026.
 - Nuvem: desativar o cadastro público e criar o primeiro administrador (e-mail pendente).
+
+---
+
+## Fase 6 — Dashboard (relatório)
+
+### Implementado
+- **Contadores da frota** (situação de hoje): total, disponíveis, locados (ocupação), em
+  manutenção, motoristas ativos e **contratos aguardando assinatura**.
+- **Filtros globais** sincronizados com a URL: período (este mês, mês anterior, últimos 3 e 6
+  meses, este ano, personalizado), veículo ("Toda a frota" ou um veículo) e motorista. Indicadores,
+  gráficos, ranking e alertas respondem aos filtros; os contadores do topo são sempre a frota
+  inteira (situação atual, não dependem do período).
+- **7 indicadores financeiros** (admin e gerente): receita bruta contratada, receita recebida,
+  contas a receber, despesas de manutenção, outras despesas operacionais, resultado operacional e
+  inadimplência; demonstrativos **por competência e por caixa** lado a lado; cauções à parte.
+- **6 gráficos** (Recharts), cada um com tooltip e **visão em tabela** (acessibilidade): evolução
+  mensal das receitas (contratada × recebida), evolução das despesas (manutenção + operacionais),
+  receita × manutenção, inadimplência por mês, rentabilidade por veículo (barras divergentes) e
+  distribuição das despesas por categoria. Paleta própria validada para o tema escuro (contraste,
+  daltonismo); cada série tem sempre a mesma cor. Com período menor que 3 meses, os gráficos de
+  evolução mostram os 6 meses até o fim do período (indicado no subtítulo).
+- **Resultado por veículo**: ranking com modelo, placa, receita, manutenção, despesas, resultado
+  líquido operacional e margem %; cada linha abre o demonstrativo do veículo no mesmo período
+  (a aba Financeiro do veículo agora tem filtro de período). Atalho para exportar o relatório.
+- **Alertas**: pagamentos atrasados (valores só para admin/gerente), contratos (locações)
+  próximos do vencimento, vencimentos de CNH, seguro, IPVA e licenciamento, veículos em
+  manutenção/indisponíveis, veículos disponíveis para locação e manutenção preventiva.
+- Operador vê contadores e alertas, sem valores financeiros (o banco também recusa as consultas).
+
+### Migrations
+- `20261225000100_dashboard.sql`:
+  - `finance_monthly(de, até, veículo, motorista)`: série mensal calculada mês a mês por
+    `finance_summary` — os meses somam exatamente o resumo do período (sem dupla contagem);
+    inadimplência do mês = saldo hoje em atraso das parcelas que venceram nele.
+  - `finance_by_vehicle` recriada com filtros de veículo e motorista e coluna `margin`
+    (os relatórios continuam chamando com dois parâmetros).
+  - `expense_distribution(de, até, veículo, motorista)`: manutenção e despesas operacionais por
+    categoria (competência).
+  - Todas exigem perfil financeiro (`private.require_finance`) e não executam para `anon`.
+
+### Testes
+- Unitários: 103 (5 novos): períodos de 3/6 meses, restrição de períodos do dashboard, meses
+  entre datas, rótulos e janela dos gráficos.
+- Banco (pgTAP): 238 (22 novos em `06_dashboard.test.sql`): segurança (operador e anon),
+  série mensal igual ao resumo, caução fora da receita, inadimplência, mês futuro sem taxa,
+  filtros de veículo e motorista (sem despesas operacionais), margem, ranking e distribuição.
+- E2E: 52 aprovados + 2 pulados de propósito (2 cenários novos, celular e desktop): indicadores,
+  troca de período na URL, gráfico ↔ tabela, filtros de veículo e motorista, ranking abrindo o
+  demonstrativo no mesmo período, limpar filtros; operador sem valores financeiros.
+- Conferência visual (360 px e desktop): sem erros no console e sem rolagem horizontal.
+
+### Problemas identificados e corrigidos
+- Valores em R$ quebravam linha nos cards de 2 colunas a 360 px: fonte menor e sem quebra.
+- Rótulos do eixo em "R$ mil" quebravam em duas linhas: eixo mais largo.
+- Títulos dos alertas não eram cabeçalhos semânticos: agora `h3` (leitores de tela).
+
+### Pendências
+- Aplicar `20261225000100_dashboard.sql` no Supabase em nuvem (aguardando autorização).
+- Itens anteriores: desativar o cadastro público na nuvem, criar o primeiro administrador,
+  trocar a senha do banco, credenciais do WhatsApp e revisão jurídica da minuta.
