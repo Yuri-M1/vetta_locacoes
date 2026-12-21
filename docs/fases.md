@@ -543,7 +543,7 @@
    previstas, despesas inclusive recorrentes) e lucro previsto mês a mês, por frota ou veículo
    (`finance_forecast`).
 
-Migrações: `20261227000100` a `20261227000500`.
+Migrações: `20261227000100` a `20261227000500` — aplicadas no Supabase em nuvem e publicadas no Cloudflare em 21/12/2026 (simulação antes; acesso sem login às tabelas e funções novas conferido como negado).
 
 ### Verificação
 - Banco (pgTAP): 328 (58 novos em `08_ajustes.test.sql`).
