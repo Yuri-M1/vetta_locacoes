@@ -1,0 +1,91 @@
+# Segurança e LGPD
+
+## Papéis
+
+| Papel | Acesso |
+| --- | --- |
+| Administrador | Tudo, incluindo dados da empresa, usuários e auditoria |
+| Gerente | Veículos, motoristas, locações, manutenção e financeiro |
+| Operador | Cadastros e operações; sem financeiro, relatórios e configurações restritas |
+
+A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a mesma regra por RLS.
+
+## Regras garantidas no banco
+
+- RLS habilitado em todas as tabelas com dados privados; `anon` não tem privilégio algum.
+- Usuário **inativo** perde acesso a todos os dados (as políticas exigem perfil ativo) e tem o
+  login bloqueado no Auth (`ban_duration`).
+- Só administradores alteram papel, situação ou e-mail de perfis; o próprio usuário altera
+  apenas nome e telefone. Sempre existe ao menos um administrador ativo.
+- `audit_logs` é somente leitura para administradores; gravação apenas por trigger/`log_event`.
+- Notificações: o usuário só lê as próprias e só pode marcar como lidas.
+- Motoristas, veículos e arquivos: leitura, cadastro e edição pela equipe ativa; **sem DELETE**
+  pela API. A exclusão é lógica (`deleted_at`), restrita a admin/gerente por trigger, e o registro
+  excluído não pode mais ser alterado. Remoção de fotos/documentos: só admin/gerente.
+- CPF, Renavam, placa, chassi, idade mínima e motivo de bloqueio são validados também no banco.
+- Situação "locado" do veículo só muda dentro de uma operação de locação.
+- Locações: leitura, cadastro e edição (antes da ativação) pela equipe ativa; **sem DELETE**.
+  Parcelas, eventos e segmentos de veículo só são gravados pelas funções do banco. Situação,
+  período e valores de locação em andamento só mudam pelas RPCs, que conferem o papel
+  (renovação, aditamento e cancelamento de locação em andamento: admin/gerente; locação
+  simultânea do mesmo motorista: admin). Locações encerradas ou canceladas ficam congeladas.
+- Autocadastro: contas criadas sem `app_metadata.role` (só a service role grava) nascem inativas,
+  mesmo que o cadastro público do Auth esteja ligado por engano.
+- Histórico por registro (`record_history`) disponível apenas para a equipe ativa.
+- Financeiro: pagamentos, ajustes e movimentos de caução são **lidos só por admin/gerente** e
+  gravados só pelas RPCs (que conferem o papel); não há UPDATE/DELETE pela API e nada é apagado
+  (estorno com motivo, autor e data). Despesas e seus anexos: admin/gerente. Manutenção: equipe
+  ativa registra e edita; cancelamento (com motivo) e remoção de anexos só admin/gerente;
+  registro cancelado fica congelado. O operador vê a situação das parcelas, não os pagamentos.
+- Exportações de relatórios (Excel/PDF) ficam registradas na auditoria (`report.exported`, com
+  tipo, período e quantidade de linhas); as respostas usam `Cache-Control: private, no-store`.
+- Contratos: leitura pela equipe ativa; contratos, versões, documentos e envios são gravados só
+  pelas RPCs (sem INSERT/UPDATE/DELETE pela API). Modelos: só o administrador cria, edita
+  rascunhos e publica; modelo publicado é imutável. Cancelamento de contrato: admin/gerente
+  (assinado de locação em andamento: só admin). Contrato assinado congela as condições da locação.
+- Integridade dos contratos: SHA-256 do original e do assinado gravado no registro; o download
+  recalcula e recusa arquivo divergente (`contract.integrity_failed` na auditoria). Visualização e
+  download de contrato também são auditados (`contract.viewed`, `contract.downloaded`).
+- "Assinado" exige o PDF assinado no Storage, hash diferente do original e confirmação de que a
+  assinatura foi conferida no validador oficial. Envio pelo WhatsApp nunca marca como assinado.
+- Testes: `supabase/tests/database/01_fundacao_rls.test.sql` (27), `02_cadastros.test.sql` (32), `03_locacoes.test.sql` (39), `04_financeiro.test.sql` (62) e `05_contratos.test.sql` (56).
+
+## Storage
+
+| Bucket | Público | Leitura | Envio | Alteração/remoção |
+| --- | --- | --- | --- | --- |
+| drivers, vehicles, inspections | não | equipe ativa | equipe ativa | admin, gerente |
+| financial-documents (comprovantes, notas, boletos) | não | admin, gerente | admin, gerente | admin, gerente |
+| contracts (`{locação}/{versão}/original.pdf` e `assinado-{uuid}.pdf`) | não | equipe ativa | equipe ativa | **ninguém** (originais e assinados são preservados; só o servidor remove envios recusados que não chegaram a ser registrados) |
+| branding | sim (logotipo) | público | admin | admin |
+
+Arquivos privados são exibidos somente por **URL assinada temporária**. Tipos e tamanhos
+permitidos são restringidos no próprio bucket.
+
+## Credenciais
+
+- `SUPABASE_SERVICE_ROLE_KEY` só existe no servidor (`src/lib/env.server.ts`, `server-only`);
+  é usada apenas para criar/convidar/bloquear usuários, sempre após `requirePermission`.
+- Nenhum segredo no código; `.env.example` documenta as variáveis.
+- WhatsApp: `WHATSAPP_ACCESS_TOKEN` e demais variáveis só no servidor (`src/lib/integrations/whatsapp`,
+  `server-only`); o token nunca vai para o navegador nem para o banco. O texto de erro do provedor
+  gravado em `whatsapp_messages` não contém o token.
+- Senhas: apenas no Supabase Auth (mín. 8 caracteres, maiúsculas, minúsculas e números).
+- Cabeçalhos de segurança em `next.config.ts` (HSTS, nosniff, frame DENY, Permissions-Policy).
+
+## LGPD (dados de motoristas — a partir da Fase 2)
+
+- Base legal principal: execução de contrato (art. 7º, V) e cumprimento de obrigação legal.
+- Minimização: coletar apenas o necessário para locação, cobrança e responsabilidade de trânsito.
+- Documentos pessoais apenas em buckets privados; caminho `{id_do_motorista}/{tipo}/{uuid}`
+  (sem nome ou CPF no caminho). Cada listagem de documentos do motorista grava
+  `driver_documents.viewed` na auditoria.
+- A senha Gov.br do motorista nunca é solicitada nem armazenada; o motorista assina no portal
+  oficial e devolve o PDF.
+- Contratos ficam no bucket privado `contracts`, sem nome ou CPF no caminho; nunca há URL pública.
+  O contrato traz cláusula de tratamento de dados (art. 7º, II, V e VI; art. 18 da LGPD).
+- Mensagem pelo WhatsApp: só o PDF do contrato do próprio motorista, para o número cadastrado.
+- **Retenção (proposta, validar com o jurídico)**: contratos e dados financeiros pelo prazo
+  prescricional aplicável (mín. 5 anos após o encerramento); documentos de motoristas sem
+  locação, descartados após 12 meses de inatividade; auditoria, 5 anos.
+- Direitos do titular (acesso, correção, eliminação quando cabível) atendidos pelo administrador.

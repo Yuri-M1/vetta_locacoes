@@ -1,0 +1,364 @@
+# Plano de fases
+
+| Fase | Escopo | Status |
+| --- | --- | --- |
+| 1 — Fundação | Projeto, Supabase, autenticação, papéis, layout, identidade visual, migrations iniciais | ✅ Concluída |
+| 2 — Cadastros | Motoristas, veículos, fotos e documentos, categorias de manutenção | ✅ Concluída |
+| 3 — Operação | Locações, disponibilidade, recorrência de cobranças, histórico | ✅ Concluída |
+| 4 — Financeiro | Contas a receber, recebimentos, manutenção, despesas, cauções, relatórios | ✅ Concluída |
+| 5 — Contratos | Modelos, PDF, WhatsApp, fluxo Gov.br, documentos assinados | ✅ Concluída |
+| 6 — Dashboard | Indicadores, gráficos, rentabilidade por veículo, filtros, alertas | Próxima |
+| 7 — Vistorias e acabamento | Vistorias, relatórios, service worker/offline, testes completos | — |
+
+---
+
+## Fase 1 — Fundação (relatório)
+
+### Implementado
+- Next.js 16.5 + TypeScript estrito + Tailwind 4 + shadcn/ui (Radix), ajustado para toque.
+- Identidade Vetta: tokens centralizados, fontes Archivo / IBM Plex, logotipo vetorial, ícones do PWA.
+- Supabase local (Docker) com Auth em pt-BR (templates de e-mail), cadastro público desligado.
+- Autenticação: login, recuperação e redefinição de senha (link `token_hash`), logout,
+  conta desativada, proteção de rotas (proxy + páginas + RLS).
+- Papéis admin / gerente / operador com matriz de permissões e RLS.
+- Shell responsivo: navegação inferior (6 itens) + aba "Mais" no celular; barra lateral no desktop.
+- Configurações: dados da empresa (CNPJ alfanumérico, CEP com ViaCEP, Pix, banco, encargos,
+  logotipo), usuários (convite por e-mail ou senha provisória, papel, desativação com bloqueio de
+  login) e Meu perfil (dados e senha).
+- Painel com checklist real de configuração inicial.
+- Manifesto PWA (instalável); service worker e modo offline ficam para a Fase 7.
+- Módulos das fases seguintes aparecem no menu com aviso explícito da fase de entrega
+  (sem dados simulados nem botões sem ação).
+
+### Migrations
+- `20261220000100_fundacao.sql`: `profiles`, `company_settings`, `audit_logs`, `notifications`,
+  enum `app_role`, funções de segurança (`private.*`), triggers de perfil/auditoria, 6 buckets e políticas.
+
+### Testes
+- Unitários (Vitest): 32 — CPF, CNPJ (incl. alfanumérico), telefone, CEP, BRL, datas/fuso,
+  permissões, redirecionamento seguro, schemas.
+- Banco (pgTAP): 24 — RLS por papel, escalonamento de privilégio, último admin, auditoria.
+- E2E (Playwright, celular 360px e desktop): 25 aprovados + 1 exclusivo do celular — login/logout, recuperação de senha via e-mail
+  real (Mailpit), permissões, navegação sem erros de console nem rolagem horizontal, alvos de
+  toque ≥ 44px, dados da empresa, criação e desativação de usuário.
+
+### Problemas identificados / pendências
+- Logotipo oficial em vetor não foi fornecido; usada reconstrução fiel (ver docs/marca).
+- Política de retenção documental proposta precisa de validação jurídica.
+- WhatsApp e Gov.br dependem de credenciais (Fase 5).
+
+---
+
+## Fase 2 — Cadastros (relatório)
+
+### Implementado
+- **Motoristas**: cadastro em 4 etapas (dados pessoais, contato/endereço com ViaCEP, CNH,
+  profissional), CPF validado no cliente e no banco, idade mínima de 18 anos, CNH com categoria,
+  validade e EAR, aplicativos utilizados, situação (em análise, ativo, inativo, bloqueado — bloqueio
+  exige motivo). Lista com busca por nome (sem acento) ou CPF, filtros por situação e CNH
+  vencida/vencendo, paginação; cartões no celular, tabela no desktop. Detalhe com Ligar, WhatsApp,
+  Editar, Excluir (lógico) e abas Dados, Documentos, Locações, Financeiro, Contratos e Histórico.
+- **Veículos**: cadastro em 3 etapas com placa antiga/Mercosul, Renavam (dígito verificador),
+  chassi, ano/modelo coerente, quilometragem, licenciamento, IPVA, seguro, aquisição (valor em BRL).
+  Situação "locado" é exclusiva das locações (bloqueada no banco). Lista com busca por placa (com ou
+  sem hífen), marca ou modelo; filtros por situação e documentos vencidos/vencendo. Detalhe com
+  abas Informações, Fotos (com legenda), Locações, Manutenção, Financeiro, Documentos e Histórico.
+- **Fotos e documentos**: câmera (`capture`) ou galeria/PDF, compressão no aparelho (JPEG até
+  1920 px + miniatura), envio direto ao bucket privado, registro validado no servidor (caminho,
+  existência do objeto), URLs assinadas de 10 min, visualização em tela cheia com gestos, versões
+  anteriores preservadas, remoção só por admin/gerente, acesso a documentos pessoais auditado.
+- **Categorias de manutenção**: 18 categorias iniciais, criação/edição (nome único sem diferenciar
+  acento), intervalos em km/meses para alertas preventivos, ativar/desativar; operador só consulta.
+- **Alertas de vencimento**: antecedência configurável em Configurações → Dados da empresa
+  (padrão 30 dias); selos em listas, detalhes e painel.
+- **Painel**: números reais da frota (total, disponíveis, locados, em manutenção, ocupação),
+  motoristas ativos/em análise, lista de vencimentos (CNH, licenciamento, IPVA, seguro) e atalhos.
+- **Histórico por registro**: RPC `record_history` sobre a auditoria (cadastro, alterações de
+  campos, mudança de situação, envio/remoção de arquivos, autor e data).
+
+### Migrations
+- `20261221000100_cadastros.sql`: extensões `unaccent`/`pg_trgm`; funções
+  `private.normalize_search`, `is_valid_cpf`, `is_valid_renavam`, `stamp_and_guard_soft_delete`,
+  `validate_driver`, `guard_vehicle_status`; tabelas `drivers`, `driver_documents`, `vehicles`,
+  `vehicle_photos`, `vehicle_documents`, `maintenance_categories` (RLS, auditoria, índices
+  trigram, únicos parciais ignorando excluídos); `company_settings.expiry_alert_days`;
+  RPC `public.record_history`.
+- `20261221000200_contas_sem_papel_inativas.sql`: contas criadas sem papel definido pelo servidor
+  (autocadastro) nascem inativas; a primeira atribuição de papel pela service role as ativa.
+- `supabase/seed.sql`: 5 motoristas e 5 veículos marcados **(DEMO)**, apenas para o ambiente local.
+
+### Testes
+- Unitários: 48 (16 novos: placa, Renavam, chassi, CNH, vencimentos, schemas de motorista, veículo
+  e categoria).
+- Banco (pgTAP): 59 (35 novos — 3 de autocadastro na fundação e 32 de cadastros: validações, RLS por papel e usuário inativo, exclusão lógica,
+  registro excluído congelado, reutilização de placa após exclusão, status "locado", caminho de
+  arquivo, remoção de documentos, categorias, histórico).
+- E2E: 33 aprovados + 1 exclusivo do celular — cadastro de motorista em etapas com envio de
+  documento e visualização em tela cheia, busca e filtros, cadastro de veículo com foto e legenda,
+  busca por placa, exclusão lógica, CRUD de categorias, restrições do operador.
+
+### Problemas identificados e corrigidos
+- Placa e chassi com caracteres a mais eram aceitos (o corte de tamanho acontecia antes da
+  validação); Renavam `00000000000` passava no dígito verificador. Corrigidos no TS e no banco.
+- Funções de módulos `'use client'` chamadas em páginas do servidor (iniciais do avatar, valores
+  do formulário de edição) quebravam a tela; movidas para módulos comuns.
+- Formulário em etapas: campo com erro só revalidava ao perder o foco, e o botão "Continuar" se
+  deslocava no toque. Agora revalida a cada alteração.
+- Busca das listas: o texto digitado navegava com parâmetros antigos e desfazia um filtro clicado
+  logo em seguida. Corrigido.
+- O projeto Supabase em nuvem está com cadastro público ligado (padrão de projetos novos). Como
+  defesa no banco, contas sem papel definido pelo servidor agora nascem inativas.
+
+### Pendências
+- ~~Abas Locações~~ (entregue na Fase 3), Financeiro, Manutenção e Contratos exibem o aviso da fase de entrega (4 e 5).
+- ~~Migrations na nuvem~~: aplicadas em 20/12/2026.
+
+---
+
+## Fase 3 — Operação (relatório)
+
+### Implementado
+- **Locações** (`/locacoes`): cadastro em 3 etapas (motorista e veículo; período e valores;
+  condições), atalhos de prazo (30 dias, 90 dias, 6 meses, 1 ano), periodicidade semanal ou mensal, aluguel,
+  taxas e desconto por período, caução (controlada à parte), forma de pagamento, franquia de km com
+  valor do km excedente e políticas de manutenção, combustível e seguro. Prévia das parcelas
+  calculada **pelo banco** enquanto se digita. Pode começar a partir do motorista ou do veículo
+  (`?motorista=` / `?veiculo=`).
+- **Ciclo de vida**: pré-cadastro → ativa (entrega do veículo com km) → suspensa/retomada →
+  encerrada ou cancelada. Operações: ativar, editar (só antes da ativação), suspender, retomar,
+  trocar veículo, renovar, aditamento, encerrar e cancelar. Renovação, aditamento e cancelamento
+  de locação em andamento: só administrador e gerente.
+- **Disponibilidade** (no banco): um veículo só pode estar em uma locação aberta; um motorista
+  também, salvo autorização do administrador (locação simultânea). Exige motorista não bloqueado
+  ou inativo; a ativação exige motorista ativo, CNH válida e veículo disponível. O veículo fica
+  "Locado" na ativação e volta à situação escolhida na devolução (disponível, manutenção,
+  indisponível). Motorista ou veículo com locação aberta não pode ser excluído.
+- **Recorrência de cobranças**: parcelas geradas na ativação a partir do primeiro vencimento;
+  dias antes dele formam um período inicial proporcional; mensal ancorado no dia (31 → último dia
+  do mês, sem "escorregar"); último período proporcional. Renovação recria a parcela final;
+  aditamento substitui as parcelas em aberto a partir de um período (pode mudar a periodicidade);
+  encerramento antecipado cancela as futuras e torna proporcional a atual; devolução depois do
+  término previsto estende a cobrança. Parcelas nunca são apagadas (ficam "canceladas" com motivo).
+- **Km excedente**: no encerramento, franquia = km por período × soma das frações cobradas; o
+  excedente vira uma conta a receber própria. A prévia do encerramento mostra o efeito antes.
+- **Troca de veículo**: segmentos de uso por veículo (datas e km de entrega/devolução); as
+  parcelas futuras passam a apontar para o veículo em uso.
+- **Histórico de locações**: linha do tempo de eventos (quem, quando, o quê) no detalhe; aba
+  Locações no motorista e no veículo (inclui locações em que o veículo foi usado antes de uma
+  troca); selo "Reservado em locação" no veículo com locação em pré-cadastro.
+- **Painel**: locações em andamento e aguardando ativação, parcelas vencidas sem pagamento,
+  locações terminando (ou com término já passado) e atalho "Nova locação".
+
+### Migrations
+- `20261222000100_locacoes.sql`: enums; tabelas `rentals`, `rental_vehicles`, `rental_events`,
+  `receivables` (RLS, auditoria, `updated_at`, sem DELETE; escrita nas três últimas só por
+  funções); índices únicos parciais de disponibilidade; trigger `guard_rental`; funções
+  `private.rental_schedule`, `generate_rent_receivables`, `extend_rental`, `rental_close_calc`,
+  `fmt_int`; RPCs `rental_schedule_preview`, `rental_activate`, `rental_suspend`, `rental_resume`,
+  `rental_renew`, `rental_amend`, `rental_change_vehicle`, `rental_close_preview`,
+  `rental_close`, `rental_cancel`. Aplicada no Supabase em nuvem em 20/12/2026.
+
+### Testes
+- Unitários: 64 (16 novos: número da locação, recorrência, limite do primeiro vencimento com fim
+  de mês, situação da parcela, schemas de locação, encerramento e aditamento).
+- Banco (pgTAP): 98 (39 novos: cronograma semanal/mensal e proporcional, RLS por papel,
+  disponibilidade, ativação, suspensão, renovação, aditamento com troca de periodicidade, troca de
+  veículo, encerramento antecipado e tardio, km excedente, cancelamento, cobertura contínua das
+  parcelas após renovação e aditamento).
+- E2E: 37 aprovados + 1 exclusivo do celular (2 novos cenários × 2 telas): ciclo completo com
+  prévia, validação do primeiro vencimento e da km, ativação, parcelas vencidas, troca de veículo,
+  encerramento com km excedente, busca/filtro e aba do motorista; operador ativa e suspende mas
+  não vê renovar/aditamento.
+
+### Problemas identificados e corrigidos
+- Aditamento de mensal para semanal violava uma restrição do primeiro vencimento; a regra passou
+  para o trigger e só vale no cadastro/pré-ativação.
+- Contagem de parcelas no teste dependia da data de execução (3 meses = 89 a 92 dias); ajustado.
+- O arquivo de credenciais da nuvem se chamava `.env.production`, que o `next build`/`next
+  start` e os testes E2E carregam sozinhos (risco de gravar dados de teste na produção se faltasse
+  o `.env.local`). Renomeado para `.env.nuvem`.
+
+### Pendências
+- ~~Registro de pagamentos, recibos, juros/multa e cauções~~: entregue na Fase 4.
+- Geração do contrato da locação (regra 6 da especificação): Fase 5. As situações "aguardando
+  contrato/assinatura" já existem no banco.
+- Nuvem: desativar o cadastro público no painel do Supabase e criar o primeiro administrador.
+
+---
+
+## Fase 4 — Financeiro (relatório)
+
+### Implementado
+- **Contas a receber** (`/financeiro/receber`): parcelas com filtros (vencidas, a vencer em 7 dias,
+  em aberto, pagas, canceladas) e busca por motorista, placa ou número da locação. Cartões no
+  celular, tabela no desktop. Valor atualizado, recebido e saldo calculados no banco.
+- **Recebimentos** (`/financeiro/parcelas/[id]`): pagamento total ou parcial, com data (nunca
+  futura), forma de pagamento e identificação. Multa e juros **sugeridos pelo banco** a partir das
+  condições da locação (multa % única; juros % ao mês, pró-rata por dia) e da tolerância de
+  Configurações > Empresa; a pessoa pode ajustar. Desconto exige motivo. Pagamento acima do saldo é
+  recusado. Ajustes avulsos (desconto, juros, multa) com motivo. **Estorno** de recebimento ou
+  ajuste com motivo: nada é apagado; o estorno de um recebimento também estorna a multa, os juros e
+  o desconto lançados junto. Tudo entra no histórico da locação.
+- **Recibos** (`/financeiro/recebimentos/[id]`): numeração sequencial, valor por extenso, dados da
+  empresa, impressão pelo navegador (papel branco) e **PDF** (`/pdf`). Recibo de recebimento
+  estornado aparece marcado como sem validade. Comprovantes (Pix, boleto) anexados no recibo.
+- **Condições de atraso na locação**: multa (0–20%) e juros de mora (0–10% ao mês) gravados na
+  locação, pré-preenchidos com os padrões da empresa; não mudam depois da ativação.
+- **Cauções** (`/financeiro/caucoes` e aba "Caução" da locação): recebimento (até o valor
+  contratado), desconto/retenção com justificativa e devolução (até o saldo), com estorno. Caução
+  **nunca** entra na receita; aparece à parte nos demonstrativos.
+- **Manutenção** (`/manutencao`): registro preventivo/corretivo com veículo, categoria, data, km,
+  oficina, mão de obra, peças, situação do pagamento (pago/a pagar), locação vinculada (só locações
+  em que o veículo estava) e fotos, notas fiscais e comprovantes. A km informada atualiza o
+  veículo (nunca reduz). Custos por categoria no período. **Alertas preventivos** por km (margem de
+  1.000 km) e por prazo (dias de alerta da empresa) no módulo, no veículo (aba Manutenção, com
+  "sem registro" e "em dia") e no painel. Cancelamento com motivo só por admin/gerente.
+- **Despesas operacionais** (`/financeiro/despesas`): seguro, IPVA, licenciamento, rastreador,
+  administração e outras; por veículo ou da operação geral; competência, vencimento, pagamento,
+  cancelamento com motivo e anexos.
+- **Visão geral** (`/financeiro`): receita contratada (competência), recebido (caixa), em aberto,
+  vencido e inadimplência; demonstrativo de competência (aluguéis, km excedente, juros/multa,
+  descontos, manutenção, resultado de locação, outras despesas, resultado geral) e de caixa;
+  cauções fora do resultado; listas de vencidas e a vencer. Filtro de período (mês, mês anterior,
+  30/90 dias, ano, 12 meses, personalizado).
+- **Relatórios** (`/relatorios`): resumo competência × caixa, resultado por veículo, contas a
+  receber, recebimentos, despesas (manutenção + operacionais), manutenção por categoria e cauções,
+  com filtros de período, veículo, motorista, nº da locação, categoria e situação. Exportação
+  **Excel** (exceljs) e **PDF** (pdfkit) com os mesmos filtros; cada exportação fica na auditoria.
+- **Abas novas**: Financeiro no veículo (resultado dos últimos 12 meses) e no motorista (resumo e
+  parcelas em aberto), visíveis só para admin/gerente. Aba Cobranças da locação com recebido, saldo
+  e acesso à parcela.
+- **Painel**: "Financeiro do mês" (admin/gerente) e alertas de manutenção preventiva.
+
+### Migrations
+- `20261223000100_financeiro.sql`: enums de ajuste, conta a pagar, categoria de despesa,
+  movimento de caução e tipos de arquivo; colunas `late_fine_percent`/`late_interest_percent` em
+  `rentals` (congeladas após a ativação); `receivables` com `updated_amount`/`balance_amount`
+  gerados, `paid_at` e situação derivada por trigger; tabelas `payments` (recibo numerado),
+  `receivable_adjustments`, `deposit_movements`, `maintenance_records`, `maintenance_files`,
+  `expenses`, `expense_files`, `payment_files` (RLS, auditoria, `updated_at`, sem DELETE nos
+  lançamentos financeiros); view `rental_deposits`; RPCs `receivable_late_charges`,
+  `receivable_pay`, `receivable_adjust`, `payment_reverse`, `adjustment_reverse`,
+  `deposit_register`, `deposit_reverse`, `maintenance_alerts`, `finance_summary`,
+  `finance_by_vehicle`, `maintenance_by_category`; políticas do bucket `financial-documents`
+  restritas a admin/gerente. Aplicada na nuvem em 20/12/2026.
+
+### Testes
+- Unitários: 83 (19 novos: valor por extenso, períodos, situação da parcela parcialmente paga e
+  vencida, schemas de recebimento, ajuste, estorno, caução, despesa e manutenção, filtros e
+  formatação de relatórios).
+- Banco (pgTAP): 160 (62 novos em `04_financeiro.test.sql`): juros/multa e tolerância, pagamento
+  parcial, acima do saldo, data futura, quitação, desconto com motivo, estornos em cascata,
+  bloqueio de escrita direta, operador sem acesso a pagamentos, regras da caução, manutenção
+  (km, locação vinculada, cancelamento, congelamento), alertas, storage financeiro, despesas e
+  conferência numérica do resumo (competência × caixa).
+- E2E: 43 aprovados + 1 exclusivo do celular (3 cenários novos × 2 telas): recebimento com
+  multa/juros sugeridos, recibo, PDF, estorno e caução; despesa, pagamento, relatório na tela e
+  exportação Excel/PDF; operador registra manutenção (km atualizada) mas não cancela nem acessa o
+  financeiro. Navegação do administrador inclui as novas telas, sem rolagem horizontal.
+
+### Problemas identificados e corrigidos
+- Nomes de índice e de restrição colidiam com os da Fase 3 e com os gerados automaticamente pelo
+  PostgreSQL; renomeados.
+- O PostgREST não compara duas colunas: a view de cauções ganhou `to_receive` e os dados do
+  motorista/veículo para filtros e listas.
+- Rodapé do PDF criava páginas em branco (escrita abaixo da margem); corrigido.
+- Mensagem de pagamento acima do saldo somava o próprio pagamento recusado em "já pago"; agora
+  mostra o saldo disponível já com juros, multa e desconto.
+- "Quitada em" mostrava o dia anterior às 21h (data tratada como horário UTC); corrigido.
+- Recibo impresso saía com o tema escuro; impressão agora usa papel branco.
+
+### Pendências
+- Nuvem: desativar o cadastro público e criar o primeiro administrador (e-mail pendente).
+
+---
+
+## Fase 5 — Contratos (relatório)
+
+### Implementado
+- **Geração automática**: ao cadastrar uma locação, o sistema gera o contrato em PDF com os dados
+  reais do motorista, do veículo, da locação e da empresa (Configurações > Empresa). Se faltar
+  algum dado obrigatório (dados da empresa, endereço do motorista), a locação é salva, nada é
+  inventado e a aba Contrato lista o que falta. Ao editar uma locação ainda não iniciada, uma nova
+  versão é gerada quando algum dado do contrato muda; a anterior fica como "Substituída".
+- **PDF** (pdfkit): logotipo Vetta, identificação da empresa, número `CTR-000012` (mesmo número
+  da locação) e versão, quadro-resumo, 26 cláusulas, data de emissão, campos de assinatura da
+  locadora, do locatário e de duas testemunhas, instruções gov.br e rodapé com número, versão,
+  modelo e data/hora. Modelo ainda não revisado por advogado sai com "Minuta-modelo pendente de
+  revisão jurídica" no rodapé.
+- **Armazenamento e integridade**: original no bucket privado `contracts`
+  (`{locação}/{versão}/original.pdf`), com SHA-256 e tamanho registrados. O download
+  (`/contratos/documentos/[id]`) recalcula o hash e recusa arquivo divergente; cada visualização,
+  download ou falha de integridade fica na auditoria.
+- **Situações** (espelhadas na locação antes da ativação): Documento gerado → Enviado pelo
+  WhatsApp / Aguardando assinatura → Assinado; Cancelado; Substituído por nova versão. Locação:
+  "Contrato gerado", "Aguardando assinatura", "Contrato assinado".
+- **WhatsApp** (`src/lib/integrations/whatsapp/`): camada independente do provedor, com a
+  WhatsApp Business Cloud API (Meta): envio do PDF como mídia e mensagem por modelo aprovado
+  (cabeçalho de documento; nome do motorista e nº do contrato) ou documento com legenda. Mensagem
+  personalizada com instruções de assinatura; data, hora, destinatário e id da mensagem
+  registrados; falhas do provedor ficam registradas sem mudar a situação. **Sem credenciais o
+  botão fica desativado e nada é simulado**; a equipe pode enviar pelo celular (link wa.me com a
+  mensagem pronta) e **registrar a entrega manual**.
+- **Assinatura gov.br**: orientações na tela e na mensagem (assinador.iti.br, conta prata/ouro,
+  validar.iti.gov.br). Upload do PDF assinado direto do navegador ao bucket privado; o servidor
+  confere que é PDF, procura a assinatura digital (`/ByteRange` + `/Sig`/PKCS#7/CAdES), calcula o
+  SHA-256 e recusa arquivo idêntico ao original. A equipe confirma que conferiu a assinatura no
+  validador oficial; contrato assinado à mão e digitalizado exige confirmação explícita. Só então
+  a situação passa a Assinado. A senha gov.br nunca é pedida. Interface `SignatureProvider`
+  preparada para a futura API de assinatura do gov.br (OAuth 2.0), sem implementação simulada.
+- **Original e assinado** preservados e acessíveis (ver e baixar) na aba Contrato da locação, na
+  aba Contratos do motorista e na lista `/contratos` (filtros por situação e busca).
+- **Regras**: contrato assinado bloqueia mudança das condições da locação (é preciso cancelar o
+  contrato); cancelamento com motivo por admin/gerente (assinado de locação em andamento: só
+  admin); locação cancelada cancela o contrato; opção "Exigir contrato assinado para ativar"
+  (Configurações > Contratos); o diálogo de ativação avisa quando o contrato não está assinado.
+- **Configurações > Contratos e integrações** (admin): modelos versionados (publicado é imutável),
+  rascunho com editor de cláusulas, lista de campos `{{grupo.campo}}`, validação de campos
+  desconhecidos, prévia em PDF com dados de exemplo (marcada como sem valor contratual),
+  publicação com declaração de revisão jurídica; situação do WhatsApp e da assinatura eletrônica.
+- **Minuta-modelo v1**: 26 cláusulas baseadas no Código Civil (arts. 565 a 578), no CTB (art. 257)
+  e na LGPD (arts. 7º e 18). **Não é parecer jurídico** — precisa de revisão de advogado antes do
+  uso comercial.
+
+### Migrations
+- `20261224000100_contratos_enums.sql`: situação de locação `contrato_assinado` e evento
+  `contrato` (separada: valor novo de enum não pode ser usado na mesma transação).
+- `20261224000200_contratos.sql`: `company_settings.require_signed_contract`; enums
+  `contract_status`, `contract_document_kind`, `contract_delivery_channel`; tabelas
+  `contract_templates` (versões, publicado imutável, um atual), `contracts` (um por locação),
+  `contract_versions` (fotografia dos dados usados no PDF), `contract_documents` (SHA-256) e
+  `whatsapp_messages`, com RLS (leitura pela equipe; escrita só pelas RPCs; modelos: admin),
+  auditoria e `updated_at`; RPCs `contract_register_generated`, `contract_register_delivery`,
+  `contract_log_whatsapp_failure`, `contract_register_signed`, `contract_cancel`,
+  `contract_template_publish`, `contract_template_new_draft`; `rental_activate` e índices de
+  disponibilidade atualizados; triggers de bloqueio por contrato assinado e de cancelamento junto
+  com a locação; modelo v1 semeado.
+
+### Testes
+- Unitários: 98 (15 novos): campos do modelo, campos desconhecidos/malformados, o modelo v1 da
+  migration só usa campos conhecidos e é preenchido sem lacunas, valores formatados (moeda por
+  extenso, prazo, vencimento, foro), dados faltantes, detecção de assinatura em PDF e o formato
+  das chamadas à API do WhatsApp (mídia + modelo, documento com legenda, erros).
+- Banco (pgTAP): 216 (56 novos em `05_contratos.test.sql`): RLS, modelos (imutável, rascunho
+  único, validação, publicação só por admin), geração (caminho, arquivo no Storage, versão
+  esperada, número da locação), envio (WhatsApp exige confirmação do provedor, falha registrada,
+  entrega manual), substituição de versão, assinatura (confirmação, hash diferente do original,
+  data), bloqueio de condições, exigência de assinatura na ativação e cancelamentos.
+- E2E: 48 aprovados + 2 pulados de propósito (3 cenários novos): locação gera contrato, WhatsApp
+  desativado sem credenciais, PDF servido com hash, entrega manual, upload do assinado e ativação;
+  gerente gera, substitui e cancela; editor de modelos com validação e prévia.
+
+### Problemas identificados e corrigidos
+- O número do contrato precisa estar no PDF antes do registro: passou a ser o número da locação, e
+  a RPC confere a versão impressa (geração simultânea é recusada).
+- Duas chaves estrangeiras entre contratos e versões tornavam as consultas ambíguas; consultas
+  com o nome da chave.
+- "Foro da comarca de Comarca de…": o foro cadastrado é normalizado.
+- Data mínima da assinatura era calculada em UTC; agora no fuso de Brasília.
+
+### Pendências
+- Revisão jurídica da minuta e publicação de nova versão marcada como revisada.
+- Credenciais do WhatsApp Business (Meta) e modelo de mensagem aprovado (ver `implantacao.md`).
+- Aplicar `20261224000100` e `20261224000200` no Supabase em nuvem (aguardando autorização).
+- Nuvem: desativar o cadastro público e criar o primeiro administrador (e-mail pendente).

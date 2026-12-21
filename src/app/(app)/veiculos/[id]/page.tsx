@@ -1,0 +1,225 @@
+/* eslint-disable @next/next/no-img-element -- foto principal via URL assinada temporária */
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { Car, Pencil } from 'lucide-react'
+import { requirePermission } from '@/lib/auth/session'
+import { can } from '@/lib/auth/permissions'
+import { createClient } from '@/lib/supabase/server'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { DeleteRecordButton } from '@/components/common/delete-record-button'
+import { DetailList } from '@/components/common/detail-list'
+import { DetailTabs } from '@/components/common/detail-tabs'
+import { ExpiryBadge } from '@/components/common/expiry-badge'
+import { HistoryTimeline, type HistoryEntry } from '@/components/common/history-timeline'
+import { StatusBadge } from '@/components/common/status-badge'
+import { MediaGallery } from '@/components/media/media-gallery'
+import { formatDate, todayISO } from '@/lib/br/date'
+import { formatBRL } from '@/lib/br/money'
+import { formatPlate } from '@/lib/br/vehicle'
+import { ACQUISITION_TYPES, FUEL_TYPES, VEHICLE_DOCUMENT_KINDS, VEHICLE_PHOTO_KINDS, VEHICLE_STATUS } from '@/lib/labels'
+import { firstParam } from '@/lib/search'
+import { deleteVehicleAction } from '@/modules/vehicles/actions'
+import { getAlertDays } from '@/modules/drivers/queries'
+import { listRentalsFor } from '@/modules/rentals/queries'
+import { RentalsTab } from '@/components/rentals/rentals-tab'
+import { isOpenRental } from '@/lib/rentals'
+import { presetRange, periodLabel } from '@/lib/periods'
+import { FinanceSnapshot } from '@/components/finance/finance-snapshot'
+import { MaintenanceAlerts } from '@/components/maintenance/maintenance-alerts'
+import { MaintenanceList } from '@/components/maintenance/maintenance-list'
+import { getFinanceSummary } from '@/modules/finance/queries'
+import { getMaintenanceAlerts, listMaintenance } from '@/modules/maintenance/records-queries'
+import { Plus } from 'lucide-react'
+
+export const metadata: Metadata = { title: 'Veículo' }
+
+const REQUIRED_PHOTOS = ['frontal', 'traseira', 'lateral_esquerda', 'lateral_direita', 'interna', 'painel']
+const REQUIRED_DOCS = ['crlv']
+const km = new Intl.NumberFormat('pt-BR')
+
+export default async function VehiclePage({ params, searchParams }: PageProps<'/veiculos/[id]'>) {
+  const profile = await requirePermission('vehicles.manage')
+  const { id } = await params
+  const tab = firstParam((await searchParams).aba)
+  const supabase = await createClient()
+
+  const { data: v } = await supabase.from('vehicles').select('*').eq('id', id).is('deleted_at', null).maybeSingle()
+  if (!v) notFound()
+
+  const canFinance = can(profile.role, 'finance.view')
+  const finPeriod = { ...presetRange('12m', todayISO()), preset: '12m' as const }
+  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance] = await Promise.all([
+    getAlertDays(),
+    supabase.from('vehicle_photos').select('thumb_path, storage_path').eq('vehicle_id', id).eq('kind', 'frontal')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    supabase.rpc('record_history', { p_entity: 'vehicles', p_id: id }),
+    listRentalsFor('vehicle_id', id),
+    getMaintenanceAlerts(id, ['vencida', 'proxima', 'sem_registro', 'ok']),
+    listMaintenance({ page: 1, period: null, vehicleId: id }),
+    canFinance ? getFinanceSummary(finPeriod, { vehicleId: id }) : Promise.resolve(null),
+  ])
+  const reserved = v.status === 'disponivel' && rentals.some((r) => isOpenRental(r.status))
+  const photoUrl = photo
+    ? (await supabase.storage.from('vehicles').createSignedUrl(photo.thumb_path ?? photo.storage_path, 600)).data?.signedUrl
+    : null
+
+  const today = todayISO()
+  const title = `${v.brand} ${v.model}`
+  const expiry = (label: string, date: string | null) =>
+    date ? <span className="flex flex-wrap items-center gap-2">{formatDate(date)} <ExpiryBadge label={label} date={date} today={today} alertDays={alertDays} /></span> : null
+
+  const info = (
+    <div className="grid gap-4">
+      <Card><CardContent className="grid gap-4">
+        <h3 className="text-sm font-semibold text-gold">Identificação</h3>
+        <DetailList items={[
+          { label: 'Placa', value: formatPlate(v.plate), mono: true },
+          { label: 'Marca / modelo', value: title },
+          { label: 'Versão', value: v.version },
+          { label: 'Ano', value: `${v.manufacture_year}/${v.model_year}` },
+          { label: 'Cor', value: v.color },
+          { label: 'Combustível', value: FUEL_TYPES[v.fuel] },
+          { label: 'Motorização', value: v.engine },
+          { label: 'Quilometragem', value: `${km.format(v.odometer_km)} km` },
+          { label: 'Renavam', value: v.renavam, mono: true },
+          { label: 'Chassi', value: v.chassis, mono: true },
+        ]} />
+      </CardContent></Card>
+      <Card><CardContent className="grid gap-4">
+        <h3 className="text-sm font-semibold text-gold">Documentação</h3>
+        <DetailList items={[
+          { label: 'Licenciamento', value: expiry('Licenciamento', v.licensing_due_date) },
+          { label: 'IPVA', value: expiry('IPVA', v.ipva_due_date) },
+          { label: 'Seguro', value: v.has_insurance ? v.insurer : 'Sem seguro' },
+          ...(v.has_insurance ? [
+            { label: 'Apólice', value: v.insurance_policy_number, mono: true },
+            { label: 'Vencimento do seguro', value: expiry('Seguro', v.insurance_due_date) },
+          ] : []),
+        ]} />
+      </CardContent></Card>
+      <Card><CardContent className="grid gap-4">
+        <h3 className="text-sm font-semibold text-gold">Aquisição e situação</h3>
+        <DetailList items={[
+          { label: 'Data de aquisição', value: v.acquisition_date ? formatDate(v.acquisition_date) : null },
+          { label: 'Valor de aquisição', value: v.acquisition_value !== null ? formatBRL(v.acquisition_value) : null, mono: true },
+          { label: 'Forma de aquisição', value: v.acquisition_type ? ACQUISITION_TYPES[v.acquisition_type] : null },
+          { label: 'Situação', value: VEHICLE_STATUS[v.status].label },
+          { label: 'Observações da aquisição', value: v.acquisition_notes, wide: true },
+          { label: 'Observações', value: v.notes, wide: true },
+          { label: 'Cadastrado em', value: formatDate(v.created_at) },
+        ]} />
+      </CardContent></Card>
+    </div>
+  )
+
+  return (
+    <>
+      <Card className="mb-5">
+        <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary ring-1 ring-gold/40">
+              {photoUrl ? <img src={photoUrl} alt={`Foto frontal de ${title}`} className="size-full object-cover" /> : <Car className="size-7 text-gold" aria-hidden />}
+            </span>
+            <div className="min-w-0">
+              <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">Veículo · {formatPlate(v.plate)}</p>
+              <h1 className="text-xl leading-tight break-words">{title}</h1>
+              <p className="text-xs text-muted-foreground">{[v.version, `${v.manufacture_year}/${v.model_year}`, v.color].filter(Boolean).join(' · ')}</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <StatusBadge {...VEHICLE_STATUS[v.status]} />
+                {reserved && <StatusBadge label="Reservado em locação" tone="gold" />}
+                <ExpiryBadge label="Licenciamento" date={v.licensing_due_date} today={today} alertDays={alertDays} />
+                <ExpiryBadge label="IPVA" date={v.ipva_due_date} today={today} alertDays={alertDays} />
+                <ExpiryBadge label="Seguro" date={v.insurance_due_date} today={today} alertDays={alertDays} />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+            <Button asChild><Link href={`/veiculos/${v.id}/editar`}><Pencil /> Editar</Link></Button>
+            {can(profile.role, 'records.delete') && v.status !== 'locado' && (
+              <DeleteRecordButton
+                title="Excluir veículo?"
+                description={`${title} (${formatPlate(v.plate)}) deixará de aparecer na frota. O histórico, as fotos e os documentos são preservados para auditoria.`}
+                action={deleteVehicleAction.bind(null, v.id)}
+                redirectTo="/veiculos"
+              />
+            )}
+          </div>
+        </CardContent>
+      </Card>
+
+      <DetailTabs
+        initial={tab}
+        tabs={[
+          { value: 'informacoes', label: 'Informações', content: info },
+          {
+            value: 'fotos',
+            label: 'Fotos',
+            content: (
+              <MediaGallery
+                target="vehicle_photo"
+                parentId={v.id}
+                kinds={VEHICLE_PHOTO_KINDS}
+                required={REQUIRED_PHOTOS}
+                canDelete={can(profile.role, 'documents.delete')}
+                withCaption
+              />
+            ),
+          },
+          { value: 'locacoes', label: 'Locações', content: (
+            <RentalsTab
+              rentals={rentals}
+              hide="vehicle"
+              newHref={`/locacoes/nova?veiculo=${v.id}`}
+              canCreate={can(profile.role, 'rentals.manage') && v.status === 'disponivel' && !reserved}
+              emptyText="Este veículo ainda não foi alugado."
+            />
+          ) },
+          { value: 'manutencao', label: 'Manutenção', content: (
+            <div className="grid gap-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">Quilometragem atual: <span className="font-mono text-foreground">{v.odometer_km.toLocaleString('pt-BR')} km</span></p>
+                <Button asChild size="sm"><Link href={`/manutencao/nova?veiculo=${id}`}><Plus /> Registrar manutenção</Link></Button>
+              </div>
+              {maintAlerts.length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">Plano preventivo</h3>
+                  <MaintenanceAlerts alerts={maintAlerts} showVehicle={false} />
+                </section>
+              )}
+              <section>
+                <div className="mb-2 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Histórico de manutenções</h3>
+                  {maint.total > maint.items.length && <Link href={`/manutencao?veiculo=${id}&periodo=ano`} className="text-sm text-gold hover:underline">Ver todas ({maint.total})</Link>}
+                </div>
+                {maint.items.length ? <MaintenanceList items={maint.items} showVehicle={false} /> : <p className="text-sm text-muted-foreground">Nenhuma manutenção registrada.</p>}
+              </section>
+            </div>
+          ) },
+          ...(finance ? [{ value: 'financeiro', label: 'Financeiro', content: (
+            <div className="grid gap-3">
+              <p className="text-sm text-muted-foreground">{periodLabel(finPeriod)}. Valores calculados no banco; cauções ficam fora do resultado.</p>
+              <FinanceSnapshot s={finance} title="Veículo" scope="vehicle" reportHref={`/relatorios?relatorio=resumo&periodo=12m&veiculo=${id}`} />
+            </div>
+          ) }] : []),
+          {
+            value: 'documentos',
+            label: 'Documentos',
+            content: (
+              <MediaGallery
+                target="vehicle_document"
+                parentId={v.id}
+                kinds={VEHICLE_DOCUMENT_KINDS}
+                required={REQUIRED_DOCS}
+                canDelete={can(profile.role, 'documents.delete')}
+                latestPerKind
+              />
+            ),
+          },
+          { value: 'historico', label: 'Histórico', content: <HistoryTimeline entries={(history ?? []) as HistoryEntry[]} /> },
+        ]}
+      />
+    </>
+  )
+}

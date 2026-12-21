@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Projeto Vetta Locações
+
+- Idioma do produto: pt-BR (moeda BRL, datas DD/MM/AAAA, fuso America/Sao_Paulo).
+- Leia `docs/arquitetura.md` e `docs/seguranca-lgpd.md` antes de criar módulos.
+- Toda tabela nova: RLS + políticas com `private.is_staff()` / `private.has_role(...)`,
+  trigger de `updated_at` e, se relevante, `private.audit_row_change()`. Escreva testes pgTAP.
+- Depois de mudar o banco: `pnpm db:types`. Datas de negócio com `private.today_br()`.
+- Cálculos financeiros oficiais ficam no PostgreSQL, nunca só no frontend.
+- Verificação completa: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:db && pnpm build && pnpm test:e2e`.

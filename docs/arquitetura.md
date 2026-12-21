@@ -1,0 +1,104 @@
+# Arquitetura
+
+## Visão geral
+
+```
+Navegador (PWA, mobile first)
+   │  Server Components / Server Actions (Next.js 16, runtime Node)
+   ▼
+Next.js ──► Supabase (cliente com a sessão do usuário; RLS aplicado)
+   │
+   └──► Supabase Admin (service role) — SOMENTE para administrar usuários no Auth
+PostgreSQL = fonte oficial dos dados. Cálculos financeiros em SQL (funções/visões).
+```
+
+- **Autorização em três camadas**: `src/proxy.ts` (checagem otimista de sessão), páginas e
+  Server Actions (`requireProfile` / `requirePermission` em `src/lib/auth/session.ts`) e, como
+  barreira definitiva, **RLS no PostgreSQL**. A interface nunca é a única proteção.
+- **Server Actions** validam a entrada com os mesmos schemas Zod do formulário
+  (`src/schemas`), devolvem `ActionResult` e traduzem erros do banco sem expor detalhes.
+- **Renderização dinâmica**: todas as telas são por usuário; `cacheComponents` está desligado
+  em `next.config.ts` (o template do Next 16.5 o liga por padrão). Reavaliar na Fase 7.
+
+## Estrutura
+
+```
+src/
+  app/
+    (auth)/            login, recuperar-senha, redefinir-senha (sem shell)
+    (app)/             telas autenticadas (layout com sidebar/bottom nav)
+      dashboard/ motoristas/ veiculos/ locacoes/ financeiro/ manutencao/
+      contratos/ vistorias/ relatorios/ configuracoes/ perfil/
+    auth/              confirm (links de e-mail), sair (logout POST), conta-inativa
+    manifest.ts        manifesto do PWA
+  components/
+    ui/                shadcn/ui (ajustados para toque: 44px no celular)
+    layout/            sidebar, bottom-nav, header, page-header, nav-items
+    forms/             form-field, masked-input, native-select, password-input…
+    common/            logo, selos (situação/vencimento), lista/busca/filtros, abas, histórico
+    media/             envio (câmera/galeria), galeria e visualização em tela cheia
+  lib/
+    br/                CPF, CNPJ (inclui alfanumérico), telefone, CEP, BRL, datas (America/Sao_Paulo)
+    auth/              permissões (matriz por papel), sessão, rotas públicas
+    supabase/          clientes: browser, server, admin (service role), proxy
+  modules/<dominio>/   Server Actions e componentes de cada domínio
+  schemas/             schemas Zod compartilhados cliente/servidor
+  types/database.ts    tipos gerados do banco (pnpm db:types)
+supabase/
+  migrations/          SQL versionado
+  templates/           e-mails do Auth em pt-BR
+  tests/database/      testes pgTAP (RLS)
+tests/
+  unit/                Vitest
+  e2e/                 Playwright
+scripts/               criação de admin, usuários demo, geração da marca
+```
+
+## Convenções do banco
+
+- PK `uuid`, `created_at`/`updated_at` (`timestamptz`), trigger `private.set_updated_at()`.
+- Valores monetários em `numeric(14,2)`; nunca `float`.
+- "Hoje" e vencimentos calculados com `private.today_br()` (America/Sao_Paulo), nunca com o
+  fuso da sessão. Colunas `date` chegam ao cliente como `'AAAA-MM-DD'` e são formatadas sem
+  conversão de fuso (`formatDate`).
+- Documentos (CPF/CNPJ/CEP) gravados sem máscara; telefones em E.164.
+- Auditoria: trigger genérico `private.audit_row_change()` + RPC `public.log_event()`.
+- Funções auxiliares de segurança no schema `private` (não exposto pela API).
+
+## Decisões registradas
+
+| Decisão | Motivo |
+| --- | --- |
+| Paleta do quadro oficial de identidade (`#0A1522`, `#C89A58`…) em vez da "paleta sugerida" da especificação | O quadro é a fonte oficial da marca; cores centralizadas em `globals.css` |
+| Tema escuro (marinho) como padrão | Regra da marca: "marinho é o fundo padrão" |
+| Cadastro público desativado no Auth | Sistema interno: só o administrador cria usuários |
+| Papel vem de `app_metadata` (só service role) e é mantido em `profiles.role` | `user_metadata` é editável pelo próprio usuário |
+| Links de e-mail com `token_hash` (`/auth/confirm`) | Funciona mesmo abrindo o e-mail em outro dispositivo |
+| `<select>` nativo nos formulários | Seletor do sistema no celular; melhor acessibilidade |
+| CNPJ alfanumérico aceito | IN RFB 2.229/2024 (novas inscrições desde jul/2026) |
+| Exclusão lógica (`deleted_at`) em motoristas e veículos | Preserva histórico, contratos e auditoria; únicos parciais permitem recadastrar a placa/CPF |
+| Upload direto do navegador ao Storage + registro por Server Action | Evita o limite de corpo das Server Actions; o servidor confere caminho e existência do arquivo |
+| Compressão de imagem no aparelho | Economiza dados móveis e armazenamento; o original não é necessário para documentos |
+| "Locado" controlado só pelas locações | Situação do veículo sempre coerente com os contratos ativos |
+| Valores de formulário fora dos módulos `'use client'` | Funções de módulos de cliente não podem ser chamadas no servidor |
+| Cronograma e valores das parcelas calculados no PostgreSQL (`rental_schedule`), inclusive a prévia | Uma única fonte para tela, parcelas geradas e relatórios |
+| Mudanças após a ativação só por RPCs `rental_*` (`security definer`) | Status, parcelas e situação do veículo mudam juntos, na mesma transação |
+| Parcelas nunca apagadas; "vencido" é derivado (em aberto + vencimento < hoje) | Histórico financeiro preservado; não depende de rotina agendada |
+| Disponibilidade por índices únicos parciais | Impede locação dupla mesmo com cliques simultâneos |
+| Segmentos `rental_vehicles` | Troca de veículo sem perder km e histórico de cada carro |
+| Credenciais da nuvem em `.env.nuvem` (não `.env.production`) | O Next carrega `.env.production` sozinho no build/start local |
+| Recebimentos, ajustes e cauções só por RPCs; estorno em vez de exclusão | Saldo, situação e histórico mudam juntos; trilha financeira completa |
+| Juros, multa e desconto como ajustes da parcela (`receivable_adjustments`) | O valor original fica intacto; cada acréscimo/abatimento tem motivo, data e autor |
+| Multa/juros sugeridos pelo banco, editáveis na tela | Cálculo oficial no PostgreSQL, mas a negociação com o motorista continua possível |
+| Condições de atraso gravadas na locação | Mudar o padrão da empresa não altera contratos já firmados |
+| Competência pelo vencimento/data da despesa; caixa pela data do pagamento; caução fora do resultado | Regras 13.7 da especificação; evita contar a mesma receita duas vezes |
+| Pagamento acima do saldo recusado | Evita crédito "solto" sem parcela de destino; adiantamento é registrado na própria parcela futura |
+| Relatórios montados no servidor e exportados com exceljs/pdfkit (`serverExternalPackages`) | Mesma consulta para tela, Excel e PDF; nada de cálculo só no navegador |
+| Comprovantes financeiros no bucket `financial-documents` (admin/gerente); arquivos de manutenção no bucket `vehicles` | Operador registra manutenção com fotos, mas não vê documentos financeiros |
+| PDF do contrato gerado no servidor (pdfkit) e registrado por RPC que confere caminho, arquivo no Storage e versão | O banco só aceita contrato cujo arquivo existe; número e versão impressos batem com o registro |
+| Número do contrato = número da locação (um contrato por locação, com versões) | O número é conhecido antes de gerar o PDF; fácil de relacionar CTR ↔ LOC |
+| Fotografia dos valores (`contract_versions.data`) | Mostra o que foi assinado e detecta dados alterados depois da geração |
+| Modelos versionados; publicado é imutável | Contratos antigos sempre correspondem ao texto da época |
+| Integração de WhatsApp atrás de uma interface (`WhatsappProvider`) e lida só no servidor | Troca de provedor sem mexer no fluxo; token nunca chega ao navegador |
+| "Assinado" só com o PDF assinado no Storage + confirmação da conferência | Envio não é assinatura (regra da especificação); trilha com hash e autor |
+| Assinatura gov.br manual (upload) com interface `SignatureProvider` reservada | A API oficial exige credenciamento no ITI; nada é simulado enquanto isso |

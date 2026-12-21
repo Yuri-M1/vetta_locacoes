@@ -1,0 +1,16 @@
+import type { Metadata } from 'next'
+import { LoginForm } from './login-form'
+
+export const metadata: Metadata = { title: 'Entrar' }
+
+export default async function LoginPage({ searchParams }: PageProps<'/login'>) {
+  const params = await searchParams
+  const next = typeof params.next === 'string' ? params.next : undefined
+  return (
+    <section className="rounded-2xl bg-card p-6 shadow-card ring-1 ring-foreground/10">
+      <h1 className="text-xl">Acesse sua conta</h1>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">Use o e-mail e a senha cadastrados pela Vetta.</p>
+      <LoginForm next={next} />
+    </section>
+  )
+}

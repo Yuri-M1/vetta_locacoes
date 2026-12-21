@@ -1,26 +1,193 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/* =============================================================================
+   Tokens da identidade visual Vetta (fonte: docs/marca/identidade-visual.png)
+   Altere cores aqui — todos os componentes consomem estes tokens.
+   Regra da marca: marinho é o fundo padrão; o dourado marca hierarquia
+   (título, número, botão) — nunca blocos grandes.
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Paleta oficial */
+  --vetta-navy: #0a1522;        /* Marinho Vetta — fundo */
+  --vetta-panel: #101f31;       /* Painel — cards */
+  --vetta-panel-raised: #162a41;/* Painel elevado — hover, campos */
+  --vetta-line: #1f3550;        /* Linhas e bordas */
+  --vetta-gold: #c89a58;        /* Dourado */
+  --vetta-gold-light: #efc889;  /* Dourado claro */
+  --vetta-gold-dark: #a8763a;   /* Dourado escuro */
+  --vetta-white: #f4f6f8;       /* Branco frio */
+  --vetta-muted: #8b9bb0;       /* Texto secundário */
+
+  /* Semânticas */
+  --vetta-positive: #3dbe8b;
+  --vetta-negative: #f0646a;
+  --vetta-warning: #f59e5b;
+  --vetta-info: #6ca6e8;
+
+  /* Mapeamento para os tokens do shadcn/ui */
+  --background: var(--vetta-navy);
+  --foreground: var(--vetta-white);
+  --card: var(--vetta-panel);
+  --card-foreground: var(--vetta-white);
+  --popover: var(--vetta-panel);
+  --popover-foreground: var(--vetta-white);
+  --primary: var(--vetta-gold);
+  --primary-foreground: var(--vetta-navy);
+  --secondary: var(--vetta-panel-raised);
+  --secondary-foreground: var(--vetta-white);
+  --muted: var(--vetta-panel-raised);
+  --muted-foreground: var(--vetta-muted);
+  --accent: var(--vetta-panel-raised);
+  --accent-foreground: var(--vetta-white);
+  --destructive: var(--vetta-negative);
+  --border: var(--vetta-line);
+  --input: var(--vetta-line);
+  --ring: var(--vetta-gold);
+  --chart-1: var(--vetta-gold);
+  --chart-2: var(--vetta-info);
+  --chart-3: var(--vetta-positive);
+  --chart-4: var(--vetta-gold-light);
+  --chart-5: var(--vetta-negative);
+  --radius: 0.75rem;
+  --sidebar: var(--vetta-navy);
+  --sidebar-foreground: var(--vetta-white);
+  --sidebar-primary: var(--vetta-gold);
+  --sidebar-primary-foreground: var(--vetta-navy);
+  --sidebar-accent: var(--vetta-panel);
+  --sidebar-accent-foreground: var(--vetta-white);
+  --sidebar-border: var(--vetta-line);
+  --sidebar-ring: var(--vetta-gold);
+
+  /* Layout */
+  --bottom-nav-height: 4.25rem;
+  --header-height: 3.75rem;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.25), 0 8px 24px -12px rgb(0 0 0 / 0.45);
+
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-archivo);
+
+  --color-vetta-navy: var(--vetta-navy);
+  --color-vetta-panel: var(--vetta-panel);
+  --color-vetta-panel-raised: var(--vetta-panel-raised);
+  --color-vetta-line: var(--vetta-line);
+  --color-gold: var(--vetta-gold);
+  --color-gold-light: var(--vetta-gold-light);
+  --color-gold-dark: var(--vetta-gold-dark);
+  --color-positive: var(--vetta-positive);
+  --color-negative: var(--vetta-negative);
+  --color-warning: var(--vetta-warning);
+  --color-info: var(--vetta-info);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-card: var(--shadow-card);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* Evita zoom automático do iOS em campos com fonte < 16px */
+  input, select, textarea {
+    font-size: max(16px, 1em);
+  }
+  @media (min-width: 768px) {
+    input, select, textarea {
+      font-size: inherit;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  /* Faixa angular inspirada no traço do "V" da Vetta */
+  .vetta-angle {
+    background-image: linear-gradient(115deg, transparent 0 62%, rgb(200 154 88 / 0.10) 62% 63%, transparent 63% 100%);
+  }
+}
+
+/* Impressão (recibos): papel branco com texto marinho, mantendo o dourado da marca. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: var(--vetta-navy);
+    --card: #ffffff;
+    --card-foreground: var(--vetta-navy);
+    --muted-foreground: #4a5666;
+    --border: #cfd6df;
+    --vetta-negative: #b42318;
+  }
+  body {
+    background: #ffffff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  @page {
+    margin: 14mm;
+  }
 }
