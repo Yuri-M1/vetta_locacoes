@@ -91,7 +91,7 @@ test.describe('contratos', () => {
     await page.getByLabel(/^Início/).fill(dayBR(0))
     await page.getByLabel(/^Término previsto/).fill(dayBR(27))
     await page.getByLabel(/^Aluguel semanal/).fill('65000')
-    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(0))
+    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(7))
     await page.getByRole('button', { name: 'Continuar' }).click()
     await expect(page.getByRole('heading', { name: 'Condições' })).toBeVisible()
     await page.getByRole('button', { name: 'Cadastrar locação' }).click()
@@ -166,7 +166,7 @@ test.describe('contratos', () => {
     const vehicle = await createVehicle()
     const { data: rental, error } = await adminClient()
       .from('rentals')
-      .insert({ driver_id: driverId, vehicle_id: vehicle.id, start_date: dayBR(1), expected_end_date: dayBR(30), first_due_date: dayBR(1), billing_period: 'semanal', rent_amount: 600 })
+      .insert({ driver_id: driverId, vehicle_id: vehicle.id, start_date: dayBR(1), expected_end_date: dayBR(30), first_due_date: dayBR(8), billing_period: 'semanal', rent_amount: 600 })
       .select('id')
       .single()
     if (error) throw error

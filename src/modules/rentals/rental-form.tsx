@@ -68,7 +68,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
     const { start_date, first_due_date, billing_period } = getValues()
     if (!/^\d{4}-\d{2}-\d{2}$/.test(start_date)) return
     const last = lastFirstDueDate(start_date, billing_period as 'semanal' | 'mensal')
-    if (!first_due_date || first_due_date < start_date || first_due_date > last) setValue('first_due_date', start_date)
+    if (!first_due_date || first_due_date <= start_date || first_due_date > last) setValue('first_due_date', last)
   }
 
   return (
@@ -137,7 +137,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
                 <MaskedInput mask={maskMoneyInput} inputMode="decimal" placeholder="0,00" {...register('rent_amount')} />
               </FormField>
               <FormField id="first_due_date" label="Primeiro vencimento" required error={err('first_due_date')}
-                hint={`${recurrenceLabel(w.billing_period as 'semanal' | 'mensal', w.first_due_date)}. Se for depois do início, os dias anteriores são cobrados proporcionalmente no início.`}>
+                hint={`${recurrenceLabel(w.billing_period as 'semanal' | 'mensal', w.first_due_date)}. O motorista paga depois de usar: o padrão é o fim do primeiro período. Uma data anterior cobra os dias até ela de forma proporcional.`}>
                 <Input type="date" {...register('first_due_date')} />
               </FormField>
               <FormField id="payment_method" label="Forma de pagamento" error={err('payment_method')}>

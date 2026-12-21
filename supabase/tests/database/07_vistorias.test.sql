@@ -27,7 +27,7 @@ insert into public.vehicles (id, brand, model, manufacture_year, model_year, col
 select pg_temp.login('00000000-0000-0000-0000-0000000007a3');
 insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount) values
   ('00000000-0000-0000-0000-0000000007f1', '00000000-0000-0000-0000-0000000007d1', '00000000-0000-0000-0000-0000000007e1',
-   private.today_br(), private.today_br() + 27, private.today_br(), 'semanal', 700);
+   private.today_br(), private.today_br() + 27, private.today_br() + 7, 'semanal', 700);
 
 -- Checklist completo (lataria com avaria) usado nos testes.
 create or replace function pg_temp.checklist(p_lataria text default 'avaria') returns jsonb language sql as $$

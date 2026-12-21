@@ -43,14 +43,14 @@ describe('Números e rótulos de locação', () => {
 
 describe('Primeiro vencimento', () => {
   it('semanal: até a véspera do fim da primeira semana', () => {
-    expect(lastFirstDueDate('2027-01-04', 'semanal')).toBe('2027-01-10')
-    expect(lastFirstDueDate('2027-12-28', 'semanal')).toBe('2028-01-03')
+    expect(lastFirstDueDate('2027-01-04', 'semanal')).toBe('2027-01-11')
+    expect(lastFirstDueDate('2027-12-28', 'semanal')).toBe('2028-01-04')
   })
   it('mensal: um mês menos um dia, com ajuste ao fim do mês como no PostgreSQL', () => {
-    expect(lastFirstDueDate('2027-01-10', 'mensal')).toBe('2027-02-09')
-    expect(lastFirstDueDate('2027-01-31', 'mensal')).toBe('2027-02-27')
-    expect(lastFirstDueDate('2028-01-31', 'mensal')).toBe('2028-02-28')
-    expect(lastFirstDueDate('2027-12-15', 'mensal')).toBe('2028-01-14')
+    expect(lastFirstDueDate('2027-01-10', 'mensal')).toBe('2027-02-10')
+    expect(lastFirstDueDate('2027-01-31', 'mensal')).toBe('2027-02-28')
+    expect(lastFirstDueDate('2028-01-31', 'mensal')).toBe('2028-02-29')
+    expect(lastFirstDueDate('2027-12-15', 'mensal')).toBe('2028-01-15')
   })
 })
 
@@ -90,9 +90,11 @@ describe('Formulário de locação', () => {
   it('exige término depois do início', () => {
     expect(issues(rental({ expected_end_date: '2027-01-04' }))).toHaveProperty('expected_end_date')
   })
-  it('limita o primeiro vencimento ao primeiro período', () => {
-    expect(issues(rental({ first_due_date: '2027-01-10' }))).not.toHaveProperty('first_due_date')
-    expect(issues(rental({ first_due_date: '2027-01-11' })).first_due_date).toBe('O primeiro vencimento deve ficar entre 04/01/2027 e 10/01/2027.')
+  it('primeiro vencimento depois do início e no máximo ao fim do primeiro período (pagamento após o uso)', () => {
+    expect(issues(rental({ first_due_date: '2027-01-11' }))).not.toHaveProperty('first_due_date')
+    expect(issues(rental({ first_due_date: '2027-01-08' }))).not.toHaveProperty('first_due_date')
+    expect(issues(rental({ first_due_date: '2027-01-12' })).first_due_date).toBe('O primeiro vencimento deve ficar entre 05/01/2027 e 11/01/2027 (pagamento após o uso).')
+    expect(issues(rental({ first_due_date: '2027-01-04' }))).toHaveProperty('first_due_date')
     expect(issues(rental({ first_due_date: '2027-01-03' }))).toHaveProperty('first_due_date')
     expect(issues(rental({ billing_period: 'mensal', first_due_date: '2027-02-03' }))).not.toHaveProperty('first_due_date')
   })

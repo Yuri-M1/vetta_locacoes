@@ -32,9 +32,9 @@ select pg_temp.login('00000000-0000-0000-0000-0000000005a3');
 insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
 values
   ('00000000-0000-0000-0000-0000000005f1', '00000000-0000-0000-0000-0000000005d1', '00000000-0000-0000-0000-0000000005e1',
-   private.today_br(), private.today_br() + 27, private.today_br(), 'semanal', 700),
+   private.today_br(), private.today_br() + 27, private.today_br() + 7, 'semanal', 700),
   ('00000000-0000-0000-0000-0000000005f2', '00000000-0000-0000-0000-0000000005d2', '00000000-0000-0000-0000-0000000005e2',
-   private.today_br(), private.today_br() + 27, private.today_br(), 'semanal', 650);
+   private.today_br(), private.today_br() + 27, private.today_br() + 7, 'semanal', 650);
 
 -- Arquivos no bucket (o servidor da aplicação faz o upload antes de registrar)
 select pg_temp.logout();

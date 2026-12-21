@@ -43,6 +43,7 @@ describe('redirecionamento seguro', () => {
 describe('rotas públicas do proxy', () => {
   it('identifica rotas públicas sem falsos positivos', () => {
     expect(isPublicPath('/login')).toBe(true)
+    expect(isPublicPath('/marca/logo')).toBe(true)
     expect(isPublicPath('/auth/confirm')).toBe(true)
     expect(isPublicPath('/recuperar-senha')).toBe(true)
     expect(isPublicPath('/dashboard')).toBe(false)

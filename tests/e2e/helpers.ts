@@ -45,7 +45,7 @@ export async function waitForEmail(to: string, subjectIncludes: string, since: D
   for (let i = 0; i < 30; i++) {
     const res = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)
     const data = (await res.json()) as { messages: { ID: string; Subject: string; Created: string }[] }
-    const msg = data.messages.find((m) => m.Subject.includes(subjectIncludes) && new Date(m.Created) >= since)
+    const msg = data.messages.find((m) => m.Subject.toLowerCase().includes(subjectIncludes.toLowerCase()) && new Date(m.Created) >= since)
     if (msg) {
       const full = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${msg.ID}`)).json()) as { HTML: string }
       return full.HTML
@@ -81,6 +81,13 @@ export const randomDigits = (n: number) => Array.from({ length: n }, () => Math.
 const randomLetter = () => String.fromCharCode(65 + Math.floor(Math.random() * 26))
 /** Placa Mercosul iniciada por "QZ" para não colidir com o seed. */
 export const randomPlate = () => `QZ${randomLetter()}${randomDigits(1)}${randomLetter()}${randomDigits(2)}`
+
+/** Mesma data um mês depois, com ajuste ao fim do mês (como o PostgreSQL): fim do 1º período mensal. */
+export function monthAfterBR(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  return new Date(Date.UTC(y, m, Math.min(d, lastDay))).toISOString().slice(0, 10)
+}
 
 /** Data de hoje (AAAA-MM-DD) no fuso de São Paulo, deslocada em dias. */
 export function dayBR(offset = 0): string {

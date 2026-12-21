@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/lib/auth/session'
 import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { companySettingsSchema } from '@/schemas/company'
+import { companyDisplayName, syncCompanyNameToUsers } from '@/modules/users/brand'
 
 export async function updateCompanySettingsAction(input: unknown): Promise<ActionResult> {
   await requirePermission('settings.company')
@@ -12,8 +13,12 @@ export async function updateCompanySettingsAction(input: unknown): Promise<Actio
   if (!parsed.success) return validationError(parsed.error)
 
   const supabase = await createClient()
+  const before = await companyDisplayName(supabase)
   const { error } = await supabase.from('company_settings').update(parsed.data).eq('id', 1)
   if (error) return dbError(error)
+  // Nome usado nos e-mails de acesso (metadados das contas): falha aqui não desfaz o cadastro.
+  const after = await companyDisplayName(supabase)
+  if (after !== before) await syncCompanyNameToUsers(after).catch(() => undefined)
 
   revalidatePath('/configuracoes', 'layout')
   revalidatePath('/dashboard')

@@ -42,14 +42,14 @@ async function userClient(email: string) {
   return client
 }
 
-/** Locação semanal ativa, iniciada há 14 dias: 3 parcelas já vencidas/vencendo hoje. Multa 2% e juros 1% a.m. */
+/** Locação semanal ativa, iniciada há 21 dias (pagamento após o uso): 3 parcelas já vencidas/vencendo hoje. Multa 2% e juros 1% a.m. */
 async function activeRental() {
   const driverId = await createDriver(`Financeiro E2E ${randomDigits(5)}`)
   const vehicle = await createVehicle(10_000)
   const { data: rental, error } = await adminClient()
     .from('rentals')
     .insert({
-      driver_id: driverId, vehicle_id: vehicle.id, start_date: dayBR(-14), expected_end_date: dayBR(60), billing_period: 'semanal',
+      driver_id: driverId, vehicle_id: vehicle.id, start_date: dayBR(-21), expected_end_date: dayBR(53), billing_period: 'semanal',
       rent_amount: 1000, first_due_date: dayBR(-14), deposit_amount: 500, payment_method: 'pix', late_fine_percent: 2, late_interest_percent: 1,
     })
     .select('id')

@@ -1,6 +1,7 @@
 import { toMoneyInput } from '@/lib/br/money'
 import { addDaysISO } from '@/lib/br/cnh'
 import type { RentalInput } from '@/schemas/rentals'
+import { lastFirstDueDate } from '@/lib/rentals'
 import type { Database } from '@/types/database'
 
 // Fora do módulo 'use client' do formulário: usado também pelas páginas (servidor).
@@ -12,7 +13,7 @@ export function emptyRental(today: string, prefill: { driverId?: string; vehicle
   return {
     driver_id: prefill.driverId ?? '', vehicle_id: prefill.vehicleId ?? '', start_date: today,
     expected_end_date: addDaysISO(today, 90), billing_period: 'semanal', rent_amount: '', fee_amount: '', fee_description: '',
-    discount_amount: '', first_due_date: today, deposit_amount: '', payment_method: 'pix', km_limit: '', excess_km_fee: '', late_fine_percent: pctInput(prefill.lateFine), late_interest_percent: pctInput(prefill.lateInterest),
+    discount_amount: '', first_due_date: lastFirstDueDate(today, 'semanal'), deposit_amount: '', payment_method: 'pix', km_limit: '', excess_km_fee: '', late_fine_percent: pctInput(prefill.lateFine), late_interest_percent: pctInput(prefill.lateInterest),
     maintenance_policy: '', fuel_policy: '', insurance_terms: '', notes: '', allow_concurrent: false,
   }
 }

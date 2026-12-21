@@ -1074,6 +1074,9 @@ isOneToOne: false
             "adjustment_reverse":
 { Args: { "p_adjustment": string,"p_reason": string }; Returns: undefined
                            },
+"brand_logo_path":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "contract_cancel":
 { Args: { "p_reason": string,"p_version": string }; Returns: undefined
                            },
@@ -1125,6 +1128,11 @@ isOneToOne: false
 "finance_monthly":
 { Args: { "p_driver"?: string,"p_from": string,"p_to": string,"p_vehicle"?: string }; Returns: {
               "default_rate": number,"due_to_date": number,"expenses": number,"expenses_paid": number,"maintenance": number,"maintenance_paid": number,"month": string,"overdue": number,"received": number,"rent": number,"result_cash": number,"result_competence": number,"revenue": number
+            }[]
+                           },
+"finance_periods":
+{ Args: { "p_from": string,"p_grain"?: string,"p_to": string,"p_vehicle"?: string }; Returns: {
+              "expense_expected": number,"expense_paid": number,"period_end": string,"period_start": string,"received": number,"result_expected": number,"result_realized": number,"revenue_expected": number
             }[]
                            },
 "finance_summary":

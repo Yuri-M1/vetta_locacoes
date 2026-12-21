@@ -25,7 +25,8 @@ import { getAlertDays } from '@/modules/drivers/queries'
 import { listRentalsFor } from '@/modules/rentals/queries'
 import { RentalsTab } from '@/components/rentals/rentals-tab'
 import { isOpenRental } from '@/lib/rentals'
-import { parsePeriod, periodLabel } from '@/lib/periods'
+import { flowLabel, flowTitle, flowWindow, parsePeriod, periodLabel, type FlowGrain } from '@/lib/periods'
+import { FlowCharts, type FlowRow } from '@/components/dashboard/charts'
 import { PeriodFilter } from '@/components/common/period-filter'
 import { FinanceSnapshot } from '@/components/finance/finance-snapshot'
 import { MaintenanceAlerts } from '@/components/maintenance/maintenance-alerts'
@@ -33,7 +34,7 @@ import { MaintenanceList } from '@/components/maintenance/maintenance-list'
 import { PlannedList } from '@/components/maintenance/planned-list'
 import { ExpenseMiniList } from '@/components/finance/expense-mini-list'
 import { RecurrenceList } from '@/components/finance/recurrence-list'
-import { getFinanceSummary, listRecurrences, listVehicleExpenses } from '@/modules/finance/queries'
+import { getFinancePeriods, getFinanceSummary, listRecurrences, listVehicleExpenses } from '@/modules/finance/queries'
 import { getMaintenanceAlerts, listMaintenance, listPlannedMaintenance } from '@/modules/maintenance/records-queries'
 import { CalendarPlus, Plus, Repeat } from 'lucide-react'
 
@@ -58,7 +59,10 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
   const finPeriod = parsePeriod({ periodo: firstParam(sp.periodo), de: firstParam(sp.de), ate: firstParam(sp.ate) }, todayISO(), '12m')
   const finQuery = new URLSearchParams({ periodo: finPeriod.preset, ...(finPeriod.preset === 'personalizado' ? { de: finPeriod.from, ate: finPeriod.to } : {}) })
   const canExpenses = can(profile.role, 'finance.manage')
-  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance, planned, expenses, recurrences] = await Promise.all([
+  // Fluxo previsto × realizado: semana a semana ou mês a mês (?fluxo=semana).
+  const grain: FlowGrain = firstParam(sp.fluxo) === 'semana' ? 'semana' : 'mes'
+  const flowRange = flowWindow(grain, todayISO())
+  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance, planned, expenses, recurrences, flow] = await Promise.all([
     getAlertDays(),
     supabase.from('vehicle_photos').select('thumb_path, storage_path').eq('vehicle_id', id).eq('kind', 'frontal')
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -70,6 +74,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
     listPlannedMaintenance({ vehicleId: id }),
     canExpenses ? listVehicleExpenses(id) : Promise.resolve(null),
     canExpenses ? listRecurrences({ vehicleId: id }) : Promise.resolve([]),
+    canFinance ? getFinancePeriods(flowRange, grain, id) : Promise.resolve([]),
   ])
   const reserved = v.status === 'disponivel' && rentals.some((r) => isOpenRental(r.status))
   const photoUrl = photo
@@ -78,6 +83,23 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
 
   const today = todayISO()
   const title = `${v.brand} ${v.model}`
+  const flowRows: FlowRow[] = flow.map((p) => ({
+    label: flowLabel(grain, p.period_start),
+    title: flowTitle(grain, p.period_start, p.period_end),
+    current: p.period_start <= today && today <= p.period_end,
+    revenue_expected: Number(p.revenue_expected),
+    expense_expected: Number(p.expense_expected),
+    result_expected: Number(p.result_expected),
+    received: Number(p.received),
+    expense_paid: Number(p.expense_paid),
+    result_realized: Number(p.result_realized),
+  }))
+  const flowHref = (g: FlowGrain) => {
+    const q = new URLSearchParams(finQuery)
+    q.set('aba', 'financeiro')
+    if (g === 'semana') q.set('fluxo', 'semana')
+    return `/veiculos/${id}?${q}`
+  }
   const expiry = (label: string, date: string | null) =>
     date ? <span className="flex flex-wrap items-center gap-2">{formatDate(date)} <ExpiryBadge label={label} date={date} today={today} alertDays={alertDays} /></span> : null
 
@@ -250,6 +272,26 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
           ) },
           ...(finance ? [{ value: 'financeiro', label: 'Financeiro', content: (
             <div className="grid gap-3">
+              <section className="grid gap-3" aria-labelledby="fluxo-titulo">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 id="fluxo-titulo" className="text-sm font-semibold text-gold">Previsto × realizado</h2>
+                    <p className="text-xs text-muted-foreground">
+                      {grain === 'semana' ? '6 semanas antes e 6 depois da atual' : '5 meses antes e 6 depois do atual'}. Use “Tabela” em cada gráfico para ver os valores.
+                    </p>
+                  </div>
+                  <nav aria-label="Agrupar o fluxo por" className="inline-flex rounded-lg bg-secondary p-0.5 text-xs">
+                    {(['semana', 'mes'] as const).map((g) => (
+                      <Link key={g} href={flowHref(g)} scroll={false} aria-current={grain === g ? 'page' : undefined}
+                        className={`inline-flex min-h-9 items-center rounded-md px-3 transition-colors ${grain === g ? 'bg-card font-medium text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                        {g === 'semana' ? 'Semana a semana' : 'Mês a mês'}
+                      </Link>
+                    ))}
+                  </nav>
+                </div>
+                <FlowCharts data={flowRows} unit={grain === 'semana' ? 'Semana' : 'Mês'} />
+              </section>
+              <h2 className="mt-2 text-sm font-semibold text-gold">Resumo do período</h2>
               <PeriodFilter period={finPeriod} />
               <p className="text-sm text-muted-foreground">{periodLabel(finPeriod)}. Valores calculados no banco; cauções ficam fora do resultado.</p>
               <FinanceSnapshot s={finance} title="Veículo" scope="vehicle" reportHref={`/relatorios?relatorio=resumo&${finQuery}&veiculo=${id}`} />

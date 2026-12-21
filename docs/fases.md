@@ -550,3 +550,37 @@ Migrações: `20261227000100` a `20261227000500` — aplicadas no Supabase em nu
 - Unitários: 116. E2E: `ajustes.spec.ts` (foto, locador PF, edição/exclusão de parcela, despesa
   recorrente do veículo, manutenção prevista → previsão → realização), celular e desktop.
 
+
+## Ajustes solicitados em 21/12/2026 (2ª rodada)
+
+1. **E-mail de acesso com a marca do locador** — os modelos de convite e de redefinição de senha
+   (`supabase/templates/`) agora mostram a logomarca cadastrada em Configurações > Empresa
+   (imagem servida por `/marca/logo`, rota pública; sem logotipo, vale o da Vetta) e o nome do
+   locador (`{{ .Data.company_name }}`, gravado em cada conta na criação e reaplicado quando o
+   nome da empresa muda). Fundo claro para qualquer logotipo ficar legível; assuntos neutros.
+   Logotipo em SVG é convertido para PNG no envio (leitores de e-mail não exibem SVG).
+   **Na nuvem, os modelos precisam ser colados no painel do Supabase** (Authentication > Emails)
+   e, por ser projeto gratuito criado depois de 03/06/2026, isso exige **SMTP próprio** — o
+   serviço de e-mail padrão do Supabase não permite editar os modelos nesses projetos (e só
+   entrega para membros da equipe do projeto).
+2. **Pagamento após o uso** — cada parcela vence no dia seguinte ao fim do seu período: locação
+   semanal ativada hoje tem a 1ª parcela daqui a 7 dias; mensal, daqui a 1 mês. O "Primeiro
+   vencimento" do cadastro vem com esse padrão e aceita datas entre o dia seguinte ao início e o
+   fim do 1º período (antes disso, os dias até ele viram um proporcional que vence nessa data).
+   No encerramento antecipado, a parcela cortada vence no dia seguinte à devolução. Parcelas já
+   geradas no modelo antigo não foram alteradas (podem ter sido negociadas; ajuste pela tela da
+   parcela). Rascunhos do modelo de contrato ganharam a cláusula de pagamento após o uso.
+3. **Contas a receber em ordem de vencimento** — Financeiro > A receber sempre do vencimento mais
+   antigo para o mais novo, em todos os filtros.
+4. **Previsto × realizado no veículo** — aba Financeiro do veículo: dois gráficos (com visão
+   tabela), semana a semana (13 semanas) ou mês a mês (12 meses), em torno do período atual:
+   **Previsto** (receita das parcelas × manutenções feitas e previstas + despesas) e **Realizado**
+   (recebido × pago), com o resultado de cada período (`finance_periods`).
+
+Migração: `20261228000100_pagamento_apos_uso.sql` — aplicada no Supabase em nuvem e publicada no Cloudflare em 21/12/2026.
+
+### Verificação
+- Banco (pgTAP): 350 (novo `09_pagamento_apos_uso.test.sql`; testes antigos ajustados ao novo
+  primeiro vencimento).
+- Unitários: 116. E2E: 70 passaram, 4 pulados de propósito; novo `ajustes-2.spec.ts` (convite no
+  Mailpit com logomarca e nome, primeiro vencimento padrão, ordem do a receber, fluxo do veículo).

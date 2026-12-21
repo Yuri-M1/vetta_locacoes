@@ -2,7 +2,7 @@
 -- aditamento, encerramento, cancelamento e segurança.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(39);
+select plan(46);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000000c1', 'admin3@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Locações"}'),
@@ -52,7 +52,7 @@ select lives_ok($$
   insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period,
                               rent_amount, fee_amount, km_limit, excess_km_fee)
   values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000e1',
-          private.today_br() - 14, private.today_br() - 14 + 55, private.today_br() - 14, 'semanal', 1000, 50, 500, 0.5)
+          private.today_br() - 14, private.today_br() - 14 + 55, private.today_br() - 7, 'semanal', 1000, 50, 500, 0.5)
 $$, 'operador cadastra locação (pré-cadastro)');
 
 select is(
@@ -62,39 +62,48 @@ select is(
 select throws_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount, status)
   values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e2', private.today_br(), private.today_br() + 30,
-          private.today_br(), 'semanal', 1000, 'ativa')
+          private.today_br() + 7, 'semanal', 1000, 'ativa')
 $$, 'P0001', null, 'locação não nasce ativa');
 select throws_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
   values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e1', private.today_br(), private.today_br() + 30,
-          private.today_br(), 'semanal', 1000)
+          private.today_br() + 7, 'semanal', 1000)
 $$, '23505', null, 'veículo com locação em aberto não aceita outra');
 select throws_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
   values ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000e2', private.today_br(), private.today_br() + 30,
-          private.today_br(), 'semanal', 1000)
+          private.today_br() + 7, 'semanal', 1000)
 $$, '23505', null, 'motorista com locação em aberto não recebe outra');
 select throws_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount, allow_concurrent)
   values ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000e2', private.today_br(), private.today_br() + 30,
-          private.today_br(), 'semanal', 1000, true)
+          private.today_br() + 7, 'semanal', 1000, true)
 $$, '42501', null, 'só o administrador autoriza locação simultânea');
 select throws_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
   values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e2', private.today_br(), private.today_br() + 30,
-          private.today_br() + 7, 'semanal', 1000)
-$$, '23514', null, 'primeiro vencimento fora do primeiro período é recusado');
+          private.today_br() + 8, 'semanal', 1000)
+$$, '23514', null, 'primeiro vencimento depois do fim do primeiro período é recusado');
+select throws_ok($$
+  insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
+  values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e2', private.today_br(), private.today_br() + 30,
+          private.today_br(), 'semanal', 1000)
+$$, '23514', null, 'primeiro vencimento no próprio início (pagamento antecipado) é recusado');
+select is(private.billing_anchor('2027-01-31', '2027-02-28', 'mensal'), '2027-01-31'::date,
+  'mensal: vencimento no fim do 1º período (ajustado ao fim do mês) não gera proporcional');
+select is(private.billing_anchor('2027-01-04', '2027-01-08', 'semanal'), '2027-01-08'::date,
+  'vencimento antes do fim do 1º período inicia o ciclo nele (proporcional antes)');
 
 select is(
   (select count(*)::int || ':' || sum(total_amount)::text
-     from public.rental_schedule_preview(private.today_br() - 14, private.today_br() - 14 + 55, private.today_br() - 14, 'semanal', 1000, 50, 0)),
+     from public.rental_schedule_preview(private.today_br() - 14, private.today_br() - 14 + 55, private.today_br() - 7, 'semanal', 1000, 50, 0)),
   '8:8400.00', 'prévia: 8 semanas de R$ 1.050,00'
 );
 
 -- R3: motorista em análise não pode ser ativado
 insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount)
 values ('00000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000e3',
-        private.today_br(), private.today_br() + 30, private.today_br(), 'semanal', 900);
+        private.today_br(), private.today_br() + 30, private.today_br() + 7, 'semanal', 900);
 select throws_ok($$select public.rental_activate('00000000-0000-0000-0000-0000000000f3', 10000)$$,
   'P0001', null, 'motorista em análise não tem locação ativada');
 
@@ -109,6 +118,14 @@ select is(
 select is(
   (select sum(original_amount)::text from public.receivables where rental_id = '00000000-0000-0000-0000-0000000000f1'),
   '8400.00', 'títulos somam o valor contratado'
+);
+select is(
+  (select min(due_date) from public.receivables where rental_id = '00000000-0000-0000-0000-0000000000f1'),
+  private.today_br() - 7, 'primeira parcela vence 7 dias após o início (pagamento após o uso)'
+);
+select ok(
+  (select bool_and(due_date = period_end + 1) from public.receivables where rental_id = '00000000-0000-0000-0000-0000000000f1'),
+  'cada parcela vence no dia seguinte ao fim do seu período'
 );
 
 -- Proteções após a ativação
@@ -153,6 +170,11 @@ select is(
   '1:150.00', 'parcela do encerramento recalculada pro rata (1 dia)'
 );
 select is(
+  (select due_date from public.receivables
+    where rental_id = '00000000-0000-0000-0000-0000000000f1' and kind = 'aluguel' and installment_number = 3),
+  private.today_br() + 1, 'parcela cortada no encerramento vence no dia seguinte à devolução'
+);
+select is(
   (select original_amount::text from public.receivables where rental_id = '00000000-0000-0000-0000-0000000000f1' and kind = 'km_excedente'),
   '189.50', 'título de km excedente gerado'
 );
@@ -175,6 +197,10 @@ insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_
 values ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e4',
         private.today_br() - 40, private.today_br() - 40 + 100, private.today_br() - 30, 'mensal', 4000);
 select public.rental_activate('00000000-0000-0000-0000-0000000000f2', 5000);
+select is(
+  (select due_date || ':' || days from public.receivables where rental_id = '00000000-0000-0000-0000-0000000000f2' and installment_number = 1),
+  (private.today_br() - 30) || ':10', 'mensal: proporcional inicial vence no primeiro vencimento informado'
+);
 
 create or replace function pg_temp.coverage(p uuid) returns text language sql as $$
   select (select sum(days) from public.receivables where rental_id = p and kind = 'aluguel' and status <> 'cancelado')
@@ -206,7 +232,7 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000c1');
 select lives_ok($$
   insert into public.rentals (driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount, allow_concurrent)
   values ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000e5', private.today_br(), private.today_br() + 30,
-          private.today_br(), 'semanal', 1000, true)
+          private.today_br() + 7, 'semanal', 1000, true)
 $$, 'admin autoriza segunda locação para o mesmo motorista');
 select throws_ok($$update public.vehicles set deleted_at = now() where id = '00000000-0000-0000-0000-0000000000e5'$$,
   'P0001', null, 'veículo com locação em aberto não pode ser excluído');

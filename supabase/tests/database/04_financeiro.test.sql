@@ -31,7 +31,7 @@ select pg_temp.login('00000000-0000-0000-0000-0000000004a1');
 insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period,
                             rent_amount, deposit_amount, late_fine_percent, late_interest_percent)
 values ('00000000-0000-0000-0000-0000000004f1', '00000000-0000-0000-0000-0000000004d1', '00000000-0000-0000-0000-0000000004e1',
-        private.today_br() - 14, private.today_br() + 13, private.today_br() - 14, 'semanal', 1000, 2000, 2, 1);
+        private.today_br() - 21, private.today_br() + 6, private.today_br() - 14, 'semanal', 1000, 2000, 2, 1);
 select is(public.rental_activate('00000000-0000-0000-0000-0000000004f1', 10000), 4, 'locação ativada com 4 parcelas');
 
 create or replace function pg_temp.rec(n int) returns uuid language sql as $$

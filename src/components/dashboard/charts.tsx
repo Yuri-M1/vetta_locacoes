@@ -9,6 +9,7 @@ import {
   Cell,
   Line,
   LineChart,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -431,5 +432,104 @@ export function ForecastChart({ data, description }: { data: ForecastRow[]; desc
         </BarChart>
       </ResponsiveContainer>
     </ChartCard>
+  )
+}
+
+export type FlowRow = {
+  label: string
+  title: string
+  current: boolean
+  revenue_expected: number
+  expense_expected: number
+  result_expected: number
+  received: number
+  expense_paid: number
+  result_realized: number
+  [key: string]: unknown
+}
+
+/**
+ * Fluxo de um período a outro (semana ou mês): previsto (receita das parcelas × despesas
+ * previstas) e realizado (recebido × pago), em dois gráficos com o mesmo eixo de tempo.
+ * Receita prevista = dourado (contratada), recebido = azul, despesas = rosa em ambos.
+ */
+export function FlowCharts({ data, unit }: { data: FlowRow[]; unit: 'Semana' | 'Mês' }) {
+  const current = data.find((d) => d.current)?.label
+  // Faixa clara atrás do período atual, com o rótulo acima da área do gráfico.
+  const marker = current ? (
+    <ReferenceArea x1={current} x2={current} fill="rgba(244, 246, 248, 0.06)" stroke="none" ifOverflow="extendDomain"
+      label={{ value: unit === 'Semana' ? 'esta semana' : 'este mês', position: 'top', fill: INK.muted, fontSize: 10 }} />
+  ) : null
+  function tooltip(rows: { key: keyof FlowRow; label: string; color?: string }[], resultKey: keyof FlowRow, resultLabel: string) {
+    function Content({ active, payload }: RechartsTooltipProps) {
+      const row = payload?.[0]?.payload as FlowRow | undefined
+      if (!active || !row) return null
+      const result = Number(row[resultKey])
+      return (
+        <TooltipBox
+          title={`${unit} ${row.title}`}
+          items={[
+            ...rows.map((r) => ({ label: r.label, value: formatBRL(Number(row[r.key])), color: r.color })),
+            { label: resultLabel, value: formatBRL(result) },
+          ]}
+        />
+      )
+    }
+    return Content
+  }
+  const first = unit === 'Semana' ? 'Semana' : 'Mês'
+  return (
+    <div className="grid gap-4 lg:grid-cols-2" data-testid="vehicle-flow">
+      <ChartCard
+        title="Previsto: receita × despesa"
+        description="Receita das parcelas que vencem no período × manutenções (feitas e previstas) e despesas do período."
+        legend={[{ label: 'Receita prevista', color: SERIES.revenue }, { label: 'Despesa prevista', color: SERIES.maintenance }]}
+        rows={data}
+        columns={[
+          { key: 'title', label: first },
+          { key: 'revenue_expected', label: 'Receita prevista', format: 'money' },
+          { key: 'expense_expected', label: 'Despesa prevista', format: 'money' },
+          { key: 'result_expected', label: 'Resultado previsto', format: 'money' },
+        ]}
+      >
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={data} barGap={2} margin={{ top: 20, right: 4, bottom: 0, left: 0 }}>
+            {grid}
+            <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
+            <YAxis {...moneyAxis} />
+            <Tooltip cursor={{ fill: INK.cursor, stroke: 'none' }}
+              content={tooltip([{ key: 'revenue_expected', label: 'Receita prevista', color: SERIES.revenue }, { key: 'expense_expected', label: 'Despesa prevista', color: SERIES.maintenance }], 'result_expected', 'Resultado previsto')} />
+            {marker}
+            <Bar dataKey="revenue_expected" name="Receita prevista" fill={SERIES.revenue} {...bar} />
+            <Bar dataKey="expense_expected" name="Despesa prevista" fill={SERIES.maintenance} {...bar} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+      <ChartCard
+        title="Realizado: recebido × pago"
+        description="Recebimentos × pagamentos de manutenções e despesas feitos no período."
+        legend={[{ label: 'Recebido', color: SERIES.received }, { label: 'Despesas pagas', color: SERIES.maintenance }]}
+        rows={data}
+        columns={[
+          { key: 'title', label: first },
+          { key: 'received', label: 'Recebido', format: 'money' },
+          { key: 'expense_paid', label: 'Despesas pagas', format: 'money' },
+          { key: 'result_realized', label: 'Resultado realizado', format: 'money' },
+        ]}
+      >
+        <ResponsiveContainer width="100%" height={220}>
+          <BarChart data={data} barGap={2} margin={{ top: 20, right: 4, bottom: 0, left: 0 }}>
+            {grid}
+            <XAxis dataKey="label" {...axisProps} interval="preserveStartEnd" />
+            <YAxis {...moneyAxis} />
+            <Tooltip cursor={{ fill: INK.cursor, stroke: 'none' }}
+              content={tooltip([{ key: 'received', label: 'Recebido', color: SERIES.received }, { key: 'expense_paid', label: 'Despesas pagas', color: SERIES.maintenance }], 'result_realized', 'Resultado realizado')} />
+            {marker}
+            <Bar dataKey="received" name="Recebido" fill={SERIES.received} {...bar} />
+            <Bar dataKey="expense_paid" name="Despesas pagas" fill={SERIES.maintenance} {...bar} />
+          </BarChart>
+        </ResponsiveContainer>
+      </ChartCard>
+    </div>
   )
 }

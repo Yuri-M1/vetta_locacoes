@@ -115,3 +115,38 @@ export function chartWindow(period: { from: string; to: string }, minMonths = 3,
   const { y, m } = parts(period.to)
   return { from: iso(y, m - (fallbackMonths - 1), 1), to: period.to, extended: true }
 }
+
+// --- Fluxo previsto × realizado (semana a semana ou mês a mês) ----------------------
+
+export type FlowGrain = 'semana' | 'mes'
+
+/** Segunda-feira da semana de uma data (semanas de segunda a domingo, como no banco). */
+export function weekStart(date: string): string {
+  const { y, m, d } = parts(date)
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay() // 0 = domingo
+  return iso(y, m, d - ((dow + 6) % 7))
+}
+
+/**
+ * Janela do fluxo: 6 semanas antes e 6 depois da semana atual (13 semanas) ou
+ * 5 meses antes e 6 depois do mês atual (12 meses) — passado realizado e futuro previsto.
+ */
+export function flowWindow(grain: FlowGrain, today: string): { from: string; to: string; current: string } {
+  if (grain === 'semana') {
+    const monday = weekStart(today)
+    return { from: addDays(monday, -42), to: addDays(monday, 48), current: monday }
+  }
+  const { y, m } = parts(today)
+  return { from: iso(y, m - 5, 1), to: iso(y, m + 7, 0), current: iso(y, m, 1) }
+}
+
+/** Rótulo curto do período no eixo: semana '16/12', mês 'dez/26'. */
+export function flowLabel(grain: FlowGrain, start: string): string {
+  return grain === 'semana' ? start.slice(8, 10) + '/' + start.slice(5, 7) : monthLabel(start)
+}
+
+/** Título do período (tooltip e tabela): 'Semana de 16/12 a 22/12' ou 'dez/2026'. */
+export function flowTitle(grain: FlowGrain, start: string, end: string): string {
+  const dm = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7)
+  return grain === 'semana' ? `${dm(start)} a ${dm(end)}` : monthLabel(start, true)
+}

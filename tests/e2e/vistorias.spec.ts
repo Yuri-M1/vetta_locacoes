@@ -47,7 +47,7 @@ async function createRental() {
   if (e2) throw e2
   created.vehicles.push(vehicle.id)
   const { data: rental, error: e3 } = await admin.from('rentals').insert({
-    driver_id: driver.id, vehicle_id: vehicle.id, start_date: dayBR(0), expected_end_date: dayBR(27), first_due_date: dayBR(0),
+    driver_id: driver.id, vehicle_id: vehicle.id, start_date: dayBR(0), expected_end_date: dayBR(27), first_due_date: dayBR(7),
     billing_period: 'semanal', rent_amount: 600,
   }).select('id').single()
   if (e3) throw e3

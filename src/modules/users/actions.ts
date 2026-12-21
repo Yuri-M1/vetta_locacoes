@@ -9,6 +9,7 @@ import { requirePermission, requireProfile } from '@/lib/auth/session'
 import { publicEnv } from '@/lib/env'
 import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { appRoleSchema, createUserSchema, updateOwnProfileSchema } from '@/schemas/users'
+import { companyDisplayName } from '@/modules/users/brand'
 
 const uuid = z.uuid()
 
@@ -20,13 +21,15 @@ export async function createUserAction(input: unknown): Promise<ActionResult> {
 
   const admin = createAdminClient()
   let userId: string | undefined
+  // Nome do locador para os modelos de e-mail do Auth ({{ .Data.company_name }}).
+  const companyName = await companyDisplayName(await createClient())
 
   if (data.mode === 'password') {
     const { data: created, error } = await admin.auth.admin.createUser({
       email: data.email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.full_name },
+      user_metadata: { full_name: data.full_name, company_name: companyName },
       app_metadata: { role: data.role },
     })
     if (error) return authAdminError(error)
@@ -34,7 +37,7 @@ export async function createUserAction(input: unknown): Promise<ActionResult> {
   } else {
     const origin = (await headers()).get('origin') ?? publicEnv.NEXT_PUBLIC_SITE_URL
     const { data: invited, error } = await admin.auth.admin.inviteUserByEmail(data.email, {
-      data: { full_name: data.full_name },
+      data: { full_name: data.full_name, company_name: companyName },
       redirectTo: `${origin}/auth/confirm?next=/redefinir-senha`,
     })
     if (error) return authAdminError(error)

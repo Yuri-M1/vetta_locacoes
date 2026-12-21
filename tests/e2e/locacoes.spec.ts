@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminClient, dayBR, gotoReady, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS } from './helpers'
+import { adminClient, dayBR, gotoReady, monthAfterBR, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS } from './helpers'
 
 const created = { rentals: [] as string[], drivers: [] as string[], vehicles: [] as string[] }
 
@@ -70,14 +70,14 @@ test.describe('locações', () => {
     await page.getByLabel(/^Término previsto/).fill(dayBR(60))
     await page.getByLabel(/^Aluguel semanal/).fill('70000')
     await expect(page.getByLabel(/^Aluguel semanal/)).toHaveValue('700,00')
-    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(-14))
+    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(-7))
     const preview = page.getByRole('region', { name: 'Prévia das parcelas' })
     await expect(preview.getByText('11 parcelas')).toBeVisible()
-    // Primeiro vencimento fora do primeiro período é recusado antes de avançar
+    // Pagamento após o uso: vencimento depois do fim do primeiro período é recusado antes de avançar
     await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(-5))
     await page.getByRole('button', { name: 'Continuar' }).click()
     await expect(page.getByText(/O primeiro vencimento deve ficar entre/).first()).toBeVisible()
-    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(-14))
+    await page.getByLabel(/^Primeiro vencimento/).fill(dayBR(-7))
     await page.getByRole('button', { name: 'Continuar' }).click()
 
     // Etapa 3: franquia de km
@@ -164,7 +164,7 @@ test.describe('locações', () => {
       .from('rentals')
       .insert({
         driver_id: driverId, vehicle_id: v.id, start_date: dayBR(0), expected_end_date: dayBR(90), billing_period: 'mensal',
-        rent_amount: 2800, first_due_date: dayBR(0),
+        rent_amount: 2800, first_due_date: monthAfterBR(dayBR(0)),
       })
       .select('id')
       .single()

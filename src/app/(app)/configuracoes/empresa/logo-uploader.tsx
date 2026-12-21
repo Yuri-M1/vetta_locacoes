@@ -12,6 +12,34 @@ import { setCompanyLogoAction } from '@/modules/settings/actions'
 const ACCEPT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/svg+xml': 'svg' } as const
 const MAX_BYTES = 2 * 1024 * 1024
 
+/**
+ * SVG vira PNG antes do envio: Gmail, Outlook e a maioria dos leitores de e-mail não exibem
+ * SVG, e o mesmo arquivo é usado nos e-mails de acesso. Até 1200×600 px, sem distorcer.
+ */
+async function svgToPng(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = new Image()
+    await new Promise<void>((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('svg'))
+      img.src = url
+    })
+    const w0 = img.naturalWidth || 600
+    const h0 = img.naturalHeight || 200
+    const scale = Math.min(1200 / w0, 600 / h0, 4)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(w0 * scale))
+    canvas.height = Math.max(1, Math.round(h0 * scale))
+    canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+    if (!blob) throw new Error('png')
+    return blob
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [pending, startTransition] = useTransition()
@@ -24,9 +52,24 @@ export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
     if (file.size > MAX_BYTES) return toast.error('O arquivo deve ter no máximo 2 MB.')
 
     startTransition(async () => {
-      const path = `logo/${crypto.randomUUID()}.${ext}`
+      let body: Blob = file
+      let finalExt: string = ext
+      if (ext === 'svg') {
+        try {
+          body = await svgToPng(file)
+          finalExt = 'png'
+        } catch {
+          toast.error('Não foi possível converter o SVG. Envie o logotipo em PNG ou JPG.')
+          return
+        }
+        if (body.size > MAX_BYTES) {
+          toast.error('O logotipo convertido passou de 2 MB. Envie um PNG ou JPG menor.')
+          return
+        }
+      }
+      const path = `logo/${crypto.randomUUID()}.${finalExt}`
       const supabase = createClient()
-      const { error } = await supabase.storage.from('branding').upload(path, file, { contentType: file.type, upsert: false })
+      const { error } = await supabase.storage.from('branding').upload(path, body, { contentType: finalExt === 'png' && ext === 'svg' ? 'image/png' : file.type, upsert: false })
       if (error) {
         toast.error('Não foi possível enviar o arquivo.')
         return
@@ -57,9 +100,9 @@ export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base font-semibold">Logotipo para documentos</CardTitle>
+        <CardTitle className="text-base font-semibold">Logotipo do locador</CardTitle>
         <CardDescription>
-          Opcional. Sem arquivo enviado, contratos e recibos usam o logotipo oficial da Vetta.
+          Opcional. Usado nos e-mails de convite e de redefinição de senha enviados aos usuários. Sem arquivo enviado, vale o logotipo oficial da Vetta. SVG é convertido para PNG, porque os leitores de e-mail não exibem SVG.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">

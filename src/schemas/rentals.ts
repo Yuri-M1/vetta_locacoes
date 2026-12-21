@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { lastFirstDueDate } from '@/lib/rentals'
+import { addDaysISO } from '@/lib/br/cnh'
 import { BILLING_PERIODS, PAYMENT_METHODS, RETURN_VEHICLE_STATUS } from '@/lib/labels'
 import {
   enumOrNull, moneyOrZero, optionalInt, optionalMoney, optionalPercent, optionalText, requiredDate, requiredEnum, requiredInt, requiredMoney, requiredText,
@@ -37,11 +38,11 @@ export const rentalSchema = z
       ctx.addIssue({ code: 'custom', path: ['expected_end_date'], message: 'O término deve ser depois do início.' })
     }
     const last = lastFirstDueDate(v.start_date, v.billing_period)
-    if (v.first_due_date < v.start_date || v.first_due_date > last) {
+    if (v.first_due_date <= v.start_date || v.first_due_date > last) {
       ctx.addIssue({
         code: 'custom',
         path: ['first_due_date'],
-        message: `O primeiro vencimento deve ficar entre ${formatBR(v.start_date)} e ${formatBR(last)}.`,
+        message: `O primeiro vencimento deve ficar entre ${formatBR(addDaysISO(v.start_date, 1))} e ${formatBR(last)} (pagamento após o uso).`,
       })
     }
     if (v.discount_amount > v.rent_amount + v.fee_amount) {

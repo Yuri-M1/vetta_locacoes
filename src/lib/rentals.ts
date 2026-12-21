@@ -27,18 +27,20 @@ export function recurrenceLabel(period: Enums['billing_period'], firstDue: strin
   return day >= 29 ? `Todo dia ${day} (ou o último dia do mês)` : `Todo dia ${day}`
 }
 
-/** Último dia permitido para o primeiro vencimento (véspera do fim do primeiro período). */
+/**
+ * Último dia permitido para o primeiro vencimento — e o padrão: o dia seguinte ao fim do
+ * primeiro período completo (pagamento após o uso: semanal iniciada hoje vence daqui a 7 dias).
+ */
 export function lastFirstDueDate(start: string, period: Enums['billing_period']): string {
   const [y, m, d] = start.split('-').map(Number)
   const end =
     period === 'semanal'
-      ? new Date(Date.UTC(y, m - 1, d + 6))
+      ? new Date(Date.UTC(y, m - 1, d + 7))
       : (() => {
-          // mesmo comportamento do PostgreSQL: + 1 mês com ajuste ao fim do mês, menos 1 dia
+          // mesmo comportamento do PostgreSQL: + 1 mês com ajuste ao fim do mês
           const target = new Date(Date.UTC(y, m, 1))
           const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
           target.setUTCDate(Math.min(d, lastDay))
-          target.setUTCDate(target.getUTCDate() - 1)
           return target
         })()
   return end.toISOString().slice(0, 10)

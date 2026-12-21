@@ -32,9 +32,9 @@ insert into public.vehicles (id, brand, model, manufacture_year, model_year, col
 select pg_temp.login('00000000-0000-0000-0000-0000000006a2');
 insert into public.rentals (id, driver_id, vehicle_id, start_date, expected_end_date, first_due_date, billing_period, rent_amount, deposit_amount) values
   ('00000000-0000-0000-0000-0000000006f1', '00000000-0000-0000-0000-0000000006d1', '00000000-0000-0000-0000-0000000006e1',
-   private.today_br() - 14, private.today_br() + 13, private.today_br() - 14, 'semanal', 1000, 2000),
+   private.today_br() - 21, private.today_br() + 6, private.today_br() - 14, 'semanal', 1000, 2000),
   ('00000000-0000-0000-0000-0000000006f2', '00000000-0000-0000-0000-0000000006d2', '00000000-0000-0000-0000-0000000006e2',
-   private.today_br() - 7, private.today_br() + 6, private.today_br() - 7, 'semanal', 500, 0);
+   private.today_br() - 14, private.today_br() - 1, private.today_br() - 7, 'semanal', 500, 0);
 select public.rental_activate('00000000-0000-0000-0000-0000000006f1', 10000);
 select public.rental_activate('00000000-0000-0000-0000-0000000006f2', 8000);
 

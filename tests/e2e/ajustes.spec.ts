@@ -56,7 +56,7 @@ async function activeRental() {
     .from('rentals')
     .insert({
       driver_id: driverId, vehicle_id: vehicle.id, start_date: dayBR(0), expected_end_date: dayBR(27), billing_period: 'semanal',
-      rent_amount: 1000, first_due_date: dayBR(0), deposit_amount: 0, payment_method: 'pix',
+      rent_amount: 1000, first_due_date: dayBR(7), deposit_amount: 0, payment_method: 'pix',
     })
     .select('id')
     .single()

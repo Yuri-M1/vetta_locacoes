@@ -101,19 +101,16 @@ export async function listReceivables({ q, filter, page, driverId, vehicleId }: 
     else query = query.ilike('driver.search_name', `%${normalizeSearch(term)}%`)
   }
 
-  let ascending = false
+  // Sempre do vencimento mais antigo para o mais novo (pedido do locador).
   switch (filter) {
     case 'vencidas':
       query = query.in('status', ['em_aberto', 'parcialmente_pago']).lt('due_date', today)
-      ascending = true
       break
     case 'a_vencer':
       query = query.in('status', ['em_aberto', 'parcialmente_pago']).gte('due_date', today).lte('due_date', addDays(today, 7))
-      ascending = true
       break
     case 'abertas':
       query = query.in('status', ['em_aberto', 'parcialmente_pago'])
-      ascending = true
       break
     case 'pagas':
       query = query.eq('status', 'pago')
@@ -127,7 +124,7 @@ export async function listReceivables({ q, filter, page, driverId, vehicleId }: 
 
   const from = (page - 1) * PAGE_SIZE
   const { data, count, error } = await query
-    .order('due_date', { ascending })
+    .order('due_date', { ascending: true })
     .order('installment_number', { ascending: true })
     .range(from, from + PAGE_SIZE - 1)
   if (error) throw error
@@ -375,6 +372,16 @@ export type ForecastMonth = Database['public']['Functions']['finance_forecast'][
 export async function getForecast(period: { from: string; to: string }, vehicleId?: string): Promise<ForecastMonth[]> {
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('finance_forecast', { p_from: period.from, p_to: period.to, p_vehicle: vehicleId ?? undefined })
+  if (error) throw error
+  return data ?? []
+}
+
+export type FlowPeriod = Database['public']['Functions']['finance_periods']['Returns'][number]
+
+/** Previsto × realizado por semana ou mês (calculado no banco). */
+export async function getFinancePeriods(period: { from: string; to: string }, grain: 'semana' | 'mes', vehicleId?: string): Promise<FlowPeriod[]> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('finance_periods', { p_from: period.from, p_to: period.to, p_grain: grain, p_vehicle: vehicleId ?? undefined })
   if (error) throw error
   return data ?? []
 }

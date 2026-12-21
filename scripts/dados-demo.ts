@@ -12,6 +12,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/types/database'
 import { todayISO } from '@/lib/br/date'
+import { lastFirstDueDate } from '@/lib/rentals'
 import { generateContract, type Supa } from '@/modules/contracts/service'
 
 type Client = SupabaseClient<Database>
@@ -95,7 +96,7 @@ async function main() {
   ]
   const ids: Record<string, string> = {}
   for (const { key: k, km, ...r } of rentals) {
-    const row = check(`locação ${k}`, await supabase.from('rentals').insert({ ...terms, ...r, first_due_date: r.start_date }).select('id').single())
+    const row = check(`locação ${k}`, await supabase.from('rentals').insert({ ...terms, ...r, first_due_date: lastFirstDueDate(r.start_date, r.billing_period) }).select('id').single())
     ids[k] = row.id
     await contract(supabase, row.id)
     if (k !== 'R5') check(`ativação ${k}`, await supabase.rpc('rental_activate', { p_id: row.id, p_odometer_start: km }))

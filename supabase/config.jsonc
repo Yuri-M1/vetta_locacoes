@@ -286,11 +286,11 @@
       // e-mail for aberto em outro dispositivo/navegador.
       "template": {
         "recovery": {
-          "subject": "Vetta Locações — redefinição de senha",
+          "subject": "Redefinição de senha do sistema de locações",
           "content_path": "./supabase/templates/recovery.html"
         },
         "invite": {
-          "subject": "Vetta Locações — convite de acesso",
+          "subject": "Seu acesso ao sistema de locações",
           "content_path": "./supabase/templates/invite.html"
         }
       },

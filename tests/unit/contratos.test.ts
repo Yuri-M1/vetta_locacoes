@@ -23,7 +23,7 @@ function seededTemplate(): Clause[] {
 
 const source = (): ContractSource => ({
   rental: {
-    number: 12, start_date: '2027-02-01', expected_end_date: '2027-02-28', first_due_date: '2027-02-01', billing_period: 'semanal',
+    number: 12, start_date: '2027-02-01', expected_end_date: '2027-02-28', first_due_date: '2027-02-08', billing_period: 'semanal',
     rent_amount: 700, fee_amount: 50, fee_description: 'rastreador', discount_amount: 0, deposit_amount: 1500, payment_method: 'pix',
     km_limit: 1500, excess_km_fee: 0.5, late_fine_percent: 2, late_interest_percent: 1, maintenance_policy: null, fuel_policy: null,
     insurance_terms: null,
