@@ -8,6 +8,10 @@ export const USERS = {
   operador: 'operador@vetta.demo',
 } as const
 
+/** Segredos fictícios do webhook da Meta, só para os testes (passados ao servidor em playwright.config.ts). */
+export const E2E_WHATSAPP_APP_SECRET = 'e2e-app-secret-somente-teste'
+export const E2E_WHATSAPP_VERIFY_TOKEN = 'e2e-verify-token-somente-teste'
+
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321'
 export const MAILPIT_URL = 'http://127.0.0.1:54324'
 

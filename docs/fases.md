@@ -616,10 +616,47 @@ ser do motorista). O termo de vistoria **não** acompanha o PDF do contrato (é 
   erros de digitação e concordância (ex.: IGP-M, "Condições gerais", "pelo locatário",
   "concordata" → "recuperação judicial", "Código de Trânsito Brasileiro").
 
-Migração: `20261229000100_modelos_contrato.sql`.
+Migração: `20261229000100_modelos_contrato.sql` — aplicada no Supabase em nuvem e publicada no Cloudflare em 22/12/2026 (versão d389a054).
 
 ### Verificação
 - Banco (pgTAP): 374 (novo `10_modelos_contrato.test.sql`; a guarda de modelos passou a recusar
   cláusula sem a chave `text`, que antes passava quando o título tinha 2+ caracteres).
 - Unitários: 122.
 - E2E: 70 passaram, 4 pulados de propósito (`contratos.spec.ts`: escolha do modelo ao gerar, nova versão com locação + compra, modelos por tipo em Configurações > Contratos).
+
+## Mensageria — 22/12/2026
+
+Mensagens de WhatsApp para os motoristas pela WhatsApp Business Cloud API (Meta), com registro de
+tudo o que é enviado e recebido.
+
+- **Nova mensagem** (menu Mensagens): modelo aprovado + textos livres do modelo, destinatários
+  (um motorista, vários escolhidos ou grupos: ativos, com locação ativa, com parcela vencida) e
+  quando enviar: **agora** ou **programado** (data e hora, uma vez ou repetindo todo dia/semana/mês
+  até uma data opcional). Operador envia só para um motorista; grupos e vários motoristas, admin e
+  gerente. Prévia com os campos do motorista (nome, próxima parcela, total vencido, placa...),
+  preenchidos pelo banco no momento de cada envio.
+- **Programadas**: disparos com próximo/último envio e resultado (entregues, falhas); pausar,
+  retomar e cancelar (cancela também as mensagens ainda programadas).
+- **Histórico**: enviadas e recebidas, com busca por motorista e filtro por situação; reenviar
+  falhas.
+- **Modelos** (admin): cópia local dos modelos aprovados no WhatsApp Manager.
+- **Motorista > aba Mensagens**: conversa, situação de cada mensagem (enviada, entregue, lida,
+  falhou com o motivo), resposta em texto livre dentro da janela de 24 h, atalho para enviar modelo
+  e "Aceita receber mensagens da empresa" (SAIR/PARAR na resposta também desliga).
+- Webhook `/integracoes/whatsapp/webhook` (assinatura HMAC) atualiza status e grava respostas;
+  pg_cron a cada minuto gera as mensagens programadas e chama `/integracoes/mensagens/processar`
+  (segredo no Vault). Sem WhatsApp configurado, "Enviar agora" fica desativado e nada é enviado
+  (os envios programados aguardam a configuração).
+
+Migração: `20261230000100_mensageria.sql` (pg_net, pg_cron `vetta-mensagens`) — **ainda não aplicada na nuvem**.
+
+### Configuração na Meta (pendente do usuário)
+Passo a passo em docs/implantacao.md, seção "Mensageria". Não houve acesso ao painel da Meta pelo
+assistente; os dados (Phone Number ID, WABA ID, token permanente, App Secret) vão em `.env.nuvem`.
+
+### Verificação
+- Banco (pgTAP): 421 (novo `11_mensageria.test.sql`, 47 testes).
+- Unitários: 137 (novo `mensagens.test.ts`: payloads da Cloud API, assinatura e leitura do webhook,
+  variáveis, validação de disparos).
+- E2E: 76 passaram, 4 pulados de propósito; novo `mensagens.spec.ts` (modelo → disparo semanal → cancelamento; operador sem grupos/modelos;
+  webhook com verificação, assinatura, idempotência, conversa e SAIR).

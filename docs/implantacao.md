@@ -103,6 +103,35 @@ equipe registra a entrega manual.
 - O token temporário do painel expira em 24 horas; para uso contínuo, gere o token permanente do
   usuário do sistema (passo 2).
 
+### Mensageria (disparos, agendamentos e respostas)
+
+Usa o mesmo número e o mesmo token do item anterior (o token precisa também de
+`whatsapp_business_management`). Passos adicionais:
+
+1. **Número no app certo**: o número precisa estar em uma conta do WhatsApp Business (WABA) do
+   mesmo portfólio empresarial do app. Se foi cadastrado em outra conta pessoal/portfólio, compartilhe
+   a WABA com o portfólio do app (Configurações do negócio > Contas > Contas do WhatsApp) ou
+   cadastre o número no portfólio do app. No app: *WhatsApp > Configuração da API* → o número
+   aparece em "De"; copie o **Phone number ID** e o **WhatsApp Business Account ID**.
+2. **Usuário do sistema** (Configurações do negócio > Usuários do sistema): atribua o app e a WABA
+   com controle total e gere o token permanente com `whatsapp_business_messaging` e
+   `whatsapp_business_management` → `WHATSAPP_ACCESS_TOKEN`.
+3. **App Secret** (Configurações do app > Básico > Chave secreta do app) → `WHATSAPP_APP_SECRET`.
+4. Escolha um texto aleatório → `WHATSAPP_WEBHOOK_VERIFY_TOKEN`; gere `MESSAGING_CRON_SECRET` com
+   `openssl rand -hex 32`. Coloque tudo em `.env.nuvem` e publique (`pnpm deploy:cloudflare`).
+5. **Webhook** (app > WhatsApp > Configuração): URL de retorno
+   `https://<seu-endereço>/integracoes/whatsapp/webhook`, token de verificação = o do passo 4;
+   clique em "Verificar e salvar" e **assine o campo `messages`**.
+6. **Agendador**: `node --env-file=.env.nuvem scripts/configurar-mensageria.mjs` (grava URL e
+   segredo no Vault; o pg_cron passa a chamar o processador a cada minuto quando houver mensagens).
+7. **Modelos**: crie no WhatsApp Manager (categoria *Utilidade*, idioma Português (BR)), aguarde a
+   aprovação e cadastre cada um em Mensagens > Modelos com o mesmo nome e texto, escolhendo a
+   origem de cada variável ({{1}} = primeiro nome, {{2}} = vencimento etc.).
+8. **Registro do número**: se o número ainda não estiver ativo na Cloud API, registre-o
+   (WhatsApp Manager > Telefones, ou `POST /{phone-number-id}/register` com o PIN de duas etapas).
+   O número deixa de funcionar no aplicativo WhatsApp Business do celular, salvo se a conta usar
+   a coexistência oferecida pela Meta.
+
 ## 4. Verificação pós-implantação
 
 - Login, recuperação de senha (e-mail chega e o link funciona) e logout.

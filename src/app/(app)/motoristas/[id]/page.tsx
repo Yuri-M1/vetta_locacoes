@@ -32,6 +32,9 @@ import { ReceivableList } from '@/components/finance/receivable-list'
 import { getFinanceSummary, listReceivables } from '@/modules/finance/queries'
 import { getDriverContracts } from '@/modules/contracts/queries'
 import { DriverContracts } from '@/components/contracts/driver-contracts'
+import { whatsappStatus } from '@/lib/integrations/whatsapp'
+import { getDriverConversation } from '@/modules/messages/queries'
+import { DriverConversation } from '@/modules/messages/conversation'
 
 export const metadata: Metadata = { title: 'Motorista' }
 
@@ -48,7 +51,8 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
 
   const canFinance = can(profile.role, 'finance.view')
   const finPeriod = { ...presetRange('12m', todayISO()), preset: '12m' as const }
-  const [alertDays, { data: photo }, { data: history }, rentals, finance, openReceivables, contracts] = await Promise.all([
+  const canMessage = can(profile.role, 'messages.send')
+  const [alertDays, { data: photo }, { data: history }, rentals, finance, openReceivables, contracts, conversation] = await Promise.all([
     getAlertDays(),
     supabase.from('driver_documents').select('thumb_path, storage_path').eq('driver_id', id).eq('kind', 'foto_perfil')
       .like('mime_type', 'image/%').order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -57,6 +61,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
     canFinance ? getFinanceSummary(finPeriod, { driverId: id }) : Promise.resolve(null),
     canFinance ? listReceivables({ filter: 'abertas', page: 1, driverId: id }) : Promise.resolve(null),
     getDriverContracts(id),
+    canMessage ? getDriverConversation(id) : Promise.resolve(null),
   ])
   const photoUrl = photo
     ? (await supabase.storage.from('drivers').createSignedUrl(photo.thumb_path ?? photo.storage_path, 600)).data?.signedUrl
@@ -186,6 +191,9 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
             </div>
           ) }] : []),
           { value: 'contratos', label: 'Contratos', content: <DriverContracts items={contracts} /> },
+          ...(conversation ? [{ value: 'mensagens', label: 'Mensagens', content: (
+            <DriverConversation driverId={id} {...conversation} configured={whatsappStatus().configured} canSend={canMessage} />
+          ) }] : []),
           { value: 'historico', label: 'Histórico', content: <HistoryTimeline entries={(history ?? []) as HistoryEntry[]} /> },
         ]}
       />

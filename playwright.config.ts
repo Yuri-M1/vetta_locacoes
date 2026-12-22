@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { E2E_WHATSAPP_APP_SECRET, E2E_WHATSAPP_VERIFY_TOKEN } from './tests/e2e/helpers'
 
 // Carrega .env.local (chave de serviço local usada para criar/remover usuários de teste)
 try {
@@ -35,6 +36,8 @@ export default defineConfig({
     command: 'pnpm start',
     url: 'http://localhost:3000/login',
     reuseExistingServer: !process.env.CI,
+    // Webhook da Meta com segredos de TESTE (o WhatsApp em si continua não configurado: nada é enviado).
+    env: { WHATSAPP_APP_SECRET: E2E_WHATSAPP_APP_SECRET, WHATSAPP_WEBHOOK_VERIFY_TOKEN: E2E_WHATSAPP_VERIFY_TOKEN },
     timeout: 120_000,
   },
 })

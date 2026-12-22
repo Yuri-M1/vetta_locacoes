@@ -1,0 +1,138 @@
+import 'server-only'
+import { createClient } from '@/lib/supabase/server'
+import { normalizeSearch } from '@/lib/search'
+import type { Database } from '@/types/database'
+import { asVariables } from './variables'
+
+type Enums = Database['public']['Enums']
+export type MessageStatus = Enums['message_status']
+export type DispatchStatus = Enums['message_dispatch_status']
+
+export const MESSAGES_PAGE_SIZE = 30
+
+export type TemplateOption = {
+  id: string
+  label: string
+  meta_name: string
+  language: string
+  category: string
+  body: string
+  variables: string[]
+  active: boolean
+}
+
+export async function listMessageTemplates(opts: { activeOnly?: boolean } = {}): Promise<TemplateOption[]> {
+  const supabase = await createClient()
+  let query = supabase.from('message_templates').select('id, label, meta_name, language, category, body, variables, active').order('label')
+  if (opts.activeOnly) query = query.eq('active', true)
+  const { data } = await query
+  return (data ?? []).map((t) => ({ ...t, variables: asVariables(t.variables) }))
+}
+
+export async function getMessageTemplate(id: string): Promise<TemplateOption | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('message_templates')
+    .select('id, label, meta_name, language, category, body, variables, active')
+    .eq('id', id)
+    .maybeSingle()
+  return data ? { ...data, variables: asVariables(data.variables) } : null
+}
+
+export type DriverOption = { id: string; name: string; status: Enums['driver_status']; hasPhone: boolean; optOut: boolean }
+
+/** Motoristas que podem ser escolhidos como destinatários (frota pequena: lista completa, sem paginação). */
+export async function listDriverOptions(): Promise<DriverOption[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('drivers')
+    .select('id, full_name, status, whatsapp, mobile_phone, whatsapp_opt_out_at')
+    .is('deleted_at', null)
+    .neq('status', 'bloqueado')
+    .order('full_name')
+    .limit(2000)
+  return (data ?? []).map((d) => ({
+    id: d.id,
+    name: d.full_name,
+    status: d.status,
+    hasPhone: Boolean(d.whatsapp || d.mobile_phone),
+    optOut: Boolean(d.whatsapp_opt_out_at),
+  }))
+}
+
+/** Disparos programados/recorrentes com o resumo das mensagens geradas. */
+export async function listDispatches(opts: { status?: string; page: number }) {
+  const supabase = await createClient()
+  let query = supabase
+    .from('message_dispatches')
+    .select(
+      `id, title, audience, driver_ids, recurrence, starts_at, until_date, next_run_at, last_run_at, runs_count, status, created_at, created_by,
+       template:message_templates(label),
+       author:profiles!message_dispatches_created_by_fkey(full_name),
+       messages(status)`,
+      { count: 'exact' },
+    )
+    .order('created_at', { ascending: false })
+    .range((opts.page - 1) * MESSAGES_PAGE_SIZE, opts.page * MESSAGES_PAGE_SIZE - 1)
+  if (opts.status === 'ativa' || opts.status === 'pausada' || opts.status === 'concluida' || opts.status === 'cancelada') {
+    query = query.eq('status', opts.status)
+  }
+  const { data, count } = await query
+  const rows = (data ?? []).map(({ messages, ...d }) => {
+    const tally: Partial<Record<MessageStatus, number>> = {}
+    for (const m of messages ?? []) tally[m.status] = (tally[m.status] ?? 0) + 1
+    return { ...d, tally, total: messages?.length ?? 0 }
+  })
+  return { rows, total: count ?? 0 }
+}
+
+const MESSAGE_STATUSES: MessageStatus[] = ['pendente', 'enviando', 'enviada', 'entregue', 'lida', 'falhou', 'cancelada', 'recebida']
+
+/** Histórico geral (enviadas e recebidas), com busca pelo nome do motorista. */
+export async function listMessages(opts: { status?: string; q?: string; page: number }) {
+  const supabase = await createClient()
+  let driverIds: string[] | null = null
+  if (opts.q?.trim()) {
+    const { data: drivers } = await supabase.from('drivers').select('id').ilike('search_name', `%${normalizeSearch(opts.q)}%`).limit(200)
+    driverIds = (drivers ?? []).map((d) => d.id)
+    if (!driverIds.length) return { rows: [], total: 0 }
+  }
+  let query = supabase
+    .from('messages')
+    .select(
+      `id, direction, kind, body, status, phone, scheduled_for, sent_at, delivered_at, read_at, failed_at, received_at, error, created_at,
+       driver:drivers(id, full_name),
+       dispatch:message_dispatches(id, title)`,
+      { count: 'exact' },
+    )
+    .order('created_at', { ascending: false })
+    .range((opts.page - 1) * MESSAGES_PAGE_SIZE, opts.page * MESSAGES_PAGE_SIZE - 1)
+  if (opts.status && MESSAGE_STATUSES.includes(opts.status as MessageStatus)) query = query.eq('status', opts.status as MessageStatus)
+  if (driverIds) query = query.in('driver_id', driverIds)
+  const { data, count } = await query
+  return { rows: data ?? [], total: count ?? 0 }
+}
+
+/** Conversa com um motorista (últimas 200 mensagens, da mais antiga para a mais recente) e situação da janela de 24 h. */
+export async function getDriverConversation(driverId: string) {
+  const supabase = await createClient()
+  const [{ data: messages }, { data: windowOpen }, { data: driver }] = await Promise.all([
+    supabase
+      .from('messages')
+      .select('id, direction, kind, body, status, scheduled_for, sent_at, delivered_at, read_at, failed_at, received_at, error, created_at, dispatch:message_dispatches(title)')
+      .eq('driver_id', driverId)
+      .order('created_at', { ascending: false })
+      .limit(200),
+    supabase.rpc('message_window_open', { p_driver: driverId }),
+    supabase.from('drivers').select('whatsapp, mobile_phone, whatsapp_opt_out_at, status').eq('id', driverId).maybeSingle(),
+  ])
+  return {
+    messages: (messages ?? []).reverse(),
+    windowOpen: Boolean(windowOpen),
+    optOutAt: driver?.whatsapp_opt_out_at ?? null,
+    phone: driver?.whatsapp ?? driver?.mobile_phone ?? null,
+    blocked: driver?.status === 'bloqueado',
+  }
+}
+
+export type ConversationMessage = Awaited<ReturnType<typeof getDriverConversation>>['messages'][number]

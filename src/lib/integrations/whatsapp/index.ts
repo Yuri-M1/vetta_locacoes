@@ -39,3 +39,20 @@ export function getWhatsappProvider(): WhatsappProvider | null {
   if (c.missing.length || !c.config) return null
   return new MetaCloudWhatsapp(c.config)
 }
+
+/**
+ * Configuração do webhook da Meta (status de entrega e respostas dos motoristas).
+ * WHATSAPP_APP_SECRET valida a assinatura X-Hub-Signature-256; WHATSAPP_WEBHOOK_VERIFY_TOKEN confirma a assinatura do webhook.
+ */
+export function whatsappWebhookConfig(): { appSecret: string; verifyToken: string } | null {
+  const appSecret = process.env.WHATSAPP_APP_SECRET?.trim()
+  const verifyToken = process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN?.trim()
+  if (!appSecret || !verifyToken) return null
+  return { appSecret, verifyToken }
+}
+
+/** Segredo compartilhado com o agendador do banco (pg_cron + pg_net) para processar a fila. */
+export function messagingCronSecret(): string | null {
+  const s = process.env.MESSAGING_CRON_SECRET?.trim()
+  return s && s.length >= 32 ? s : null
+}

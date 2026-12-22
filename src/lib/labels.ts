@@ -189,3 +189,35 @@ export const CONTRACT_STATUS: Record<Enums['contract_status'], { label: string; 
   cancelado: { label: 'Cancelado', tone: 'negative' },
   substituido: { label: 'Substituído por nova versão', tone: 'neutral' },
 }
+
+export const MESSAGE_STATUS: Record<Enums['message_status'], { label: string; tone: Tone }> = {
+  pendente: { label: 'Programada', tone: 'info' },
+  enviando: { label: 'Enviando', tone: 'info' },
+  enviada: { label: 'Enviada', tone: 'neutral' },
+  entregue: { label: 'Entregue', tone: 'positive' },
+  lida: { label: 'Lida', tone: 'positive' },
+  falhou: { label: 'Falhou', tone: 'negative' },
+  cancelada: { label: 'Cancelada', tone: 'neutral' },
+  recebida: { label: 'Recebida', tone: 'gold' },
+}
+
+export const MESSAGE_DISPATCH_STATUS: Record<Enums['message_dispatch_status'], { label: string; tone: Tone }> = {
+  ativa: { label: 'Ativa', tone: 'positive' },
+  pausada: { label: 'Pausada', tone: 'warning' },
+  concluida: { label: 'Concluída', tone: 'neutral' },
+  cancelada: { label: 'Cancelada', tone: 'negative' },
+}
+
+export const MESSAGE_AUDIENCE: Record<Enums['message_audience'], string> = {
+  motoristas: 'Motoristas escolhidos',
+  ativos: 'Todos os motoristas ativos',
+  locacao_ativa: 'Motoristas com locação ativa',
+  parcela_vencida: 'Motoristas com parcela vencida',
+}
+
+export const MESSAGE_RECURRENCE: Record<Enums['message_recurrence'], string> = {
+  unica: 'Uma vez',
+  diaria: 'Todo dia',
+  semanal: 'Toda semana',
+  mensal: 'Todo mês',
+}

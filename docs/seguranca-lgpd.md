@@ -76,6 +76,13 @@ permitidos são restringidos no próprio bucket.
 - WhatsApp: `WHATSAPP_ACCESS_TOKEN` e demais variáveis só no servidor (`src/lib/integrations/whatsapp`,
   `server-only`); o token nunca vai para o navegador nem para o banco. O texto de erro do provedor
   gravado em `whatsapp_messages` não contém o token.
+- Mensageria: a chave de serviço também é usada no servidor (a) pelo processador da fila
+  (`src/modules/messages/dispatcher.ts`), chamado por Server Action com permissão ou pela rota
+  `/integracoes/mensagens/processar`, que exige o cabeçalho `x-vetta-cron` = `MESSAGING_CRON_SECRET`
+  (comparação em tempo constante); e (b) pelo webhook `/integracoes/whatsapp/webhook`, que só aceita
+  corpo assinado com `WHATSAPP_APP_SECRET` (HMAC-SHA256 em X-Hub-Signature-256). As duas rotas são
+  públicas no proxy, mas sem segredo respondem 401/503. As funções `messaging_*` são executáveis só
+  pela service role. A URL e o segredo do processador ficam no Supabase Vault, não em tabela.
 - Senhas: apenas no Supabase Auth (mín. 8 caracteres, maiúsculas, minúsculas e números).
 - Cabeçalhos de segurança em `next.config.ts` (HSTS, nosniff, frame DENY, Permissions-Policy).
 
@@ -99,4 +106,14 @@ permitidos são restringidos no próprio bucket.
   motorista); bucket privado, URL assinada temporária, sem nome ou CPF no caminho.
 - **Aparelho (PWA)**: o service worker não guarda telas, dados, PDFs, documentos nem fotos; ao sair
   da conta nada sensível permanece em cache. A página offline não contém dados.
+- **Mensagens (WhatsApp)**: envio só para o número cadastrado do motorista. Mensagem iniciada pela
+  empresa só por modelo aprovado pela Meta; texto livre só nas 24 h seguintes à última mensagem do
+  motorista (regra no banco). Envie apenas a quem autorizou receber mensagens (registre o
+  consentimento no cadastro); quem responde SAIR/PARAR/PARE/STOP/CANCELAR, ou é marcado pela equipe
+  na aba Mensagens, fica com `drivers.whatsapp_opt_out_at` e não recebe disparos (o registro aparece
+  no histórico como falha com o motivo). Bloqueados não recebem. Mídia recebida (fotos, áudios,
+  documentos) **não é baixada nem guardada**: só o rótulo "[imagem]" etc. e a legenda. Mensagens de
+  números não cadastrados ficam registradas sem vínculo. Não envie dados sensíveis (CPF, CNH,
+  endereço) em modelos. **Retenção (proposta)**: mensagens por 2 anos, ou enquanto houver locação ou
+  cobrança relacionada.
 - Dados de demonstração (`pnpm db:demo`) só podem ser criados no banco local e levam "(DEMO)".

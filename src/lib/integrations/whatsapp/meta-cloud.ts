@@ -1,5 +1,12 @@
 import 'server-only'
-import { WhatsappError, type WhatsappDocumentMessage, type WhatsappProvider, type WhatsappSendResult } from './types'
+import {
+  WhatsappError,
+  type WhatsappDocumentMessage,
+  type WhatsappProvider,
+  type WhatsappSendResult,
+  type WhatsappTemplateMessage,
+  type WhatsappTextMessage,
+} from './types'
 
 export type MetaCloudConfig = {
   accessToken: string
@@ -54,9 +61,42 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
     return body
   }
 
+  /** POST /messages com o corpo já montado; devolve o id (wamid) da mensagem. */
+  private async postMessage(payload: Record<string, unknown>): Promise<WhatsappSendResult> {
+    const sent = await this.call<{ messages?: { id?: string }[] }>('messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', ...payload }),
+    })
+    const messageId = sent.messages?.[0]?.id
+    if (!messageId) throw new WhatsappError('O WhatsApp não retornou a identificação da mensagem.')
+    return { messageId }
+  }
+
+  async sendTemplate(m: WhatsappTemplateMessage): Promise<WhatsappSendResult> {
+    const to = recipient(m.to)
+    return this.postMessage({
+      to,
+      type: 'template',
+      template: {
+        name: m.name,
+        language: { code: m.language },
+        ...(m.params.length
+          ? { components: [{ type: 'body', parameters: m.params.map((text) => ({ type: 'text', text: templateText(text) })) }] }
+          : {}),
+      },
+    })
+  }
+
+  async sendText(m: WhatsappTextMessage): Promise<WhatsappSendResult> {
+    const to = recipient(m.to)
+    const body = m.body.trim()
+    if (!body) throw new WhatsappError('A mensagem está vazia.')
+    return this.postMessage({ to, type: 'text', text: { preview_url: false, body } })
+  }
+
   async sendDocument(m: WhatsappDocumentMessage): Promise<WhatsappSendResult> {
-    const to = m.to.replace(/\D/g, '')
-    if (to.length < 10) throw new WhatsappError('Número de WhatsApp do motorista inválido.')
+    const to = recipient(m.to)
 
     const form = new FormData()
     form.append('messaging_product', 'whatsapp')
@@ -65,39 +105,23 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
     const media = await this.call<{ id?: string }>('media', { method: 'POST', body: form })
     if (!media.id) throw new WhatsappError('O WhatsApp não confirmou o recebimento do arquivo.')
 
-    const payload = this.config.templateName
-      ? {
-          messaging_product: 'whatsapp',
-          recipient_type: 'individual',
-          to,
-          type: 'template',
-          template: {
-            name: this.config.templateName,
-            language: { code: this.config.templateLanguage },
-            components: [
-              { type: 'header', parameters: [{ type: 'document', document: { id: media.id, filename: m.fileName } }] },
-              ...(m.templateParams.length
-                ? [{ type: 'body', parameters: m.templateParams.map((text) => ({ type: 'text', text })) }]
-                : []),
-            ],
-          },
-        }
-      : {
-          messaging_product: 'whatsapp',
-          recipient_type: 'individual',
-          to,
-          type: 'document',
-          document: { id: media.id, filename: m.fileName, caption: m.caption },
-        }
-
-    const sent = await this.call<{ messages?: { id?: string }[] }>('messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    const messageId = sent.messages?.[0]?.id
-    if (!messageId) throw new WhatsappError('O WhatsApp não retornou a identificação da mensagem.')
-    return { messageId }
+    if (this.config.templateName) {
+      return this.postMessage({
+        to,
+        type: 'template',
+        template: {
+          name: this.config.templateName,
+          language: { code: this.config.templateLanguage },
+          components: [
+            { type: 'header', parameters: [{ type: 'document', document: { id: media.id, filename: m.fileName } }] },
+            ...(m.templateParams.length
+              ? [{ type: 'body', parameters: m.templateParams.map((text) => ({ type: 'text', text: templateText(text) })) }]
+              : []),
+          ],
+        },
+      })
+    }
+    return this.postMessage({ to, type: 'document', document: { id: media.id, filename: m.fileName, caption: m.caption } })
   }
 }
 
@@ -106,16 +130,41 @@ function friendlyMessage(code: number | undefined, status: number): string {
     case 190:
       return 'Token do WhatsApp inválido ou expirado. Atualize WHATSAPP_ACCESS_TOKEN.'
     case 131047:
-      return 'Fora da janela de 24 horas: configure um modelo aprovado (WHATSAPP_CONTRACT_TEMPLATE) para iniciar a conversa.'
+      return 'Fora da janela de 24 horas: só um modelo aprovado pode iniciar a conversa com o motorista.'
     case 131026:
       return 'O número do motorista não pode receber mensagens no WhatsApp.'
     case 132000:
     case 132001:
+    case 132005:
+    case 132007:
+    case 132012:
       return 'O modelo de mensagem não existe, não foi aprovado ou os parâmetros não conferem.'
     case 131056:
     case 130429:
       return 'Limite de envios do WhatsApp atingido. Tente novamente mais tarde.'
+    case 131049:
+      return 'A Meta não entregou esta mensagem de marketing para preservar a experiência do destinatário.'
+    case 131050:
+      return 'O motorista optou por não receber mensagens de marketing desta empresa.'
+    case 133010:
+      return 'O número da empresa ainda não está registrado na Cloud API.'
     default:
       return status >= 500 ? 'O WhatsApp está indisponível no momento. Tente novamente.' : 'O WhatsApp recusou o envio.'
   }
+}
+
+/** Número só com dígitos (a Cloud API aceita sem "+"). */
+function recipient(value: string): string {
+  const to = value.replace(/\D/g, '')
+  if (to.length < 10) throw new WhatsappError('Número de WhatsApp do motorista inválido.')
+  return to
+}
+
+/**
+ * A Meta recusa parâmetros de modelo com quebra de linha, tabulação ou mais de 4 espaços seguidos (erro 132018)
+ * e exige texto não vazio.
+ */
+export function templateText(value: string): string {
+  const clean = value.replace(/[\r\n\t]+/g, ' ').replace(/ {4,}/g, '   ').trim()
+  return clean || '—'
 }

@@ -16,6 +16,18 @@ export type WhatsappDocumentMessage = {
 
 export type WhatsappSendResult = { messageId: string }
 
+/** Mensagem por modelo aprovado no WhatsApp Manager (pode iniciar conversa a qualquer momento). */
+export type WhatsappTemplateMessage = {
+  to: string
+  name: string
+  language: string
+  /** Valores do corpo, na ordem {{1}}, {{2}}... */
+  params: string[]
+}
+
+/** Texto livre: só é entregue dentro da janela de 24 horas após a última mensagem do motorista. */
+export type WhatsappTextMessage = { to: string; body: string }
+
 export class WhatsappError extends Error {
   constructor(message: string, readonly detail?: string) {
     super(message)
@@ -30,6 +42,8 @@ export interface WhatsappProvider {
   /** true quando o envio usa modelo aprovado (pode iniciar conversa a qualquer momento). */
   readonly usesTemplate: boolean
   sendDocument(message: WhatsappDocumentMessage): Promise<WhatsappSendResult>
+  sendTemplate(message: WhatsappTemplateMessage): Promise<WhatsappSendResult>
+  sendText(message: WhatsappTextMessage): Promise<WhatsappSendResult>
 }
 
 export type WhatsappStatus =

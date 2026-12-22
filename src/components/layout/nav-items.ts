@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/manutencao', label: 'Manutenção', permission: 'maintenance.manage', mobile: 'more', group: 'Gestão' },
   { href: '/contratos', label: 'Contratos', permission: 'contracts.manage', mobile: 'more', group: 'Gestão' },
   { href: '/vistorias', label: 'Vistorias', permission: 'rentals.manage', mobile: 'more', group: 'Gestão' },
+  { href: '/mensagens', label: 'Mensagens', permission: 'messages.send', mobile: 'more', group: 'Gestão' },
   { href: '/relatorios', label: 'Relatórios', permission: 'reports.view', mobile: 'more', group: 'Gestão' },
   { href: '/configuracoes', label: 'Configurações', permission: 'dashboard.view', mobile: 'more', group: 'Sistema' },
 ]

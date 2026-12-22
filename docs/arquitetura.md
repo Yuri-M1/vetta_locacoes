@@ -30,7 +30,8 @@ src/
     (auth)/            login, recuperar-senha, redefinir-senha (sem shell)
     (app)/             telas autenticadas (layout com sidebar/bottom nav)
       dashboard/ motoristas/ veiculos/ locacoes/ financeiro/ manutencao/
-      contratos/ vistorias/ relatorios/ configuracoes/ perfil/
+      contratos/ vistorias/ mensagens/ relatorios/ configuracoes/ perfil/
+    integracoes/       webhook do WhatsApp e processador da fila de mensagens (públicas, com assinatura/segredo)
     auth/              confirm (links de e-mail), sair (logout POST), conta-inativa
     manifest.ts        manifesto do PWA
   components/
@@ -54,7 +55,7 @@ supabase/
 tests/
   unit/                Vitest
   e2e/                 Playwright
-scripts/               criação de admin, usuários demo, geração da marca
+scripts/               criação de admin, usuários demo, geração da marca, configuração da mensageria
 ```
 
 ## Convenções do banco
@@ -106,6 +107,11 @@ scripts/               criação de admin, usuários demo, geração da marca
 | Fotografia dos valores (`contract_versions.data`) | Mostra o que foi assinado e detecta dados alterados depois da geração |
 | Modelos versionados; publicado é imutável | Contratos antigos sempre correspondem ao texto da época |
 | Integração de WhatsApp atrás de uma interface (`WhatsappProvider`) e lida só no servidor | Troca de provedor sem mexer no fluxo; token nunca chega ao navegador |
+| Mensageria: fila em `messages` (status pendente → enviando → enviada/entregue/lida/falhou), disparos em `message_dispatches` materializados pelo banco | Agendamento e recorrência (diária/semanal/mensal, ancorada no horário de Brasília) calculados no PostgreSQL; um registro por destinatário com o texto exato enviado |
+| pg_cron a cada minuto (`private.messaging_tick`) gera as mensagens vencidas e, se houver pendentes, chama a aplicação por pg_net (URL e segredo no Vault) | Workers não têm processo contínuo; o banco é o relógio e a aplicação só envia |
+| Reserva da fila com `FOR UPDATE SKIP LOCKED`; "enviando" há mais de 15 min vira falha, sem reenvio automático | Duas execuções simultâneas não duplicam; em caso de dúvida, a equipe confere e reenvia |
+| Modelos de mensagem são cópia local dos aprovados na Meta (nome, idioma, texto) com a origem de cada variável | A Meta só aceita modelo aprovado para iniciar conversa; o texto local serve para prévia e histórico |
+| Webhook da Meta valida HMAC e é idempotente (id da mensagem único; status nunca regride) | A Meta reenvia eventos; "lida" não volta a "entregue" |
 | "Assinado" só com o PDF assinado no Storage + confirmação da conferência | Envio não é assinatura (regra da especificação); trilha com hash e autor |
 | Assinatura gov.br manual (upload) com interface `SignatureProvider` reservada | A API oficial exige credenciamento no ITI; nada é simulado enquanto isso |
 | Série mensal do dashboard calculada chamando `finance_summary` mês a mês | Uma única regra de competência/caixa: gráfico, cards e relatórios sempre batem |
