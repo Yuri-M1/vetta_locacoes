@@ -648,7 +648,7 @@ tudo o que é enviado e recebido.
   (segredo no Vault). Sem WhatsApp configurado, "Enviar agora" fica desativado e nada é enviado
   (os envios programados aguardam a configuração).
 
-Migração: `20261230000100_mensageria.sql` (pg_net, pg_cron `vetta-mensagens`) — **ainda não aplicada na nuvem**.
+Migração: `20261230000100_mensageria.sql` (pg_net, pg_cron `vetta-mensagens`) — aplicada no Supabase em nuvem e publicada no Cloudflare em 22/12/2026 (versão 067eabd0). Em 22/12/2026, com o **número de teste da Meta** (o número comercial ainda não está no portfólio do app): segredos no Cloudflare (versão d15af6aa), processador registrado no Vault, app assinado na WABA de teste, webhook do app cadastrado (campo `messages`) e modelo `lembrete_pagamento_semanal` enviado para aprovação e cadastrado em Mensagens > Modelos. O número de teste só entrega para até 5 destinatários cadastrados no painel. Pendente: trocar `WHATSAPP_PHONE_NUMBER_ID` pelo número comercial, aprovar o modelo na WABA real e criar o disparo semanal (segunda, 9h, locação ativa).
 
 ### Configuração na Meta (pendente do usuário)
 Passo a passo em docs/implantacao.md, seção "Mensageria". Não houve acesso ao painel da Meta pelo
