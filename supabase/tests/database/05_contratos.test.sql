@@ -45,7 +45,7 @@ insert into storage.objects (bucket_id, name) values
   ('contracts', '00000000-0000-0000-0000-0000000005f2/00000000-0000-0000-0000-000000000511/original.pdf');
 
 create or replace function pg_temp.tpl() returns uuid language sql as $$
-  select id from public.contract_templates where is_current
+  select id from public.contract_templates where is_current and kind = 'locacao'
 $$;
 create or replace function pg_temp.rstatus(p uuid) returns text language sql as $$
   select status::text from public.rentals where id = p
@@ -72,8 +72,8 @@ reset role;
 -- Modelos
 -- -----------------------------------------------------------------------------
 select pg_temp.login('00000000-0000-0000-0000-0000000005a3');
-select is((select count(*)::int from public.contract_templates where is_current and published_at is not null and version = 1), 1,
-  'modelo v1 publicado e atual');
+select is((select count(*)::int from public.contract_templates where published_at is not null and version = 1), 1,
+  'modelo v1 publicado (histórico desde os modelos de locação e locação + compra)');
 select is((select jsonb_array_length(clauses) from public.contract_templates where version = 1), 26, 'modelo v1 tem 26 cláusulas');
 select is((select legal_reviewed from public.contract_templates where version = 1), false, 'modelo v1 marcado como pendente de revisão jurídica');
 select throws_ok($$insert into public.contract_templates (name, clauses) values ('Operador', '[{"title":"Objeto","text":"Texto da cláusula."}]')$$,
@@ -94,7 +94,7 @@ select throws_ok($$update public.contract_templates set is_current = true where 
 select lives_ok($$update public.contract_templates set clauses = clauses || '[{"title":"Cláusula extra","text":"Texto extra."}]' where published_at is null$$,
   'rascunho é editável');
 select lives_ok($$delete from public.contract_templates where published_at is null$$, 'rascunho pode ser excluído');
-select is((select count(*)::int from public.contract_templates), 1, 'restou só o modelo publicado');
+select is((select count(*)::int from public.contract_templates where published_at is null), 0, 'restaram só os modelos publicados');
 
 -- -----------------------------------------------------------------------------
 -- Geração

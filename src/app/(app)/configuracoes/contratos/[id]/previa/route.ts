@@ -20,6 +20,8 @@ export async function GET(_request: Request, { params }: RouteContext<'/configur
     number: 'CTR-000000',
     version: 1,
     clauses: t.clauses,
+    kind: t.kind,
+    layout: t.layout,
     values: exampleValues(),
     legalReviewed: t.legal_reviewed,
     templateVersion: t.version,

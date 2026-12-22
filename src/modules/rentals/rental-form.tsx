@@ -21,6 +21,7 @@ import { lastFirstDueDate, recurrenceLabel } from '@/lib/rentals'
 import { RENTAL_STEPS, rentalSchema, type RentalData, type RentalInput } from '@/schemas/rentals'
 import { createRentalAction, updateRentalAction } from './actions'
 import { SchedulePreview } from './schedule-preview'
+import { CONTRACT_KINDS, CONTRACT_KIND_KEYS } from '@/modules/contracts/template'
 
 export type RentalOptions = {
   drivers: { id: string; full_name: string; cpf: string; status: string; cnh_expiry_date: string; busy: boolean }[]
@@ -172,6 +173,12 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
 
           {step === 2 && (
             <>
+              <FormField id="contract_kind" label="Modelo de contrato" error={err('contract_kind')} className="sm:col-span-2"
+                hint="Locação + compra: ao fim do prazo o veículo passa a ser do motorista. Pode ser trocado ao gerar o contrato.">
+                <NativeSelect {...register('contract_kind')}>
+                  {CONTRACT_KIND_KEYS.map((k) => <option key={k} value={k}>{CONTRACT_KINDS[k].label}</option>)}
+                </NativeSelect>
+              </FormField>
               <FormField id="km_limit" label={`Franquia de km por ${w.billing_period === 'mensal' ? 'mês' : 'semana'}`} error={err('km_limit')} hint="Em branco: sem limite.">
                 <Input inputMode="numeric" placeholder="Ex.: 1.500" {...register('km_limit')} />
               </FormField>

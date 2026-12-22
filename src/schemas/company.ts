@@ -38,6 +38,18 @@ export const companySettingsSchema = z
     nationality: optionalText(60),
     marital_status: enumOrNull(MARITAL_STATUS, 'Estado civil inválido.'),
     profession: optionalText(100),
+    // Representante legal (pessoa jurídica): qualificação da LOCADORA nos contratos.
+    legal_rep_name: z
+      .string()
+      .trim()
+      .max(150, 'Até 150 caracteres.')
+      .refine((v) => v === '' || v.length >= 3, 'Informe o nome completo.')
+      .transform((v) => v || null),
+    legal_rep_cpf: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || isValidCpf(v), 'CPF inválido.')
+      .transform((v) => (v === '' ? null : v.replace(/\D/g, ''))),
     state_registration: optionalText(30),
     municipal_registration: optionalText(30),
     email: optionalEmail,
@@ -73,6 +85,9 @@ export const companySettingsSchema = z
   .superRefine((v, ctx) => {
     if (v.person_type === 'pj' && !v.cnpj) ctx.addIssue({ code: 'custom', path: ['cnpj'], message: 'Informe o CNPJ.' })
     if (v.person_type === 'pf' && !v.cpf) ctx.addIssue({ code: 'custom', path: ['cpf'], message: 'Informe o CPF.' })
+    if (v.person_type === 'pj' && (v.legal_rep_name === null) !== (v.legal_rep_cpf === null)) {
+      ctx.addIssue({ code: 'custom', path: [v.legal_rep_name ? 'legal_rep_cpf' : 'legal_rep_name'], message: 'Informe o nome e o CPF do representante legal.' })
+    }
     if ((v.pix_key_type === null) !== (v.pix_key === null)) {
       ctx.addIssue({ code: 'custom', path: [v.pix_key ? 'pix_key_type' : 'pix_key'], message: 'Informe o tipo e a chave Pix.' })
     }

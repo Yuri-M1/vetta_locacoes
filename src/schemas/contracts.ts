@@ -1,18 +1,27 @@
 import { z } from 'zod'
-import { unknownPlaceholders } from '@/modules/contracts/template'
+import { CONTRACT_KIND_KEYS, unknownPlaceholders } from '@/modules/contracts/template'
 
+export const contractKindSchema = z.enum(CONTRACT_KIND_KEYS, 'Escolha o modelo de contrato.')
+
+/** Título obrigatório no layout em cláusulas; opcional no layout em seções (preâmbulo). */
 export const clauseSchema = z.object({
-  title: z.string().trim().min(2, 'Informe o título da cláusula.').max(150, 'Título com até 150 caracteres.'),
+  title: z.string().trim().max(150, 'Título com até 150 caracteres.'),
   text: z.string().trim().min(2, 'Informe o texto da cláusula.').max(10000, 'Texto com até 10.000 caracteres.'),
 })
 
 export const templateSchema = z
   .object({
+    layout: z.enum(['clausulas', 'secoes']).default('clausulas'),
     name: z.string().trim().min(3, 'Informe o nome do modelo.').max(120, 'Nome com até 120 caracteres.'),
     notes: z.string().trim().max(2000, 'Observações com até 2.000 caracteres.').transform((v) => v || null),
     clauses: z.array(clauseSchema).min(1, 'O modelo precisa de ao menos uma cláusula.').max(60, 'Até 60 cláusulas.'),
   })
   .superRefine((v, ctx) => {
+    if (v.layout === 'clausulas') {
+      v.clauses.forEach((c, i) => {
+        if (c.title.length < 2) ctx.addIssue({ code: 'custom', path: ['clauses', i, 'title'], message: 'Informe o título da cláusula.' })
+      })
+    }
     const unknown = unknownPlaceholders(v.clauses)
     if (unknown.length) {
       ctx.addIssue({

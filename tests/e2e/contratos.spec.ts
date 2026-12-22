@@ -176,10 +176,21 @@ test.describe('contratos', () => {
     await gotoReady(page, `/locacoes/${rental.id}?aba=contrato`)
     await expect(page.getByText('Nenhum contrato gerado')).toBeVisible()
     await page.getByRole('button', { name: 'Gerar contrato' }).click()
-    await expect(page.getByText(/Contrato CTR-\d{6} versão 1 gerado/)).toBeVisible()
+    const generate = page.getByRole('dialog', { name: 'Gerar contrato' })
+    await expect(generate.getByRole('radio', { name: /^Contrato de locação Locação simples/ })).toBeChecked()
+    await expect(generate.getByText(/termo de vistoria não acompanha o contrato/)).toBeVisible()
+    await generate.getByRole('button', { name: 'Gerar contrato' }).click()
+    await expect(page.getByText(/Contrato de locação CTR-\d{6} versão 1 gerado/)).toBeVisible()
 
+    // Nova versão com o outro modelo: locação + compra
     await page.getByRole('button', { name: 'Gerar nova versão' }).click()
-    await expect(page.getByText(/versão 2 gerado/)).toBeVisible()
+    const again = page.getByRole('dialog', { name: 'Gerar nova versão' })
+    await again.getByRole('radio', { name: /^Contrato de locação \+ compra/ }).check()
+    await again.getByRole('button', { name: 'Gerar contrato' }).click()
+    await expect(page.getByText(/Contrato de locação \+ compra CTR-\d{6} versão 2 gerado/)).toBeVisible()
+    await expect(page.getByText(/Contrato de locação \+ compra · versão \d+ · pendente de revisão jurídica/)).toBeVisible()
+    const { data: kind } = await adminClient().from('rentals').select('contract_kind').eq('id', rental.id).single()
+    expect(kind?.contract_kind).toBe('locacao_compra')
     await expect(page.getByRole('heading', { name: 'Versões anteriores' })).toBeVisible()
     await expect(page.getByText('Substituído por nova versão')).toBeVisible()
 
@@ -194,23 +205,30 @@ test.describe('contratos', () => {
   })
 
   test('administrador: modelos de contrato, rascunho com validação de campos e prévia', async ({ page }, testInfo) => {
-    // Só existe um rascunho de modelo por vez: roda em um único projeto para não concorrer.
+    // Um rascunho por tipo de contrato: roda em um único projeto para não concorrer.
     test.skip(testInfo.project.name !== 'desktop', 'somente desktop')
-    // A migração 20261227000200 pode deixar um rascunho (modelo para locador PF); este teste parte sem rascunho.
     await adminClient().from('contract_templates').delete().is('published_at', null)
     await login(page, USERS.admin)
     await gotoReady(page, '/configuracoes/contratos')
-    await expect(page.getByText(/v1 · Contrato de locação/)).toBeVisible()
-    await expect(page.getByText('Em uso')).toBeVisible()
+    const locacao = page.getByRole('region', { name: 'Contrato de locação', exact: true })
+    const compra = page.getByRole('region', { name: 'Contrato de locação + compra' })
+    await expect(locacao.getByText(/v\d+ · Contrato de locação$/)).toBeVisible()
+    await expect(locacao.getByText(/v1 · Contrato de locação de veículo/)).toBeVisible()
+    await expect(locacao.getByText('Histórico')).toBeVisible()
+    await expect(compra.getByText(/v\d+ · Contrato de locação \+ compra/)).toBeVisible()
+    await expect(page.getByText('Em uso', { exact: true })).toHaveCount(2)
     await expect(page.getByText('Não configurado')).toBeVisible()
 
-    const preview = await page.request.get(await page.getByRole('link', { name: 'Prévia' }).first().getAttribute('href') as string)
-    expect(preview.status()).toBe(200)
-    expect(preview.headers()['content-type']).toBe('application/pdf')
+    for (const region of [locacao, compra]) {
+      const preview = await page.request.get(await region.getByRole('link', { name: 'Prévia' }).first().getAttribute('href') as string)
+      expect(preview.status()).toBe(200)
+      expect(preview.headers()['content-type']).toBe('application/pdf')
+    }
 
-    await page.getByRole('button', { name: /Nova versão a partir da v1/ }).click()
+    await locacao.getByRole('button', { name: /Nova versão a partir da v\d+/ }).click()
     await expect(page).toHaveURL(/\/configuracoes\/contratos\/[0-9a-f-]{36}$/)
-    await expect(page.getByText('Modelo de contrato · rascunho')).toBeVisible()
+    await expect(page.getByText('Contrato de locação · rascunho')).toBeVisible()
+    await expect(page.getByText(/Modelo em seções/)).toBeVisible()
     await page.getByLabel('Texto').first().fill('LOCADORA: {{locador.razao_social}}. LOCATÁRIO: {{motorista.nome}}.')
     await expect(page.getByText('Campos desconhecidos: {{motorista.nome}}.')).toBeVisible()
     await page.getByRole('button', { name: 'Salvar rascunho' }).click()

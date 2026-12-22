@@ -30,7 +30,10 @@ export type ContractSource = {
   company: Pick<Tables['company_settings']['Row'],
     'person_type' | 'legal_name' | 'cnpj' | 'cpf' | 'rg' | 'rg_issuer' | 'nationality' | 'marital_status' | 'profession' | 'phone' | 'whatsapp' | 'email' | 'address_street' | 'address_number' | 'address_complement'
     | 'address_district' | 'address_city' | 'address_state' | 'address_zip' | 'contract_jurisdiction' | 'grace_days'
-    | 'pix_key' | 'pix_key_type' | 'bank_name' | 'bank_code' | 'bank_agency' | 'bank_account' | 'bank_holder_name'>
+    | 'pix_key' | 'pix_key_type' | 'bank_name' | 'bank_code' | 'bank_agency' | 'bank_account' | 'bank_holder_name'
+    | 'legal_rep_name' | 'legal_rep_cpf'>
+  /** Soma das parcelas previstas (cronograma calculado no banco); null se não foi possível calcular. */
+  scheduleTotal: number | null
   /** Data de emissão 'AAAA-MM-DD' (fuso de Brasília). */
   issuedOn: string
 }
@@ -41,7 +44,7 @@ export type ContractBuild =
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
-/** 2027-02-01 → "1º de fevereiro de 2027". */
+/** 2027-02-01 → '1º de fevereiro de 2027'. */
 export function dateLongBR(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   return `${d === 1 ? '1º' : d} de ${MONTHS[m - 1]} de ${y}`
@@ -53,7 +56,34 @@ export function rentalDays(start: string, end: string): number {
   return Math.round(ms / 86_400_000) + 1
 }
 
-/** "Comarca de São Paulo/SP" ou "Foro da Comarca de São Paulo/SP" → "São Paulo/SP" (o modelo já diz "foro da comarca de"). */
+function addMonthsISO(iso: string, months: number): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate()
+  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))).toISOString().slice(0, 10)
+}
+
+/** Número por extenso concordando com substantivo feminino: uma, duas, duzentas... */
+const feminino = (words: string) => words.replace(/\bum\b/g, 'uma').replace(/\bdois\b/g, 'duas').replace(/entos\b/g, 'entas')
+const plural = (n: number, one: string, many: string, fem = false) =>
+  `${n} (${fem ? feminino(inteiroPorExtenso(n)) : inteiroPorExtenso(n)}) ${n === 1 ? one : many}`
+
+/**
+ * Prazo do contrato por extenso: em meses quando o término cai no mesmo dia do mês (ou na véspera),
+ * em semanas quando fecha semanas inteiras, senão em dias. 23/01 a 23/04 → '3 (três) meses'.
+ */
+export function rentalDuration(start: string, end: string): string {
+  const before = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+  for (let n = 1; n <= 240; n++) {
+    const target = addMonthsISO(start, n)
+    if (target > end && before(target) > end) break
+    if (end === target || end === before(target)) return plural(n, 'mês', 'meses')
+  }
+  const days = rentalDays(start, end)
+  for (const d of [days - 1, days]) if (d >= 7 && d % 7 === 0) return plural(d / 7, 'semana', 'semanas', true)
+  return plural(days, 'dia', 'dias')
+}
+
+/** 'Comarca de São Paulo/SP' ou 'Foro da Comarca de São Paulo/SP' → 'São Paulo/SP' (o modelo já diz 'foro da comarca de'). */
 export function jurisdiction(value: string): string {
   return value.trim().replace(/^(foro\s+(central\s+)?(da|de)\s+)?comarca\s+(de|da|do)\s+/i, '').replace(/\.$/, '')
 }
@@ -91,9 +121,9 @@ function paymentDetails(c: ContractSource['company']): string {
 
 /**
  * Qualificação da LOCADORA no preâmbulo, com o endereço.
- * PJ: "pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ..., com sede em ...".
- * PF: "brasileiro(a), casado(a), empresário(a), portador(a) do RG nº ... (SSP/SP), inscrito(a) no CPF
- * sob o nº ..., residente e domiciliado(a) em ..." (dados não informados são omitidos).
+ * PJ: 'pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ..., com sede em ...'.
+ * PF: 'brasileiro(a), casado(a), empresário(a), portador(a) do RG nº ... (SSP/SP), inscrito(a) no CPF
+ * sob o nº ..., residente e domiciliado(a) em ...' (dados não informados são omitidos).
  */
 export function lessorQualification(c: ContractSource['company']): string {
   if (c.person_type !== 'pf') {
@@ -116,6 +146,7 @@ export function buildContractValues(src: ContractSource): ContractBuild {
   if (!filled(c.legal_name)) missing.push(`${pf ? 'Nome completo do locador' : 'Razão social da empresa'} (Configurações > Empresa)`)
   if (pf ? !filled(c.cpf) : !filled(c.cnpj)) missing.push(`${pf ? 'CPF do locador' : 'CNPJ da empresa'} (Configurações > Empresa)`)
   if (!filled(c.address_street) || !filled(c.address_city) || !filled(c.address_state)) missing.push('Endereço da empresa (Configurações > Empresa)')
+  if (!pf && (!filled(c.legal_rep_name) || !filled(c.legal_rep_cpf))) missing.push('Representante legal da empresa, com CPF (Configurações > Empresa)')
   if (!filled(c.phone) && !filled(c.whatsapp) && !filled(c.email)) missing.push('Telefone ou e-mail da empresa (Configurações > Empresa)')
   if (!filled(d.address_street) || !filled(d.address_city) || !filled(d.address_state)) missing.push('Endereço do motorista (cadastro do motorista)')
   if (missing.length) return { ok: false, missing }
@@ -142,6 +173,8 @@ export function buildContractValues(src: ContractSource): ContractBuild {
     'locador.qualificacao': lessorQualification(c),
     'locador.documento': pf ? `CPF ${formatCpf(c.cpf!)}` : `CNPJ ${formatCnpj(c.cnpj!)}`,
     // Pessoa física: o contrato não é gerado com modelos que usam este campo (ver service.ts).
+    'locador.cpf_cnpj': pf ? formatCpf(c.cpf!) : formatCnpj(c.cnpj!),
+    'locador.representante': pf ? 'o próprio locador (pessoa física)' : `${c.legal_rep_name!.trim()}, CPF ${formatCpf(c.legal_rep_cpf!)}`,
     'locador.cnpj': c.cnpj ? formatCnpj(c.cnpj) : '',
     'locador.endereco': address(c),
     'locador.contato': [c.phone ? formatPhone(c.phone) : c.whatsapp ? formatPhone(c.whatsapp) : null, c.email].filter(filled).join(', '),
@@ -166,8 +199,12 @@ export function buildContractValues(src: ContractSource): ContractBuild {
     'locacao.inicio': formatDate(r.start_date),
     'locacao.termino': formatDate(r.expected_end_date),
     'locacao.prazo': `${days} (${inteiroPorExtenso(days)}) ${days === 1 ? 'dia' : 'dias'}`,
+    'locacao.duracao': rentalDuration(r.start_date, r.expected_end_date),
+    'locacao.valor_total': src.scheduleTotal !== null ? money(src.scheduleTotal) : 'conforme o cronograma de parcelas da locação',
     'locacao.aluguel': money(Number(r.rent_amount)),
     'locacao.periodicidade': periodWord,
+    'locacao.periodicidade_plural': period === 'semanal' ? 'semanais' : 'mensais',
+    'locacao.periodicidade_adverbio': period === 'semanal' ? 'semanalmente' : 'mensalmente',
     'locacao.taxas': Number(r.fee_amount) > 0
       ? `${money(Number(r.fee_amount))} por período${filled(r.fee_description) ? ` (${r.fee_description.trim()})` : ''}`
       : 'não há',
@@ -177,6 +214,7 @@ export function buildContractValues(src: ContractSource): ContractBuild {
     'locacao.vencimento': recurrence ? recurrence.charAt(0).toLowerCase() + recurrence.slice(1) : '—',
     'locacao.primeiro_vencimento': formatDate(r.first_due_date),
     'locacao.caucao': Number(r.deposit_amount) > 0 ? money(Number(r.deposit_amount)) : 'não exigida nesta locação',
+    'locacao.valor_caucao': money(Number(r.deposit_amount)),
     'locacao.manutencao': sentence(r.maintenance_policy, 'não há condições adicionais'),
     'locacao.seguro': insurance,
     'locacao.franquia_km': r.km_limit ? `${intBR(r.km_limit)} km por período ${periodWord}` : 'sem limite de quilometragem',

@@ -46,9 +46,8 @@ select throws_ok($$update public.company_settings set person_type = 'pf', cpf = 
 select lives_ok($$update public.company_settings set person_type = 'pf', cpf = '52998224725', marital_status = 'casado' where id = 1$$,
   'locador pessoa física com CPF válido');
 select throws_ok($$update public.company_settings set person_type = 'mei' where id = 1$$, '23514', null, 'tipo de pessoa limitado a pf/pj');
-select ok(exists (select 1 from public.contract_templates where published_at is null and clauses::text like '%{{locador.qualificacao}}%'
-                    and clauses::text not like '%{{locador.cnpj}}%'),
-  'rascunho do modelo com a qualificação do locador (CPF ou CNPJ)');
+select ok(not exists (select 1 from public.contract_templates where is_current and clauses::text like '%{{locador.cnpj}}%'),
+  'modelos vigentes servem para locador PF ou PJ (sem exigir CNPJ)');
 
 -- -----------------------------------------------------------------------------
 -- Valor-base proporcional exato

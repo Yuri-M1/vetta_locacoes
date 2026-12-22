@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lastFirstDueDate } from '@/lib/rentals'
 import { addDaysISO } from '@/lib/br/cnh'
+import { contractKindSchema } from './contracts'
 import { BILLING_PERIODS, PAYMENT_METHODS, RETURN_VEHICLE_STATUS } from '@/lib/labels'
 import {
   enumOrNull, moneyOrZero, optionalInt, optionalMoney, optionalPercent, optionalText, requiredDate, requiredEnum, requiredInt, requiredMoney, requiredText,
@@ -30,6 +31,7 @@ export const rentalSchema = z
     maintenance_policy: optionalText(2000),
     fuel_policy: optionalText(2000),
     insurance_terms: optionalText(2000),
+    contract_kind: contractKindSchema,
     notes: optionalText(4000),
     allow_concurrent: z.boolean(),
   })
@@ -66,7 +68,7 @@ export const RENTAL_STEPS = [
     title: 'Período e valores',
     fields: ['start_date', 'expected_end_date', 'billing_period', 'rent_amount', 'fee_amount', 'fee_description', 'discount_amount', 'first_due_date', 'deposit_amount', 'payment_method'],
   },
-  { title: 'Condições', fields: ['km_limit', 'excess_km_fee', 'late_fine_percent', 'late_interest_percent', 'maintenance_policy', 'fuel_policy', 'insurance_terms', 'notes'] },
+  { title: 'Condições', fields: ['contract_kind', 'km_limit', 'excess_km_fee', 'late_fine_percent', 'late_interest_percent', 'maintenance_policy', 'fuel_policy', 'insurance_terms', 'notes'] },
 ] as const satisfies readonly { title: string; fields: readonly (keyof RentalInput)[] }[]
 
 // --- Operações ----------------------------------------------------------------

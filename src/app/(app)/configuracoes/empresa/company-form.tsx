@@ -36,6 +36,8 @@ function toFormValues(s: Settings): CompanySettingsInput {
     nationality: s.nationality ?? '',
     marital_status: s.marital_status ?? '',
     profession: s.profession ?? '',
+    legal_rep_name: s.legal_rep_name ?? '',
+    legal_rep_cpf: s.legal_rep_cpf ? formatCpf(s.legal_rep_cpf) : '',
     state_registration: s.state_registration ?? '',
     municipal_registration: s.municipal_registration ?? '',
     email: s.email ?? '',
@@ -152,6 +154,12 @@ export function CompanyForm({ settings }: { settings: Settings }) {
             </FormField>
             <FormField id="municipal_registration" label="Inscrição municipal" error={err('municipal_registration')}>
               <Input {...register('municipal_registration')} />
+            </FormField>
+            <FormField id="legal_rep_name" label="Representante legal" error={err('legal_rep_name')} hint="Nome completo de quem assina pela empresa. Necessário para emitir contratos.">
+              <Input autoComplete="name" {...register('legal_rep_name')} />
+            </FormField>
+            <FormField id="legal_rep_cpf" label="CPF do representante legal" error={err('legal_rep_cpf')}>
+              <MaskedInput mask={formatCpf} inputMode="numeric" placeholder="000.000.000-00" {...register('legal_rep_cpf')} />
             </FormField>
           </>
         )}

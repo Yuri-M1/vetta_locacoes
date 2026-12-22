@@ -3,6 +3,7 @@ import { companySettingsSchema, type CompanySettingsInput } from '@/schemas/comp
 
 const base: CompanySettingsInput = {
   person_type: 'pj', cpf: '', rg: '', rg_issuer: '', nationality: '', marital_status: '', profession: '',
+  legal_rep_name: '', legal_rep_cpf: '',
   legal_name: 'Vetta Global Ltda', trade_name: '', cnpj: '11.222.333/0001-81', state_registration: '', municipal_registration: '',
   email: '', phone: '', whatsapp: '', website: '', address_zip: '', address_street: '', address_number: '', address_complement: '',
   address_district: '', address_city: '', address_state: '', bank_name: '', bank_code: '', bank_agency: '', bank_account: '',
@@ -11,6 +12,14 @@ const base: CompanySettingsInput = {
 }
 
 describe('schema de dados da empresa', () => {
+  it('representante legal: nome e CPF juntos, CPF válido', () => {
+    expect(companySettingsSchema.safeParse({ ...base, legal_rep_name: 'Roberta Martins' }).success).toBe(false)
+    expect(companySettingsSchema.safeParse({ ...base, legal_rep_name: 'Roberta Martins', legal_rep_cpf: '111.111.111-11' }).success).toBe(false)
+    const r = companySettingsSchema.parse({ ...base, legal_rep_name: ' Roberta Martins ', legal_rep_cpf: '390.533.447-05' })
+    expect(r.legal_rep_name).toBe('Roberta Martins')
+    expect(r.legal_rep_cpf).toBe('39053344705')
+  })
+
   it('normaliza valores para o banco', () => {
     const r = companySettingsSchema.parse({ ...base, phone: '(11) 98765-4321', address_zip: '01310-100', address_state: 'sp' })
     expect(r.cnpj).toBe('11222333000181')

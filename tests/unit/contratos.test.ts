@@ -5,9 +5,9 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 
 import {
-  clauseHeading, exampleValues, formatContractNumber, placeholdersIn, renderClauses, renderText, unknownPlaceholders, type Clause,
+  clauseHeading, exampleValues, formatContractNumber, placeholdersIn, renderClauses, renderText, templateHeading, unknownPlaceholders, type Clause,
 } from '@/modules/contracts/template'
-import { buildContractValues, dateLongBR, jurisdiction, rentalDays, type ContractSource } from '@/modules/contracts/values'
+import { buildContractValues, dateLongBR, jurisdiction, rentalDays, rentalDuration, type ContractSource } from '@/modules/contracts/values'
 import { hasDigitalSignature, isPdf } from '@/modules/contracts/pdf-inspect'
 import { MetaCloudWhatsapp } from '@/lib/integrations/whatsapp/meta-cloud'
 import { WhatsappError } from '@/lib/integrations/whatsapp/types'
@@ -19,6 +19,14 @@ function seededTemplate(): Clause[] {
   const m = sql.match(/\$tpl\$([\s\S]*?)\$tpl\$/)
   if (!m) throw new Error('modelo não encontrado na migration')
   return JSON.parse(m[1]) as Clause[]
+}
+
+/** Modelos de locação e de locação + compra (texto do locador), como semeados na migration. */
+function sectionTemplates(): { locacao: Clause[]; compra: Clause[] } {
+  const sql = readFileSync(path.join(process.cwd(), 'supabase/migrations/20261229000100_modelos_contrato.sql'), 'utf8')
+  const all = [...sql.matchAll(/\$tpl\$([\s\S]*?)\$tpl\$/g)].map((m) => JSON.parse(m[1]) as Clause[])
+  if (all.length !== 2) throw new Error('modelos não encontrados na migration')
+  return { locacao: all[0], compra: all[1] }
 }
 
 const source = (): ContractSource => ({
@@ -44,8 +52,9 @@ const source = (): ContractSource => ({
     address_street: 'Av. Paulista', address_number: '1000', address_complement: 'sala 101', address_district: 'Bela Vista',
     address_city: 'São Paulo', address_state: 'SP', address_zip: '01310100', contract_jurisdiction: null, grace_days: 3,
     pix_key: '11222333000181', pix_key_type: 'cnpj', bank_name: null, bank_code: null, bank_agency: null, bank_account: null,
-    bank_holder_name: null,
+    bank_holder_name: null, legal_rep_name: 'Carlos Pereira', legal_rep_cpf: '39053344705',
   },
+  scheduleTotal: 3000,
   issuedOn: '2027-02-01',
 })
 
@@ -172,6 +181,73 @@ describe('valores do contrato', () => {
     if (r.ok) return
     expect(r.missing.join(' ')).toMatch(/CNPJ da empresa/)
     expect(r.missing.join(' ')).toMatch(/Endereço do motorista/)
+  })
+})
+
+describe('modelos de locação e locação + compra', () => {
+  it('prazo em meses, semanas ou dias', () => {
+    expect(rentalDuration('2026-01-23', '2026-04-23')).toBe('3 (três) meses')
+    expect(rentalDuration('2026-01-07', '2030-01-07')).toBe('48 (quarenta e oito) meses')
+    expect(rentalDuration('2026-01-31', '2026-02-28')).toBe('1 (um) mês')
+    expect(rentalDuration('2027-02-01', '2027-02-28')).toBe('1 (um) mês')
+    expect(rentalDuration('2027-03-01', '2027-03-28')).toBe('4 (quatro) semanas')
+    expect(rentalDuration('2027-03-01', '2027-03-08')).toBe('1 (uma) semana')
+    expect(rentalDuration('2027-03-01', '2027-03-15')).toBe('2 (duas) semanas')
+    expect(rentalDuration('2027-01-01', '2030-12-26')).toBe('208 (duzentas e oito) semanas')
+    expect(rentalDuration('2027-02-01', '2027-02-10')).toBe('10 (dez) dias')
+  })
+
+  it('os dois modelos usam só campos conhecidos e passam no esquema em seções', () => {
+    const { locacao, compra } = sectionTemplates()
+    for (const clauses of [locacao, compra]) {
+      expect(unknownPlaceholders(clauses)).toEqual([])
+      expect(templateSchema.safeParse({ layout: 'secoes', name: 'Modelo', notes: '', clauses }).success).toBe(true)
+      // O preâmbulo não tem título: só é aceito no layout em seções.
+      expect(templateSchema.safeParse({ layout: 'clausulas', name: 'Modelo', notes: '', clauses }).success).toBe(false)
+      expect(clauses.map((c) => c.title)).toEqual(expect.arrayContaining(['LOCADORA', 'LOCATÁRIO', 'Condições gerais', 'Condições finais']))
+    }
+    expect(templateHeading('secoes', 3, 'Condições gerais')).toBe('CONDIÇÕES GERAIS')
+    expect(locacao.map((c) => c.text).join(' ')).not.toMatch(/Winner Digital|\[NOME DA EMPRESA\]|Cachoeirinha|R\$ ?8400/)
+    expect(compra.map((c) => c.text).join(' ')).toMatch(/passa a ser de propriedade do locatário/)
+  })
+
+  it('preenche os modelos com os dados da locação', () => {
+    const r = buildContractValues(source())
+    if (!r.ok) throw new Error(r.missing.join('; '))
+    const { locacao, compra } = sectionTemplates()
+    const text = renderClauses(locacao, r.values).map((c) => `${c.title}\n${c.text}`).join('\n')
+    expect(text).not.toMatch(/\{\{|undefined|null/)
+    expect(text).toContain('Representante legal: Carlos Pereira, CPF 390.533.447-05')
+    expect(text).toContain('CPF/CNPJ: 11.222.333/0001-81')
+    expect(text).toContain('prazo estimado de 1 (um) mês, de 01/02/2027 a 28/02/2027')
+    expect(text).toContain('O valor total da locação é de R$ 3.000,00 (três mil reais)')
+    expect(text).toContain('pago semanalmente, toda segunda-feira, até as 21h')
+    expect(text).toContain('multa equivalente ao valor da caução, de R$ 1.500,00 (mil e quinhentos reais).')
+    expect(text).toContain('foro da Comarca de São Paulo/SP')
+    const text2 = renderClauses(compra, r.values).map((c) => c.text).join('\n')
+    expect(text2).toContain('com pagamentos semanais de R$ 750,00 (setecentos e cinquenta reais)')
+    expect(text2).not.toMatch(/\{\{/)
+  })
+
+  it('pessoa jurídica precisa do representante legal; pessoa física não', () => {
+    const s = source()
+    s.company.legal_rep_cpf = null
+    const r = buildContractValues(s)
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.missing.join(' ')).toMatch(/Representante legal/)
+    Object.assign(s.company, { person_type: 'pf', cnpj: null, cpf: '52998224725', legal_rep_name: null })
+    const pf = buildContractValues(s)
+    if (!pf.ok) throw new Error(pf.missing.join('; '))
+    expect(pf.values['locador.representante']).toBe('o próprio locador (pessoa física)')
+    expect(pf.values['locador.cpf_cnpj']).toBe('529.982.247-25')
+  })
+
+  it('sem cronograma calculado, o valor total remete às parcelas', () => {
+    const s = source()
+    s.scheduleTotal = null
+    const r = buildContractValues(s)
+    if (!r.ok) throw new Error('falhou')
+    expect(r.values['locacao.valor_total']).toBe('conforme o cronograma de parcelas da locação')
   })
 })
 

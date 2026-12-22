@@ -15,6 +15,12 @@ import {
   cancelContractAction, generateContractAction, registerManualDeliveryAction, registerSignedContractAction, sendContractWhatsappAction,
 } from './actions'
 import { hasDigitalSignature, isPdf } from './pdf-inspect'
+import { CONTRACT_KINDS, CONTRACT_KIND_KEYS, type ContractKind } from './template'
+
+const KIND_HINTS: Record<ContractKind, string> = {
+  locacao: 'Locação simples: o veículo é devolvido ao fim do prazo.',
+  locacao_compra: 'Aluguel com compra: ao fim do prazo (ex.: 48 meses) o veículo passa a ser do motorista.',
+}
 
 const MAX_PDF = 20 * 1024 * 1024
 const VALIDATOR = 'https://validar.iti.gov.br'
@@ -25,6 +31,8 @@ export type ContractActionsProps = {
   status: string | null
   canGenerate: boolean
   generateLabel: string
+  /** Modelo de contrato atual da locação (sugerido ao gerar). */
+  contractKind: ContractKind
   canCancel: boolean
   whatsapp: { configured: boolean; reason: string | null }
   /** Link wa.me com a mensagem pronta (envio manual pelo celular da empresa). */
@@ -36,7 +44,7 @@ export type ContractActionsProps = {
 /** Botões da aba Contrato: gerar, enviar (WhatsApp ou manual), registrar assinado e cancelar. */
 export function ContractActions(p: ContractActionsProps) {
   const router = useRouter()
-  const [open, setOpen] = useState<'manual' | 'signed' | 'cancel' | null>(null)
+  const [open, setOpen] = useState<'generate' | 'manual' | 'signed' | 'cancel' | null>(null)
   const [pending, startTransition] = useTransition()
   const pendingSignature = p.status === 'gerado' || p.status === 'enviado_whatsapp' || p.status === 'aguardando_assinatura'
 
@@ -69,7 +77,7 @@ export function ContractActions(p: ContractActionsProps) {
           <Button variant="outline" onClick={() => setOpen('signed')}><FileSignature /> Registrar contrato assinado</Button>
         )}
         {p.canGenerate && (
-          <Button variant={p.versionId ? 'outline' : 'default'} onClick={() => run(() => generateContractAction(p.rentalId))} disabled={pending}>
+          <Button variant={p.versionId ? 'outline' : 'default'} onClick={() => setOpen('generate')} disabled={pending}>
             {pending ? <Loader2 className="animate-spin" /> : <FilePlus2 />} {p.generateLabel}
           </Button>
         )}
@@ -81,6 +89,25 @@ export function ContractActions(p: ContractActionsProps) {
         <p id="whatsapp-off" className="text-xs text-muted-foreground">
           Envio automático indisponível: {p.whatsapp.reason} Nada é enviado sem a integração; use a entrega manual.
         </p>
+      )}
+
+      {open === 'generate' && (
+        <ActionDialog title={p.generateLabel} submitLabel="Gerar contrato" onClose={() => setOpen(null)}
+          description="Escolha o modelo. O PDF sai com os dados atuais da locação, do motorista e do veículo; o termo de vistoria não acompanha o contrato (é emitido na entrega)."
+          action={(fd) => generateContractAction(p.rentalId, fd.get('kind'))}>
+          <fieldset className="grid gap-2">
+            <legend className="sr-only">Modelo de contrato</legend>
+            {CONTRACT_KIND_KEYS.map((k) => (
+              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[:checked]:border-gold has-[:checked]:bg-gold/5">
+                <input type="radio" name="kind" value={k} defaultChecked={k === p.contractKind} className="mt-1 size-4 accent-[var(--gold)]" />
+                <span className="grid gap-0.5">
+                  <span className="text-sm font-medium">{CONTRACT_KINDS[k].label}</span>
+                  <span className="text-xs text-muted-foreground">{KIND_HINTS[k]}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        </ActionDialog>
       )}
 
       {open === 'manual' && p.versionId && (

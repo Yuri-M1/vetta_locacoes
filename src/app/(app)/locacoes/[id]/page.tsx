@@ -24,6 +24,7 @@ import { DepositPanel } from '@/components/finance/deposit-panel'
 import { getRentalDeposit } from '@/modules/finance/queries'
 import { getRentalContract } from '@/modules/contracts/queries'
 import { ContractPanel } from '@/components/contracts/contract-panel'
+import { CONTRACT_KINDS } from '@/modules/contracts/template'
 import { Button } from '@/components/ui/button'
 import { StartInspectionButton } from '@/components/inspections/inspection-actions'
 import { INSPECTION_KINDS, INSPECTION_STATUS, formatInspectionNumber, fuelLabel } from '@/modules/inspections/config'
@@ -89,6 +90,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
           ...(Number(r.discount_amount) ? [{ label: 'Desconto por período', value: formatBRL(r.discount_amount), mono: true }] : []),
           { label: 'Caução', value: Number(r.deposit_amount) ? formatBRL(r.deposit_amount) : 'Sem caução', mono: true },
           { label: 'Forma de pagamento', value: r.payment_method ? PAYMENT_METHODS[r.payment_method] : null },
+          { label: 'Modelo de contrato', value: CONTRACT_KINDS[r.contract_kind].label },
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
@@ -323,7 +325,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
           { value: 'vistorias', label: 'Vistorias', content: vistorias },
           {
             value: 'contrato', label: 'Contrato',
-            content: <ContractPanel rental={{ id: r.id, number: r.number, status: r.status }} data={contract}
+            content: <ContractPanel rental={{ id: r.id, number: r.number, status: r.status, contractKind: r.contract_kind }} data={contract}
               canCancel={can(profile.role, 'contracts.cancel')} today={today} />,
           },
           { value: 'historico', label: 'Histórico', content: historico },

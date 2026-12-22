@@ -9,7 +9,7 @@ import { CONTRACT_STATUS } from '@/lib/labels'
 import { formatRentalNumber } from '@/lib/rentals'
 import { GOVBR_SIGNER_URL, GOVBR_VALIDATOR_URL, signingInstructions } from '@/lib/integrations/signature'
 import { whatsappStatus } from '@/lib/integrations/whatsapp'
-import { CONTRACT_FIELDS, formatContractNumber, isContractField } from '@/modules/contracts/template'
+import { CONTRACT_FIELDS, CONTRACT_KINDS, formatContractNumber, isContractField, type ContractKind } from '@/modules/contracts/template'
 import { ContractActions } from '@/modules/contracts/contract-actions'
 import type { ContractVersion, RentalContract } from '@/modules/contracts/queries'
 
@@ -42,7 +42,7 @@ function DocLinks({ doc, label }: { doc: ContractVersion['documents'][number]; l
 function versionFacts(v: ContractVersion) {
   return [
     { label: 'Gerado em', value: `${formatDateTime(v.generated_at)}${v.generated_by_profile ? ` por ${v.generated_by_profile.full_name}` : ''}` },
-    { label: 'Modelo', value: v.template ? `Versão ${v.template.version}${v.template.legal_reviewed ? ' · revisado por advogado' : ' · pendente de revisão jurídica'}` : null },
+    { label: 'Modelo', value: v.template ? `${CONTRACT_KINDS[v.template.kind as ContractKind]?.label ?? 'Contrato'} · versão ${v.template.version}${v.template.legal_reviewed ? ' · revisado por advogado' : ' · pendente de revisão jurídica'}` : null },
     ...(v.sent_at ? [{
       label: v.sent_channel === 'whatsapp' ? 'Enviado pelo WhatsApp' : 'Entrega registrada',
       value: `${formatDateTime(v.sent_at)} · ${v.sent_channel === 'whatsapp' ? formatPhone(v.sent_to) : v.sent_to}${v.sent_by_profile ? ` · por ${v.sent_by_profile.full_name}` : ''}`,
@@ -59,7 +59,7 @@ function versionFacts(v: ContractVersion) {
 
 /** Aba Contrato da locação: versão atual, documentos, envio, assinatura e histórico de versões. */
 export function ContractPanel({ rental, data, canCancel, today }: {
-  rental: { id: string; number: number; status: string }
+  rental: { id: string; number: number; status: string; contractKind: string }
   data: RentalContract
   canCancel: boolean
   today: string
@@ -80,6 +80,9 @@ export function ContractPanel({ rental, data, canCancel, today }: {
   const original = current?.documents.find((d) => d.kind === 'original')
   const signed = current?.documents.find((d) => d.kind === 'assinado')
   const older = versions.filter((v) => v.id !== current?.id)
+  const kindOf = (k: string | null | undefined) => (k && k in CONTRACT_KINDS ? (k as ContractKind) : 'locacao')
+  const currentKind = current ? kindOf(current.template?.kind) : null
+  const rentalKind = kindOf(rental.contractKind)
 
   const actions = (
     <ContractActions
@@ -88,6 +91,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
       status={current?.status ?? null}
       canGenerate={canGenerate}
       generateLabel={current && current.status !== 'cancelado' ? 'Gerar nova versão' : 'Gerar contrato'}
+      contractKind={rentalKind}
       canCancel={canCancel}
       whatsapp={{
         configured: wa.configured,
@@ -118,7 +122,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
         <Card><CardContent className="grid gap-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-gold uppercase">Contrato</p>
+              <p className="text-xs font-semibold tracking-wide text-gold uppercase">{CONTRACT_KINDS[currentKind ?? rentalKind].label}</p>
               <h3 className="text-lg font-semibold">{number} · versão {current.version}</h3>
             </div>
             <StatusBadge {...CONTRACT_STATUS[current.status]} />
@@ -127,8 +131,14 @@ export function ContractPanel({ rental, data, canCancel, today }: {
           {current.template && !current.template.legal_reviewed && (
             <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
               <Scale className="mt-0.5 size-4 shrink-0 text-gold" />
-              Minuta-modelo baseada no Código Civil (arts. 565 a 578), no CTB e na LGPD, ainda não marcada como revisada por advogado.
-              Não é parecer jurídico: submeta o modelo à revisão antes do uso comercial.
+              Modelo de contrato ainda não marcado como revisado por advogado. Não é parecer jurídico: submeta o modelo à revisão
+              antes do uso comercial.
+            </p>
+          )}
+
+          {pending && currentKind && currentKind !== rentalKind && (
+            <p role="alert" className="rounded-lg bg-warning/10 p-3 text-sm text-warning">
+              A locação está marcada como &quot;{CONTRACT_KINDS[rentalKind].label}&quot;, mas esta versão usa o modelo &quot;{CONTRACT_KINDS[currentKind].label}&quot;. Gere uma nova versão.
             </p>
           )}
 

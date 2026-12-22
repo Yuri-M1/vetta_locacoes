@@ -9,7 +9,7 @@ import { toE164, formatPhone } from '@/lib/br/phone'
 import { formatRentalNumber } from '@/lib/rentals'
 import { getWhatsappProvider, WhatsappError } from '@/lib/integrations/whatsapp'
 import { signingInstructions } from '@/lib/integrations/signature'
-import { cancelContractSchema, DELIVERY_MEANS, manualDeliverySchema, signedSchema, templateSchema } from '@/schemas/contracts'
+import { cancelContractSchema, contractKindSchema, DELIVERY_MEANS, manualDeliverySchema, signedSchema, templateSchema } from '@/schemas/contracts'
 import { generateContract, removeContractObjects, sha256Hex, CONTRACTS_BUCKET, type Supa } from './service'
 import { hasDigitalSignature, isPdf } from './pdf-inspect'
 import { formatContractNumber } from './template'
@@ -21,10 +21,17 @@ function refresh() {
   revalidatePath('/', 'layout')
 }
 
-export async function generateContractAction(rentalId: string): Promise<ActionResult<{ versionId: string }>> {
+/** Gera o contrato com o modelo escolhido (locação ou locação + compra), gravando a escolha na locação. */
+export async function generateContractAction(rentalId: string, kind?: unknown): Promise<ActionResult<{ versionId: string }>> {
   await requirePermission('contracts.manage')
   if (!uuid.safeParse(rentalId).success) return { ok: false, error: 'Locação inválida.' }
   const supabase = await createClient()
+  if (kind !== undefined) {
+    const parsed = contractKindSchema.safeParse(kind)
+    if (!parsed.success) return { ok: false, error: 'Escolha o modelo de contrato.' }
+    const { error } = await supabase.from('rentals').update({ contract_kind: parsed.data }).eq('id', rentalId).neq('contract_kind', parsed.data)
+    if (error) return dbError(error, 'Não foi possível alterar o modelo de contrato da locação.')
+  }
   const result = await generateContract(supabase, rentalId)
   if (result.ok) refresh()
   return result
@@ -201,9 +208,11 @@ export async function newTemplateDraftAction(fromId: string): Promise<ActionResu
 export async function saveTemplateDraftAction(id: string, input: unknown): Promise<ActionResult> {
   await requirePermission('contracts.templates')
   if (!uuid.safeParse(id).success) return { ok: false, error: 'Modelo inválido.' }
-  const parsed = templateSchema.safeParse(input)
-  if (!parsed.success) return validationError(parsed.error)
   const supabase = await createClient()
+  const { data: current } = await supabase.from('contract_templates').select('layout').eq('id', id).maybeSingle()
+  if (!current) return { ok: false, error: 'Modelo não encontrado.' }
+  const parsed = templateSchema.safeParse({ ...(input as object), layout: current.layout })
+  if (!parsed.success) return validationError(parsed.error)
   const { data, error } = await supabase
     .from('contract_templates')
     .update({ name: parsed.data.name, notes: parsed.data.notes, clauses: parsed.data.clauses })

@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { dbError, type ActionResult } from '@/lib/actions'
 import { formatDateTime, todayISO } from '@/lib/br/date'
 import { renderContractPdf } from './pdf'
-import { formatContractNumber, placeholdersIn, type Clause, type ContractValues } from './template'
+import { asLayout, CONTRACT_KINDS, formatContractNumber, placeholdersIn, type Clause, type ContractKind, type ContractValues } from './template'
 import { buildContractValues, type ContractSource } from './values'
 
 export type Supa = Awaited<ReturnType<typeof createClient>>
@@ -14,7 +14,7 @@ export const CONTRACTS_BUCKET = 'contracts'
 
 export const sha256Hex = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 
-const RENTAL_COLUMNS = `id, number, status, start_date, expected_end_date, first_due_date, billing_period, rent_amount, fee_amount,
+const RENTAL_COLUMNS = `id, number, status, contract_kind, start_date, expected_end_date, first_due_date, billing_period, rent_amount, fee_amount,
   fee_description, discount_amount, deposit_amount, payment_method, km_limit, excess_km_fee, late_fine_percent,
   late_interest_percent, maintenance_policy, fuel_policy, insurance_terms,
   driver:drivers(full_name, cpf, rg, rg_issuer, marital_status, email, mobile_phone, whatsapp, cnh_number, cnh_category,
@@ -24,7 +24,7 @@ const RENTAL_COLUMNS = `id, number, status, start_date, expected_end_date, first
 
 const COMPANY_COLUMNS = `person_type, legal_name, cnpj, cpf, rg, rg_issuer, nationality, marital_status, profession, phone, whatsapp, email, address_street, address_number, address_complement,
   address_district, address_city, address_state, address_zip, contract_jurisdiction, grace_days, pix_key, pix_key_type,
-  bank_name, bank_code, bank_agency, bank_account, bank_holder_name`
+  bank_name, bank_code, bank_agency, bank_account, bank_holder_name, legal_rep_name, legal_rep_cpf`
 
 /** Dados atuais do cadastro para o contrato da locação (null se a locação não existir ou não for visível). */
 export async function loadContractSource(supabase: Supa, rentalId: string) {
@@ -34,8 +34,34 @@ export async function loadContractSource(supabase: Supa, rentalId: string) {
   ])
   if (!rental || !rental.driver || !rental.vehicle || !company) return null
   const { driver, vehicle, ...r } = rental
-  const source: ContractSource = { rental: r, driver, vehicle, company, issuedOn: todayISO() }
-  return { source, status: r.status, number: r.number }
+  const scheduleTotal = await rentalTotal(supabase, rentalId, r)
+  const source: ContractSource = { rental: r, driver, vehicle, company, scheduleTotal, issuedOn: todayISO() }
+  return { source, status: r.status, number: r.number, kind: r.contract_kind as ContractKind }
+}
+
+/**
+ * Valor total da locação: soma das parcelas de aluguel já geradas (locação ativada) ou, antes
+ * da ativação, do cronograma previsto calculado no banco (mesma regra da ativação).
+ */
+async function rentalTotal(supabase: Supa, rentalId: string, r: ContractSource['rental']): Promise<number | null> {
+  const round = (v: number) => Math.round(v * 100) / 100
+  const { data: parcels } = await supabase.from('receivables').select('original_amount')
+    .eq('rental_id', rentalId).eq('kind', 'aluguel').neq('status', 'cancelado')
+  if (parcels?.length) return round(parcels.reduce((sum, p) => sum + Number(p.original_amount ?? 0), 0))
+  const { data: schedule, error } = await supabase.rpc('rental_schedule_preview', {
+    p_start: r.start_date,
+    p_end: r.expected_end_date,
+    p_first_due: r.first_due_date,
+    p_period: r.billing_period,
+    p_rent: Number(r.rent_amount),
+    p_fee: Number(r.fee_amount),
+    p_discount: Number(r.discount_amount),
+  })
+  if (error || !schedule) {
+    if (error) console.error('[contrato] cronograma', error.message)
+    return null
+  }
+  return round(schedule.reduce((sum, p) => sum + Number(p.total_amount), 0))
 }
 
 /** Valores do contrato que mudaram desde a geração (a data de emissão não conta). */
@@ -59,10 +85,12 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
   if (!built.ok) return { ok: false, error: `Complete os dados antes de gerar o contrato: ${built.missing.join('; ')}.` }
 
   const [{ data: template }, { data: contract }] = await Promise.all([
-    supabase.from('contract_templates').select('id, version, clauses, legal_reviewed').eq('is_current', true).maybeSingle(),
+    supabase.from('contract_templates').select('id, version, kind, layout, clauses, legal_reviewed')
+      .eq('is_current', true).eq('kind', loaded.kind).maybeSingle(),
     supabase.from('contracts').select('id, status, versions:contract_versions!contract_versions_contract_id_fkey(version)').eq('rental_id', rentalId).maybeSingle(),
   ])
-  if (!template) return { ok: false, error: 'Nenhum modelo de contrato publicado. Publique um modelo em Configurações > Contratos.' }
+  const kindLabel = CONTRACT_KINDS[loaded.kind].label
+  if (!template) return { ok: false, error: `Nenhum modelo publicado para "${kindLabel}". Publique um modelo em Configurações > Contratos.` }
   const clauses = template.clauses as Clause[]
   if (loaded.source.company.person_type === 'pf' && clauses.some((c) => placeholdersIn(`${c.title}\n${c.text}`).includes('locador.cnpj'))) {
     return {
@@ -84,6 +112,8 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
       number,
       version,
       clauses,
+      kind: loaded.kind,
+      layout: asLayout(template.layout),
       values: built.values,
       legalReviewed: template.legal_reviewed,
       templateVersion: template.version,
@@ -107,7 +137,7 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
     p_version_id: versionId,
     p_version: version,
     p_template: template.id,
-    p_data: { values: built.values, template_version: template.version },
+    p_data: { values: built.values, template_version: template.version, kind: loaded.kind },
     p_path: path,
     p_sha256: sha256Hex(bytes),
     p_size: bytes.byteLength,
@@ -116,7 +146,7 @@ export async function generateContract(supabase: Supa, rentalId: string): Promis
     await removeContractObjects([path])
     return dbError(error, 'Não foi possível registrar o contrato.')
   }
-  return { ok: true, message: `Contrato ${number} versão ${version} gerado.`, data: { versionId, version } }
+  return { ok: true, message: `${kindLabel} ${number} versão ${version} gerado.`, data: { versionId, version } }
 }
 
 /**
@@ -146,8 +176,10 @@ export async function syncContractWithRental(supabase: Supa, rentalId: string): 
   if (contract) {
     const loaded = await loadContractSource(supabase, rentalId)
     const built = loaded ? buildContractValues(loaded.source) : null
-    const stored = ((contract.current?.data as { values?: Record<string, string> } | null)?.values) ?? {}
-    if (!built?.ok || changedFields(stored, built.values).length === 0) return null
+    const data = contract.current?.data as { values?: Record<string, string>; kind?: string } | null
+    const stored = data?.values ?? {}
+    const sameKind = (data?.kind ?? 'locacao') === loaded?.kind
+    if (!built?.ok || (sameKind && changedFields(stored, built.values).length === 0)) return null
   }
   return generateContract(supabase, rentalId)
 }

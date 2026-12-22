@@ -12,6 +12,7 @@ import { formatDateTime } from '@/lib/br/date'
 import { whatsappStatus } from '@/lib/integrations/whatsapp'
 import { GOVBR_SIGNER_URL, GOVBR_VALIDATOR_URL, signatureStatus } from '@/lib/integrations/signature'
 import { listTemplates } from '@/modules/contracts/queries'
+import { CONTRACT_KINDS, CONTRACT_KIND_KEYS } from '@/modules/contracts/template'
 import { NewDraftButton, RequireSignedSwitch } from '@/modules/contracts/template-controls'
 
 export const metadata: Metadata = { title: 'Contratos e integrações' }
@@ -23,8 +24,6 @@ export default async function ContractSettingsPage() {
     listTemplates(),
     supabase.from('company_settings').select('require_signed_contract').eq('id', 1).single(),
   ])
-  const current = templates.find((t) => t.is_current)
-  const draft = templates.find((t) => !t.published_at)
   const wa = whatsappStatus()
   const sig = signatureStatus()
 
@@ -35,43 +34,55 @@ export default async function ContractSettingsPage() {
 
       <div className="grid gap-4">
         <Card><CardContent className="grid gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-base font-semibold"><FileText className="size-5 text-gold" /> Modelos de contrato</h2>
-            {current && !draft && <NewDraftButton fromId={current.id} fromVersion={current.version} />}
-          </div>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><FileText className="size-5 text-gold" /> Modelos de contrato</h2>
           <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
             <Scale className="mt-0.5 size-4 shrink-0 text-gold" />
-            O modelo inicial é uma minuta baseada no Código Civil (arts. 565 a 578), no CTB e na LGPD. Ele não é parecer jurídico:
-            submeta o texto à revisão de um advogado antes do uso comercial e publique a versão revisada marcando a revisão.
+            Ao gerar o contrato de uma locação, a equipe escolhe o modelo: locação simples ou locação + compra. Cada tipo tem a sua versão
+            em uso. Os modelos não são parecer jurídico: submeta o texto à revisão de um advogado antes do uso comercial e publique a
+            versão revisada marcando a revisão.
           </p>
-          <ul className="grid gap-2">
-            {templates.map((t) => (
-              <li key={t.id} className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold">v{t.version} · {t.name}</p>
-                    {t.is_current && <StatusBadge label="Em uso" tone="positive" />}
-                    {!t.published_at && <StatusBadge label="Rascunho" tone="warning" />}
-                    {t.published_at && !t.is_current && <StatusBadge label="Histórico" tone="neutral" />}
-                    {t.published_at && <StatusBadge label={t.legal_reviewed ? 'Revisado por advogado' : 'Revisão jurídica pendente'} tone={t.legal_reviewed ? 'info' : 'gold'} />}
-                  </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {t.clauses.length} cláusulas · {t.published_at
-                      ? `publicado em ${formatDateTime(t.published_at)}${t.published_by_profile ? ` por ${t.published_by_profile.full_name}` : ''}`
-                      : `editado em ${formatDateTime(t.updated_at)}`}
-                  </p>
+          {CONTRACT_KIND_KEYS.map((kind) => {
+            const list = templates.filter((t) => t.kind === kind)
+            const current = list.find((t) => t.is_current)
+            const draft = list.find((t) => !t.published_at)
+            return (
+              <section key={kind} aria-labelledby={`tpl-${kind}`} className="grid gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id={`tpl-${kind}`} className="text-sm font-semibold text-gold">{CONTRACT_KINDS[kind].label}</h3>
+                  {current && !draft && <NewDraftButton fromId={current.id} fromVersion={current.version} />}
                 </div>
-                <div className="flex gap-1 self-end sm:self-auto">
-                  <Button asChild variant="ghost" size="sm">
-                    <a href={`/configuracoes/contratos/${t.id}/previa`} target="_blank" rel="noopener"><Eye /> Prévia</a>
-                  </Button>
-                  <Button asChild variant={t.published_at ? 'ghost' : 'default'} size="sm">
-                    <Link href={`/configuracoes/contratos/${t.id}`}>{t.published_at ? <><FileText /> Ver</> : <><Pencil /> Editar</>}</Link>
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                {!current && <p className="text-sm text-muted-foreground">Nenhuma versão publicada: contratos deste tipo não podem ser gerados.</p>}
+                <ul className="grid gap-2">
+                  {list.map((t) => (
+                    <li key={t.id} className="flex flex-col gap-3 rounded-lg border border-border p-3 sm:flex-row sm:items-center">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">v{t.version} · {t.name}</p>
+                          {t.is_current && <StatusBadge label="Em uso" tone="positive" />}
+                          {!t.published_at && <StatusBadge label="Rascunho" tone="warning" />}
+                          {t.published_at && !t.is_current && <StatusBadge label="Histórico" tone="neutral" />}
+                          {t.published_at && <StatusBadge label={t.legal_reviewed ? 'Revisado por advogado' : 'Revisão jurídica pendente'} tone={t.legal_reviewed ? 'info' : 'gold'} />}
+                        </div>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {t.clauses.length} {t.layout === 'secoes' ? 'seções' : 'cláusulas'} · {t.published_at
+                            ? `publicado em ${formatDateTime(t.published_at)}${t.published_by_profile ? ` por ${t.published_by_profile.full_name}` : ''}`
+                            : `editado em ${formatDateTime(t.updated_at)}`}
+                        </p>
+                      </div>
+                      <div className="flex gap-1 self-end sm:self-auto">
+                        <Button asChild variant="ghost" size="sm">
+                          <a href={`/configuracoes/contratos/${t.id}/previa`} target="_blank" rel="noopener"><Eye /> Prévia</a>
+                        </Button>
+                        <Button asChild variant={t.published_at ? 'ghost' : 'default'} size="sm">
+                          <Link href={`/configuracoes/contratos/${t.id}`}>{t.published_at ? <><FileText /> Ver</> : <><Pencil /> Editar</>}</Link>
+                        </Button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )
+          })}
         </CardContent></Card>
 
         <Card><CardContent className="grid gap-3">

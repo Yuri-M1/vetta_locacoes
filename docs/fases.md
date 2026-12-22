@@ -584,3 +584,42 @@ Migração: `20261228000100_pagamento_apos_uso.sql` — aplicada no Supabase em 
   primeiro vencimento).
 - Unitários: 116. E2E: 70 passaram, 4 pulados de propósito; novo `ajustes-2.spec.ts` (convite no
   Mailpit com logomarca e nome, primeiro vencimento padrão, ordem do a receber, fluxo do veículo).
+
+## Ajustes solicitados em 22/12/2026 — modelos de contrato
+
+Ao emitir o contrato da locação, a equipe escolhe o modelo: **Contrato de locação** (locação
+simples) ou **Contrato de locação + compra** (ao fim do prazo, ex. 48 meses, o veículo passa a
+ser do motorista). O termo de vistoria **não** acompanha o PDF do contrato (é emitido na entrega).
+
+- `contract_kind` (`locacao` | `locacao_compra`) no modelo e na locação; um modelo vigente e um
+  rascunho por tipo; publicar troca só o vigente do mesmo tipo; a geração recusa modelo de outro
+  tipo; com contrato assinado, o tipo da locação não muda.
+- Os dois modelos usam o texto fornecido pelo locador, diagramado em seções (`layout = 'secoes'`:
+  numeração do próprio texto, subitens recuados, preâmbulo sem título) e com a **Ficha de
+  Descrição dos Veículos Locados** em anexo (veículo, placa, RENAVAM/chassi, vigência, valor do
+  aluguel, forma de pagamento, valor total, franquia e km excedente na locação simples, caução).
+  Assinaturas: locatário, locador e uma testemunha. O modelo antigo (v1) ficou no histórico.
+- Datas, prazo, valores e nomes saem da locação e do cadastro: campos novos `{{locador.cpf_cnpj}}`,
+  `{{locador.representante}}`, `{{locacao.duracao}}` (meses, semanas ou dias),
+  `{{locacao.valor_total}}` (soma das parcelas geradas ou, antes da ativação, do cronograma
+  previsto pelo banco), `{{locacao.periodicidade_plural}}`, `{{locacao.periodicidade_adverbio}}`,
+  `{{locacao.valor_caucao}}`. "[NOME DA EMPRESA]", "Winner Digital…", "Cachoeirinha/RS", "R$ 8400",
+  "3 meses/48 meses" e as datas do texto original viraram campos.
+- Configurações > Empresa: **representante legal** (nome e CPF) da pessoa jurídica — obrigatório
+  para emitir contratos com locador PJ.
+- Cadastro da locação (passo Condições): "Modelo de contrato"; o diálogo "Gerar contrato" permite
+  trocar o modelo na hora. Configurações > Contratos lista os modelos por tipo.
+- Mantidos como o locador escreveu (para revisão jurídica): multa de 10% ao dia por atraso (o
+  sistema calcula multa/juros pelos percentuais da locação), 6.4 e 6.5 repetidas, 1.9.1 "pagas em
+  dia pelo locador", 9.3 "responsabilidade do locador", tolerância de 2 h, adicional de 40% do
+  combustível, 30 diárias de lucros cessantes, R$ 100/dia pela não transferência. Corrigidos só
+  erros de digitação e concordância (ex.: IGP-M, "Condições gerais", "pelo locatário",
+  "concordata" → "recuperação judicial", "Código de Trânsito Brasileiro").
+
+Migração: `20261229000100_modelos_contrato.sql`.
+
+### Verificação
+- Banco (pgTAP): 374 (novo `10_modelos_contrato.test.sql`; a guarda de modelos passou a recusar
+  cláusula sem a chave `text`, que antes passava quando o título tinha 2+ caracteres).
+- Unitários: 122.
+- E2E: 70 passaram, 4 pulados de propósito (`contratos.spec.ts`: escolha do modelo ao gerar, nova versão com locação + compra, modelos por tipo em Configurações > Contratos).

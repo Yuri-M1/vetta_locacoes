@@ -14,7 +14,7 @@ export function emptyRental(today: string, prefill: { driverId?: string; vehicle
     driver_id: prefill.driverId ?? '', vehicle_id: prefill.vehicleId ?? '', start_date: today,
     expected_end_date: addDaysISO(today, 90), billing_period: 'semanal', rent_amount: '', fee_amount: '', fee_description: '',
     discount_amount: '', first_due_date: lastFirstDueDate(today, 'semanal'), deposit_amount: '', payment_method: 'pix', km_limit: '', excess_km_fee: '', late_fine_percent: pctInput(prefill.lateFine), late_interest_percent: pctInput(prefill.lateInterest),
-    maintenance_policy: '', fuel_policy: '', insurance_terms: '', notes: '', allow_concurrent: false,
+    maintenance_policy: '', fuel_policy: '', insurance_terms: '', contract_kind: 'locacao', notes: '', allow_concurrent: false,
   }
 }
 
@@ -29,6 +29,6 @@ export function rentalToForm(r: RentalRow): RentalInput {
     late_fine_percent: r.late_fine_percent === null ? '' : String(r.late_fine_percent).replace('.', ','),
     late_interest_percent: r.late_interest_percent === null ? '' : String(r.late_interest_percent).replace('.', ','),
     maintenance_policy: r.maintenance_policy ?? '', fuel_policy: r.fuel_policy ?? '', insurance_terms: r.insurance_terms ?? '',
-    notes: r.notes ?? '', allow_concurrent: r.allow_concurrent,
+    contract_kind: r.contract_kind, notes: r.notes ?? '', allow_concurrent: r.allow_concurrent,
   }
 }

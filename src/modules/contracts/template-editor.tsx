@@ -10,12 +10,16 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { saveTemplateDraftAction } from './actions'
-import { CONTRACT_FIELDS, clauseHeading, unknownPlaceholders, type Clause } from './template'
+import { CONTRACT_FIELDS, templateHeading, unknownPlaceholders, type Clause, type TemplateLayout } from './template'
 
 type Item = Clause & { key: number }
 
 /** Editor do rascunho de modelo: nome, observações e cláusulas (com campos {{grupo.campo}}). */
-export function TemplateEditor({ id, initial }: { id: string; initial: { name: string; notes: string | null; clauses: Clause[] } }) {
+export function TemplateEditor({ id, layout, initial }: {
+  id: string
+  layout: TemplateLayout
+  initial: { name: string; notes: string | null; clauses: Clause[] }
+}) {
   const router = useRouter()
   const [name, setName] = useState(initial.name)
   const [notes, setNotes] = useState(initial.notes ?? '')
@@ -58,12 +62,19 @@ export function TemplateEditor({ id, initial }: { id: string; initial: { name: s
             <Label htmlFor="tpl-notes">Observações internas</Label>
             <Textarea id="tpl-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} maxLength={2000} />
           </div>
+          {layout === 'secoes' && (
+            <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
+              Modelo em seções: os títulos não recebem numeração automática — escreva a numeração no texto (1.1, 1.2…). Separe os itens
+              com uma linha em branco; subitens (4.4.1) saem recuados. Uma seção sem título serve de preâmbulo. A Ficha de Descrição dos
+              Veículos Locados é anexada automaticamente.
+            </p>
+          )}
         </CardContent></Card>
 
         {items.map((c, i) => (
           <Card key={c.key}><CardContent className="grid gap-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-gold">{clauseHeading(i, c.title || '…')}</p>
+              <p className="text-xs font-semibold text-gold">{layout === 'secoes' ? templateHeading(layout, i, c.title) : templateHeading(layout, i, c.title || '…')}</p>
               <div className="flex gap-1">
                 <Button type="button" variant="ghost" size="icon" aria-label="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
                 <Button type="button" variant="ghost" size="icon" aria-label="Mover para baixo" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
@@ -72,7 +83,7 @@ export function TemplateEditor({ id, initial }: { id: string; initial: { name: s
               </div>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor={`title-${c.key}`}>Título</Label>
+              <Label htmlFor={`title-${c.key}`}>Título{layout === 'secoes' ? ' (opcional)' : ''}</Label>
               <Input id={`title-${c.key}`} value={c.title} onChange={(e) => update(c.key, { title: e.target.value })} maxLength={150} />
             </div>
             <div className="grid gap-1.5">

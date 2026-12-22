@@ -5,14 +5,14 @@ import { normalizePlate } from '@/lib/br/vehicle'
 import type { Database } from '@/types/database'
 import { buildContractValues } from './values'
 import { changedFields, loadContractSource } from './service'
-import type { Clause } from './template'
+import { asLayout, type Clause, type ContractKind } from './template'
 
 type Enums = Database['public']['Enums']
 export type ContractStatus = Enums['contract_status']
 
 const VERSION_COLUMNS = `id, version, status, generated_at, sent_at, sent_channel, sent_to, signed_on, signed_at, signature_detected,
   canceled_at, cancel_reason, superseded_at, data,
-  template:contract_templates(version, legal_reviewed),
+  template:contract_templates(version, kind, legal_reviewed),
   generated_by_profile:profiles!contract_versions_generated_by_fkey(full_name),
   sent_by_profile:profiles!contract_versions_sent_by_fkey(full_name),
   signed_by_profile:profiles!contract_versions_signed_registered_by_fkey(full_name),
@@ -115,9 +115,9 @@ export async function listTemplates() {
   const supabase = await createClient()
   const { data } = await supabase
     .from('contract_templates')
-    .select('id, version, name, notes, legal_reviewed, is_current, published_at, created_at, updated_at, clauses, published_by_profile:profiles!contract_templates_published_by_fkey(full_name)')
+    .select('id, version, kind, layout, name, notes, legal_reviewed, is_current, published_at, created_at, updated_at, clauses, published_by_profile:profiles!contract_templates_published_by_fkey(full_name)')
     .order('version', { ascending: false })
-  return (data ?? []).map((t) => ({ ...t, clauses: t.clauses as Clause[] }))
+  return (data ?? []).map((t) => ({ ...t, kind: t.kind as ContractKind, layout: asLayout(t.layout), clauses: t.clauses as Clause[] }))
 }
 
 export async function getTemplate(id: string) {
@@ -125,8 +125,8 @@ export async function getTemplate(id: string) {
   const supabase = await createClient()
   const { data } = await supabase
     .from('contract_templates')
-    .select('id, version, name, notes, legal_reviewed, is_current, published_at, clauses')
+    .select('id, version, kind, layout, name, notes, legal_reviewed, is_current, published_at, clauses')
     .eq('id', id)
     .maybeSingle()
-  return data ? { ...data, clauses: data.clauses as Clause[] } : null
+  return data ? { ...data, kind: data.kind as ContractKind, layout: asLayout(data.layout), clauses: data.clauses as Clause[] } : null
 }
