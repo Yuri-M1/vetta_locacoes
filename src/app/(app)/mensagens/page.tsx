@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/layout/page-header'
 import { EmptyState } from '@/components/common/empty-state'
 import { Button } from '@/components/ui/button'
 import { DispatchForm } from '@/modules/messages/dispatch-form'
-import { listDriverOptions, listMessageTemplates } from '@/modules/messages/queries'
+import { getMetaTemplateStates, listDriverOptions, listMessageTemplates } from '@/modules/messages/queries'
 
 export const metadata: Metadata = { title: 'Nova mensagem' }
 
@@ -25,7 +25,12 @@ export default async function NewMessagePage({ searchParams }: PageProps<'/mensa
   const profile = await requirePermission('messages.send')
   const sp = await searchParams
   const preset = firstParam(sp.motorista)
-  const [templates, drivers] = await Promise.all([listMessageTemplates({ activeOnly: true }), listDriverOptions()])
+  const [active, drivers] = await Promise.all([listMessageTemplates({ activeOnly: true }), listDriverOptions()])
+  const states = await getMetaTemplateStates(active)
+  const templates = active.map((t) => {
+    const st = states?.get(t.id)
+    return st && !st.usable ? { ...t, notice: st.label.toLowerCase() } : t
+  })
   const canTemplates = can(profile.role, 'messages.templates')
 
   return (

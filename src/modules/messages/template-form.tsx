@@ -20,7 +20,7 @@ type Initial = { label: string; meta_name: string; language: string; category: s
 
 const EMPTY: Initial = { label: '', meta_name: '', language: 'pt_BR', category: 'utilidade', body: '', variables: [], active: true }
 
-/** Cadastro local de um modelo já aprovado no WhatsApp Manager (nome, idioma e texto idênticos aos da Meta). */
+/** Modelo de mensagem: ao salvar, o servidor confere com a Meta e, se ainda não existir lá, envia para aprovação. */
 export function MessageTemplateForm({ id, initial = EMPTY }: { id: string | null; initial?: Initial }) {
   const router = useRouter()
   const [v, setV] = useState(initial)
@@ -59,7 +59,7 @@ export function MessageTemplateForm({ id, initial = EMPTY }: { id: string | null
           <Input value={v.label} onChange={(e) => set('label', e.target.value)} maxLength={80} placeholder="Ex.: Lembrete de vencimento" />
         </FormField>
         <FormField id="meta_name" label="Nome do modelo na Meta" required error={errors.meta_name}
-          hint="Exatamente como aparece no WhatsApp Manager (ex.: lembrete_vencimento).">
+          hint="Letras minúsculas, números e _ (ex.: lembrete_vencimento). Se já existir no WhatsApp Manager, use o mesmo nome.">
           <Input value={v.meta_name} onChange={(e) => set('meta_name', e.target.value.toLowerCase().replace(/\s+/g, '_'))} maxLength={512}
             autoCapitalize="none" autoCorrect="off" spellCheck={false} className="font-mono" />
         </FormField>
@@ -75,7 +75,7 @@ export function MessageTemplateForm({ id, initial = EMPTY }: { id: string | null
           </FormField>
         </div>
         <FormField id="body" label="Texto do modelo" required error={errors.body ?? problem ?? undefined} className="sm:col-span-2"
-          hint="Copie o corpo aprovado na Meta, com as variáveis {{1}}, {{2}}... na mesma posição.">
+          hint="Use {{1}}, {{2}}... para os dados de cada motorista. A Meta não aceita variável no início ou no fim do texto. Se o modelo já existir na Meta, copie o texto igual.">
           <Textarea value={v.body} onChange={(e) => set('body', e.target.value)} rows={6} maxLength={1024} />
         </FormField>
 
@@ -111,8 +111,8 @@ export function MessageTemplateForm({ id, initial = EMPTY }: { id: string | null
             {v.body.trim() ? previewMessage(v.body, variables) : <span className="text-muted-foreground">O texto aparece aqui.</span>}
           </p>
           <p className="text-xs text-muted-foreground">
-            O envio usa o modelo aprovado na Meta; este texto serve para a prévia e para o histórico. Se o nome, o idioma ou a quantidade
-            de variáveis não conferirem com a Meta, o WhatsApp recusa o envio.
+            Ao salvar, o sistema confere o modelo na Meta: se ainda não existir, envia para aprovação; se existir, o texto precisa
+            ser igual. O modelo só pode ser enviado depois de aprovado pela Meta.
           </p>
         </CardContent></Card>
         <div className="flex flex-wrap gap-2">

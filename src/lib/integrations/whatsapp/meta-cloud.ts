@@ -133,8 +133,9 @@ function friendlyMessage(code: number | undefined, status: number): string {
       return 'Fora da janela de 24 horas: só um modelo aprovado pode iniciar a conversa com o motorista.'
     case 131026:
       return 'O número do motorista não pode receber mensagens no WhatsApp.'
-    case 132000:
     case 132001:
+      return 'O modelo não existe na conta do WhatsApp com este nome e idioma, ou ainda não foi aprovado pela Meta. Confira em Mensagens > Modelos.'
+    case 132000:
     case 132005:
     case 132007:
     case 132012:

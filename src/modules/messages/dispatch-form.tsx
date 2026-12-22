@@ -85,7 +85,8 @@ export function DispatchForm({ templates, drivers, canBroadcast, configured, pre
       <div className="grid gap-4">
         <Card><CardContent className="grid gap-4">
           <h2 className="text-base font-semibold">Mensagem</h2>
-          <FormField id="template" label="Modelo aprovado" required error={errors.template_id}>
+          <FormField id="template" label="Modelo aprovado" required error={errors.template_id}
+            hint={template?.notice ? `Este modelo ainda não pode ser enviado: ${template.notice}. Dá para programar, mas o envio falha se não for aprovado até a data.` : undefined}>
             <NativeSelect value={templateId} onChange={(e) => {
               setTemplateId(e.target.value)
               setValues({})
@@ -93,7 +94,7 @@ export function DispatchForm({ templates, drivers, canBroadcast, configured, pre
               if (t && !title.trim()) setTitle(t.label)
             }}>
               <option value="" disabled>Escolha o modelo…</option>
-              {templates.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              {templates.map((t) => <option key={t.id} value={t.id}>{t.notice ? `${t.label} (${t.notice})` : t.label}</option>)}
             </NativeSelect>
           </FormField>
           {free.map((n) => (

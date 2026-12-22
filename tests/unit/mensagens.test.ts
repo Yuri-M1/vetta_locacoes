@@ -5,6 +5,8 @@ vi.mock('server-only', () => ({}))
 
 import { MetaCloudWhatsapp, templateText } from '@/lib/integrations/whatsapp/meta-cloud'
 import { WhatsappError } from '@/lib/integrations/whatsapp/types'
+import { MetaTemplates } from '@/lib/integrations/whatsapp/meta-templates'
+import { metaStatusInfo, metaTemplateProblem, normalizeTemplateBody, templateExamples } from '@/modules/messages/meta-check'
 import { parseWebhook, verifyMetaSignature } from '@/modules/messages/webhook'
 import {
   asVariables, freeVariableNumbers, placeholderNumbers, previewMessage, renderMessage, templateBodyProblem,
@@ -175,5 +177,65 @@ describe('WhatsApp Cloud API: modelos e texto', () => {
     expect(templateText('a\n\tb')).toBe('a b')
     expect(templateText('a      b')).toBe('a   b')
     expect(templateText('   ')).toBe('—')
+  })
+})
+
+describe('modelos na Meta', () => {
+  const meta = (over: Partial<Parameters<typeof metaTemplateProblem>[1]> = {}) => ({
+    status: 'APPROVED', body: 'Olá, {{1}}! Vence em {{2}}.', headerFormat: null, needsExtraParams: false, rejectedReason: null, ...over,
+  })
+
+  it('compara o texto ignorando espaços e quebras de linha', () => {
+    expect(normalizeTemplateBody('Olá,  {{ 1 }}!\n\nVence')).toBe('Olá, {{1}}! Vence')
+    expect(metaTemplateProblem('Olá, {{ 1 }}!\nVence em {{2}}.', meta())).toBeNull()
+    expect(metaTemplateProblem('Olá, {{1}}! Vence hoje.', meta())).toMatch(/não confere.*Vence em \{\{2\}\}/)
+  })
+
+  it('recusa cabeçalho de mídia e variáveis fora do corpo', () => {
+    expect(metaTemplateProblem('Olá, {{1}}! Vence em {{2}}.', meta({ headerFormat: 'DOCUMENT' }))).toMatch(/cabeçalho de mídia/)
+    expect(metaTemplateProblem('Olá, {{1}}! Vence em {{2}}.', meta({ headerFormat: 'TEXT' }))).toBeNull()
+    expect(metaTemplateProblem('Olá, {{1}}! Vence em {{2}}.', meta({ needsExtraParams: true }))).toMatch(/botão de link/)
+  })
+
+  it('só modelo aprovado pode ser enviado', () => {
+    expect(metaStatusInfo('APPROVED')).toMatchObject({ usable: true })
+    expect(metaStatusInfo('PENDING')).toMatchObject({ usable: false, label: 'Aguardando aprovação da Meta' })
+    expect(metaStatusInfo('REJECTED').usable).toBe(false)
+    expect(metaStatusInfo(null).label).toBe('Não existe na Meta')
+    expect(templateExamples(['motorista.primeiro_nome', 'livre'])).toEqual(['Ana', 'texto de exemplo'])
+  })
+
+  it('busca pelo nome exato e idioma e cria o modelo com exemplos', async () => {
+    const list = { data: [
+      { id: '1', name: 'lembrete_vencimento_2', language: 'pt_BR', status: 'APPROVED', components: [{ type: 'BODY', text: 'x' }] },
+      { id: '2', name: 'lembrete_vencimento', language: 'en_US', status: 'APPROVED', components: [] },
+      { id: '3', name: 'lembrete_vencimento', language: 'pt_BR', status: 'PENDING', rejected_reason: 'NONE',
+        components: [{ type: 'HEADER', format: 'TEXT', text: 'Aviso {{1}}' }, { type: 'BODY', text: 'Olá, {{1}}!' }] },
+    ] }
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(list)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: '99', status: 'PENDING' })))
+    const api = new MetaTemplates({ accessToken: 'tok', wabaId: '777', apiVersion: 'v23.0' }, fetchMock as unknown as typeof fetch)
+    const found = await api.find('lembrete_vencimento', 'pt_BR')
+    expect(found).toMatchObject({ id: '3', status: 'PENDING', body: 'Olá, {{1}}!', headerFormat: 'TEXT', needsExtraParams: true, rejectedReason: null })
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/v23.0/777/message_templates?')
+    expect(await api.find('nao_existe', 'pt_BR')).toBeNull()
+    await expect(api.create({ name: 'lembrete', language: 'pt_BR', category: 'UTILITY', body: 'Olá, {{1}}! Até logo.', examples: ['Ana'] }))
+      .resolves.toEqual({ id: '99', status: 'PENDING' })
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body as string)).toEqual({
+      name: 'lembrete', language: 'pt_BR', category: 'UTILITY',
+      components: [{ type: 'BODY', text: 'Olá, {{1}}! Até logo.', example: { body_text: [['Ana']] } }],
+    })
+  })
+
+  it('mostra o motivo da recusa da Meta', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({
+      error: { code: 100, message: 'Invalid parameter', error_user_msg: 'Variables can\'t be at the start or end of the template.' },
+    }), { status: 400 }))
+    const api = new MetaTemplates({ accessToken: 'tok', wabaId: '777', apiVersion: 'v23.0' }, fetchMock as unknown as typeof fetch)
+    const err = await api.create({ name: 'x', language: 'pt_BR', category: 'UTILITY', body: '{{1}}', examples: ['a'] }).catch((e: unknown) => e)
+    expect(err).toBeInstanceOf(WhatsappError)
+    expect((err as WhatsappError).message).toBe('A Meta recusou o pedido: Variables can\'t be at the start or end of the template.')
   })
 })

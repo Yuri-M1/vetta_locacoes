@@ -124,9 +124,12 @@ Usa o mesmo número e o mesmo token do item anterior (o token precisa também de
    clique em "Verificar e salvar" e **assine o campo `messages`**.
 6. **Agendador**: `node --env-file=.env.nuvem scripts/configurar-mensageria.mjs` (grava URL e
    segredo no Vault; o pg_cron passa a chamar o processador a cada minuto quando houver mensagens).
-7. **Modelos**: crie no WhatsApp Manager (categoria *Utilidade*, idioma Português (BR)), aguarde a
-   aprovação e cadastre cada um em Mensagens > Modelos com o mesmo nome e texto, escolhendo a
-   origem de cada variável ({{1}} = primeiro nome, {{2}} = vencimento etc.).
+7. **Modelos**: informe `WHATSAPP_BUSINESS_ACCOUNT_ID` (o WABA ID do número). Em Mensagens > Modelos,
+   cadastre o texto e a origem de cada variável ({{1}} = primeiro nome, {{2}} = vencimento etc.): ao
+   salvar, o sistema envia o modelo para aprovação da Meta (ou, se já existir lá com o mesmo nome e
+   idioma, confere se o texto é igual). A lista mostra a situação na Meta; envio imediato só com
+   modelo aprovado, e disparo com modelo inexistente na Meta é recusado. Sem o WABA ID, o sistema
+   não confere e o modelo precisa ser criado à mão no WhatsApp Manager com o mesmo nome e texto.
 8. **Registro do número**: se o número ainda não estiver ativo na Cloud API, registre-o
    (WhatsApp Manager > Telefones, ou `POST /{phone-number-id}/register` com o PIN de duas etapas).
    O número deixa de funcionar no aplicativo WhatsApp Business do celular, salvo se a conta usar

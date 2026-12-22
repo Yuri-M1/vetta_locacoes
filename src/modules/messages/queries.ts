@@ -2,7 +2,9 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { normalizeSearch } from '@/lib/search'
 import type { Database } from '@/types/database'
+import { getMetaTemplates, type MetaTemplate } from '@/lib/integrations/whatsapp'
 import { asVariables } from './variables'
+import { metaStatusInfo, metaTemplateProblem } from './meta-check'
 
 type Enums = Database['public']['Enums']
 export type MessageStatus = Enums['message_status']
@@ -19,6 +21,38 @@ export type TemplateOption = {
   body: string
   variables: string[]
   active: boolean
+  /** Por que o modelo ainda não pode ser enviado (Meta), quando foi possível conferir. */
+  notice?: string
+}
+
+export type MetaTemplateState = { label: string; tone: ReturnType<typeof metaStatusInfo>['tone']; usable: boolean; detail: string | null }
+
+/**
+ * Situação de cada modelo na Meta (chave = id do modelo no sistema). null quando não dá para conferir:
+ * WHATSAPP_BUSINESS_ACCOUNT_ID ausente ou Meta fora do ar.
+ */
+export async function getMetaTemplateStates(templates: Pick<TemplateOption, 'id' | 'meta_name' | 'language' | 'body'>[]): Promise<Map<string, MetaTemplateState> | null> {
+  const meta = getMetaTemplates()
+  if (!meta || !templates.length) return null
+  let remote: MetaTemplate[]
+  try {
+    remote = await meta.list()
+  } catch (e) {
+    console.error('[mensagens] modelos da Meta', e)
+    return null
+  }
+  const states = new Map<string, MetaTemplateState>()
+  for (const t of templates) {
+    const found = remote.find((r) => r.name === t.meta_name && r.language === t.language) ?? null
+    const problem = found ? metaTemplateProblem(t.body, found) : null
+    if (problem) {
+      states.set(t.id, { label: 'Diferente da Meta', tone: 'negative', usable: false, detail: problem })
+      continue
+    }
+    const st = metaStatusInfo(found?.status ?? null)
+    states.set(t.id, { ...st, detail: found?.rejectedReason ? `Motivo: ${found.rejectedReason}` : null })
+  }
+  return states
 }
 
 export async function listMessageTemplates(opts: { activeOnly?: boolean } = {}): Promise<TemplateOption[]> {

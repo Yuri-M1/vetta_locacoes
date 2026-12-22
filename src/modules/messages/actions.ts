@@ -6,9 +6,10 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { dbError, uniqueViolation, validationError, type ActionResult } from '@/lib/actions'
-import { whatsappStatus } from '@/lib/integrations/whatsapp'
+import { getMetaTemplates, whatsappStatus, WhatsappError, type MetaTemplate } from '@/lib/integrations/whatsapp'
 import { dispatchSchema, messageTemplateSchema, textMessageSchema } from '@/schemas/messages'
 import { processMessageQueue, type QueueResult } from './dispatcher'
+import { META_CATEGORY, metaStatusInfo, metaTemplateProblem, templateExamples } from './meta-check'
 
 const uuid = z.uuid()
 
@@ -46,6 +47,45 @@ export async function saveMessageTemplateAction(id: string | null, input: unknow
   if (!parsed.success) return validationError(parsed.error)
   const supabase = await createClient()
   const row = { ...parsed.data, variables: parsed.data.variables }
+
+  // Nome e idioma repetidos: avisa antes de tocar na Meta.
+  let dup = supabase.from('message_templates').select('id').eq('meta_name', row.meta_name).eq('language', row.language)
+  if (id) dup = dup.neq('id', id)
+  const { data: same } = await dup.limit(1)
+  if (same?.length) return { ok: false, error: 'Revise os campos destacados.', fieldErrors: { meta_name: ['Já existe um modelo com este nome e idioma.'] } }
+
+  // Modelo ativo: confere com a Meta. Se não existe lá, envia para aprovação; se existe, o texto precisa conferir.
+  let note = ''
+  const meta = row.active ? getMetaTemplates() : null
+  if (row.active && !meta) {
+    note = ' Atenção: o sistema não conferiu o modelo na Meta (WHATSAPP_BUSINESS_ACCOUNT_ID não configurado). Confira nome, idioma e texto no WhatsApp Manager.'
+  } else if (meta) {
+    try {
+      const found = await meta.find(row.meta_name, row.language)
+      if (found) {
+        const problem = metaTemplateProblem(row.body, found)
+        if (problem) return { ok: false, error: problem, fieldErrors: { body: [problem] } }
+        const st = metaStatusInfo(found.status)
+        if (!st.usable) note = ` Situação na Meta: ${st.label.toLowerCase()}${found.rejectedReason ? ` (${found.rejectedReason})` : ''}.`
+      } else {
+        await meta.create({
+          name: row.meta_name,
+          language: row.language,
+          category: META_CATEGORY[row.category],
+          body: row.body,
+          examples: templateExamples(row.variables),
+        })
+        note = ' Enviado para aprovação da Meta: poderá ser usado depois de aprovado (em geral, de minutos a algumas horas).'
+      }
+    } catch (e) {
+      if (e instanceof WhatsappError) {
+        console.error('[mensagens] modelo na Meta', e.detail ?? e.message)
+        return { ok: false, error: e.message }
+      }
+      throw e
+    }
+  }
+
   const { data, error } = id
     ? await supabase.from('message_templates').update(row).eq('id', id).select('id').single()
     : await supabase.from('message_templates').insert(row).select('id').single()
@@ -56,7 +96,7 @@ export async function saveMessageTemplateAction(id: string | null, input: unknow
     )
   }
   refresh()
-  return { ok: true, message: 'Modelo salvo.', data: { id: data.id } }
+  return { ok: true, message: `Modelo salvo.${note}`, data: { id: data.id } }
 }
 
 export async function deleteMessageTemplateAction(id: string): Promise<ActionResult> {
@@ -74,6 +114,37 @@ export async function deleteMessageTemplateAction(id: string): Promise<ActionRes
 
 // ----------------------------------------------------------------------------- Disparos
 
+type TemplateCheck = { usable: boolean; missing: boolean; message: string }
+
+/**
+ * Situação do modelo na Meta antes de disparar. null = não deu para conferir (WABA não configurada ou
+ * Meta fora do ar): o envio segue e, se a Meta recusar, a falha fica registrada no histórico.
+ */
+async function checkTemplateOnMeta(supabase: Awaited<ReturnType<typeof createClient>>, templateId: string): Promise<TemplateCheck | null> {
+  const meta = getMetaTemplates()
+  if (!meta) return null
+  const { data: t } = await supabase.from('message_templates').select('label, meta_name, language, body').eq('id', templateId).maybeSingle()
+  if (!t) return null
+  let found: MetaTemplate | null
+  try {
+    found = await meta.find(t.meta_name, t.language)
+  } catch (e) {
+    console.error('[mensagens] conferência do modelo', e instanceof WhatsappError ? (e.detail ?? e.message) : e)
+    return null
+  }
+  if (!found) {
+    return {
+      usable: false,
+      missing: true,
+      message: `O modelo “${t.label}” (${t.meta_name}, ${t.language}) não existe na conta do WhatsApp. Abra Mensagens > Modelos e salve o modelo para enviá-lo à aprovação da Meta.`,
+    }
+  }
+  const problem = metaTemplateProblem(t.body, found)
+  if (problem) return { usable: false, missing: true, message: `Modelo “${t.label}”: ${problem}` }
+  const st = metaStatusInfo(found.status)
+  return { usable: st.usable, missing: false, message: `O modelo “${t.label}” ainda não pode ser usado: ${st.label.toLowerCase()}.` }
+}
+
 export async function createDispatchAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   const profile = await requirePermission('messages.send')
   const parsed = dispatchSchema.safeParse(input)
@@ -85,6 +156,9 @@ export async function createDispatchAction(input: unknown): Promise<ActionResult
   if (v.sendNow && !whatsappStatus().configured) return { ok: false, error: NOT_CONFIGURED }
 
   const supabase = await createClient()
+  // Modelo inexistente ou diferente na Meta: bloqueia sempre. Aguardando aprovação: bloqueia só o envio imediato.
+  const check = await checkTemplateOnMeta(supabase, v.template_id)
+  if (check && !check.usable && (v.sendNow || check.missing)) return { ok: false, error: check.message }
   const { data: id, error } = await supabase.rpc('message_dispatch_create', {
     p_title: v.title,
     p_template: v.template_id,
@@ -105,7 +179,8 @@ export async function createDispatchAction(input: unknown): Promise<ActionResult
   }
   refresh()
   const warn = whatsappStatus().configured ? '' : ' Atenção: o WhatsApp ainda não está configurado; nada será enviado até a configuração.'
-  return { ok: true, message: `Envio programado.${warn}`, data: { id } }
+  const metaWarn = check && !check.usable ? ` Atenção: ${check.message} Se não for aprovado até o envio, a mensagem falha.` : ''
+  return { ok: true, message: `Envio programado.${warn}${metaWarn}`, data: { id } }
 }
 
 export async function setDispatchStatusAction(id: string, status: 'ativa' | 'pausada' | 'cancelada'): Promise<ActionResult> {

@@ -1,8 +1,10 @@
 import 'server-only'
 import { MetaCloudWhatsapp } from './meta-cloud'
+import { MetaTemplates } from './meta-templates'
 import type { WhatsappProvider, WhatsappStatus } from './types'
 
 export * from './types'
+export type { MetaTemplate } from './meta-templates'
 
 /**
  * Lê a configuração do provedor nas variáveis de ambiente (somente servidor).
@@ -38,6 +40,18 @@ export function getWhatsappProvider(): WhatsappProvider | null {
   const c = readConfig()
   if (c.missing.length || !c.config) return null
   return new MetaCloudWhatsapp(c.config)
+}
+
+/**
+ * Consulta e cadastro de modelos na conta do WhatsApp Business (WABA). Precisa do token e de
+ * WHATSAPP_BUSINESS_ACCOUNT_ID; sem eles o sistema não confere os modelos com a Meta.
+ */
+export function getMetaTemplates(): MetaTemplates | null {
+  const env = process.env
+  const accessToken = env.WHATSAPP_ACCESS_TOKEN?.trim()
+  const wabaId = env.WHATSAPP_BUSINESS_ACCOUNT_ID?.trim()
+  if (!accessToken || !wabaId || !/^\d+$/.test(wabaId)) return null
+  return new MetaTemplates({ accessToken, wabaId, apiVersion: env.WHATSAPP_API_VERSION?.trim() || 'v23.0' })
 }
 
 /**
