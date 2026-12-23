@@ -24,4 +24,17 @@ export type SimulationMetrics = {
 
 export type SimulationOtherCost = { label: string; amount: number; frequency: SimulationCostFrequency }
 
-export type ProjectionPoint = { month: number; vehicle: number; benchmark: number; investment: number }
+export type ProjectionPoint = {
+  month: number
+  /** Lucro acumulado do veículo. */
+  vehicle: number
+  /** Rendimento acumulado da aplicação (só os juros). */
+  benchmark: number
+  investment: number
+  /** Valor do veículo depreciado no mês. */
+  vehicle_value: number
+  /** Lucro acumulado + valor do veículo. */
+  rental_wealth: number
+  /** Valor de compra com juros compostos. */
+  benchmark_wealth: number
+}

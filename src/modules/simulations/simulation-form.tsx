@@ -22,7 +22,7 @@ import type { VehicleTypeOption } from '@/modules/vehicle-types/types'
 import { simulationSchema, type SimulationData, type SimulationInput } from '@/schemas/simulations'
 import { previewSimulationAction, saveSimulationAction } from './actions'
 import { FipeLookup } from './fipe-lookup'
-import { SIMULATION_ASSUMPTIONS, SimulationStatement, SimulationStats } from './simulation-summary'
+import { SIMULATION_ASSUMPTIONS, SimulationStatement, SimulationStats, WealthPreview } from './simulation-summary'
 import type { SimulationMetrics } from './types'
 
 type Props = { simulationId?: string; defaults: SimulationInput; types: VehicleTypeOption[] }
@@ -211,6 +211,10 @@ export function SimulationForm({ simulationId, defaults, types }: Props) {
             hint="Ex.: CDB a 1% ao mês. O resultado mostra se o veículo rende mais ou menos que ela.">
             <Input inputMode="decimal" maxLength={5} {...register('benchmark_rate')} />
           </FormField>
+          <FormField id="depreciation_annual_pct" label="Desvalorização do veículo (% ao ano)" required error={err('depreciation_annual_pct')}
+            hint="Quanto o veículo perde de valor por ano. Entra na comparação do patrimônio (veículo + aluguel) com a aplicação.">
+            <Input inputMode="decimal" maxLength={5} {...register('depreciation_annual_pct')} />
+          </FormField>
           <FormField id="notes" label="Observações" error={err('notes')} className="sm:col-span-2">
             <Textarea rows={3} maxLength={2000} {...register('notes')} />
           </FormField>
@@ -229,6 +233,7 @@ export function SimulationForm({ simulationId, defaults, types }: Props) {
             {preview && (preview.revenue_month ?? 0) > 0 && (purchase ?? 0) > 0 ? (
               <>
                 <SimulationStats metrics={preview} compact />
+                <WealthPreview metrics={preview} />
                 <details className="group">
                   <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">Ver demonstrativo</summary>
                   <div className="mt-2"><SimulationStatement metrics={preview} /></div>

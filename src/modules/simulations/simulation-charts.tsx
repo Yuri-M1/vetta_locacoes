@@ -119,3 +119,73 @@ export function SimulationComparisonChart({ data }: { data: ComparisonRow[] }) {
     </ChartCard>
   )
 }
+
+type WealthRow = ProjectionPoint & { label: string; diff: number; [key: string]: unknown }
+
+/**
+ * Patrimônio mês a mês: locação (lucro acumulado + valor do veículo depreciado) × aplicação
+ * (valor de compra com juros compostos). A linha tracejada é o valor do veículo.
+ */
+export function WealthChart({ data, payback, overtake }: { data: ProjectionPoint[]; payback: number | null; overtake: number | null }) {
+  const rows: WealthRow[] = data.map((d) => ({ ...d, label: d.month === 0 ? 'Compra' : `Mês ${d.month}`, diff: d.rental_wealth - d.benchmark_wealth }))
+  const last = rows.at(-1)?.month ?? 0
+  const step = data.length > 61 ? 12 : 6
+  function Content({ active, payload }: TooltipContentProps) {
+    const row = payload?.[0]?.payload as WealthRow | undefined
+    if (!active || !row) return null
+    return (
+      <TooltipBox
+        title={row.month === 0 ? 'Compra' : `Mês ${row.month} (${durationLabel(row.month)})`}
+        items={[
+          { label: 'Locação: lucro + veículo', value: formatBRL(row.rental_wealth), color: VEHICLE },
+          { label: 'Aplicação: capital + juros', value: formatBRL(row.benchmark_wealth), color: BENCHMARK },
+          { label: 'Valor do veículo', value: formatBRL(row.vehicle_value), color: INK.muted },
+          { label: row.diff >= 0 ? 'Vantagem da locação' : 'Vantagem da aplicação', value: formatBRL(Math.abs(row.diff)) },
+        ]}
+      />
+    )
+  }
+  return (
+    <ChartCard
+      title="Patrimônio: locação × aplicação"
+      description="Locação = lucro acumulado do aluguel + valor do veículo depreciado. Aplicação = o mesmo valor de compra rendendo juros compostos."
+      legend={[
+        { label: 'Locação (lucro + veículo)', color: VEHICLE },
+        { label: 'Aplicação (capital + juros)', color: BENCHMARK },
+        { label: 'Valor do veículo', color: INK.muted },
+      ]}
+      rows={rows}
+      columns={[
+        { key: 'label', label: 'Mês' },
+        { key: 'vehicle', label: 'Lucro acumulado', format: 'money' },
+        { key: 'vehicle_value', label: 'Valor do veículo', format: 'money' },
+        { key: 'rental_wealth', label: 'Locação (total)', format: 'money' },
+        { key: 'benchmark_wealth', label: 'Aplicação (total)', format: 'money' },
+      ]}
+    >
+      <ResponsiveContainer width="100%" height={280}>
+        <LineChart data={rows} margin={{ top: 16, right: 12, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke={INK.grid} strokeWidth={1} />
+          <XAxis dataKey="month" type="number" domain={[0, 'dataMax']} ticks={rows.filter((r) => r.month % step === 0).map((r) => r.month)}
+            {...axisProps} tickFormatter={(m: number) => (m === 0 ? '0' : `${m}m`)} />
+          <YAxis {...axisProps} width={88} domain={[0, 'auto']} tickFormatter={(v: number) => formatBRLCompact(v)} />
+          <Tooltip cursor={{ stroke: INK.muted, strokeWidth: 1 }} content={Content} />
+          {payback && payback <= last && (
+            <ReferenceLine x={payback} stroke={INK.muted} strokeDasharray="2 4"
+              label={{ value: `Payback: mês ${payback}`, position: 'insideTopLeft', fill: INK.muted, fontSize: 11 }} />
+          )}
+          {overtake && overtake <= last && (
+            <ReferenceLine x={overtake} stroke={BENCHMARK} strokeDasharray="2 4"
+              label={{ value: `Aplicação passa: mês ${overtake}`, position: 'insideBottomRight', fill: INK.muted, fontSize: 11 }} />
+          )}
+          <Line type="monotone" dataKey="vehicle_value" name="Valor do veículo" stroke={INK.muted} strokeWidth={1.5} strokeDasharray="5 4" dot={false}
+            activeDot={false} />
+          <Line type="monotone" dataKey="rental_wealth" name="Locação" stroke={VEHICLE} strokeWidth={2} dot={false}
+            activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2 }} />
+          <Line type="monotone" dataKey="benchmark_wealth" name="Aplicação" stroke={BENCHMARK} strokeWidth={2} dot={false}
+            activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2 }} />
+        </LineChart>
+      </ResponsiveContainer>
+    </ChartCard>
+  )
+}

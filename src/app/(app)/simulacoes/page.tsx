@@ -121,6 +121,11 @@ export default async function SimulationsPage({ searchParams }: PageProps<'/simu
                         <span className="block truncate text-sm font-medium">{s.vehicle_model} {s.model_year}</span>
                         <span className="block text-xs text-muted-foreground">{s.vehicle_types?.name} · {s.app_category} · compra {formatBRL(s.purchase_price)}</span>
                         <span className="block text-xs text-muted-foreground">Payback: {m?.payback_months ? `mês ${m.payback_months}` : 'sem payback'}</span>
+                        {m?.payback_wealth_diff != null && (
+                          <span className="block text-xs text-muted-foreground">
+                            Patrimônio no payback × aplicação: <span className={tone(m.payback_wealth_diff)}>{signed(m.payback_wealth_diff)}</span>
+                          </span>
+                        )}
                       </span>
                       <span className="text-right">
                         <span className={cn('block font-mono text-sm font-semibold tabular-nums', tone(m?.profit_month))}>{formatBRL(m?.profit_month)}</span>
@@ -147,7 +152,8 @@ export default async function SimulationsPage({ searchParams }: PageProps<'/simu
                     <th scope="col" className="px-3 py-3 text-right font-medium">Lucro anual</th>
                     <th scope="col" className="px-3 py-3 text-right font-medium">% a.a.</th>
                     <th scope="col" className="px-3 py-3 text-right font-medium">Payback</th>
-                    <th scope="col" className="px-4 py-3 text-right font-medium">× Aplicação/mês</th>
+                    <th scope="col" className="px-3 py-3 text-right font-medium">× Aplicação/mês</th>
+                    <th scope="col" className="px-4 py-3 text-right font-medium">Patrimônio no payback</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -167,9 +173,15 @@ export default async function SimulationsPage({ searchParams }: PageProps<'/simu
                         <td className={cn(num, tone(m?.profit_year))}>{formatBRL(m?.profit_year)}</td>
                         <td className={num}>{formatPercent(m?.roi_year_pct)}</td>
                         <td className={num}>{m?.payback_months ? `mês ${m.payback_months}` : '—'}</td>
-                        <td className={cn(num, 'pr-4', tone(m?.benchmark_diff_month))}>
+                        <td className={cn(num, tone(m?.benchmark_diff_month))}>
                           {signed(m?.benchmark_diff_month ?? 0)}
                           <span className="block text-xs text-muted-foreground">a {formatPercent(m?.benchmark_rate)} a.m.</span>
+                        </td>
+                        <td className={cn(num, 'pr-4', m?.payback_wealth_diff != null && tone(m.payback_wealth_diff))}>
+                          {m?.payback_wealth_diff != null ? signed(m.payback_wealth_diff) : '—'}
+                          <span className="block text-xs text-muted-foreground">
+                            {m?.wealth_overtake_month ? `aplicação passa no mês ${m.wealth_overtake_month}` : m?.wealth_lead_month ? 'locação à frente por 10 anos' : 'aplicação sempre à frente'}
+                          </span>
                         </td>
                       </tr>
                     )
@@ -178,7 +190,7 @@ export default async function SimulationsPage({ searchParams }: PageProps<'/simu
               </table>
             </div>
             <p className="text-xs text-muted-foreground">
-              Rentabilidade = lucro ÷ valor de compra. “× Aplicação” é o lucro mensal do veículo menos o que o mesmo valor renderia na aplicação de referência.
+              Rentabilidade = lucro ÷ valor de compra. “× Aplicação” é o lucro mensal do veículo menos o que o mesmo valor renderia na aplicação de referência. “Patrimônio no payback” compara, no mês do payback, o aluguel recebido mais o veículo depreciado com o valor de compra aplicado a juros compostos.
             </p>
           </section>
         </div>

@@ -30,6 +30,7 @@ export function simulationToInput(s: Simulation & { costs: SimulationOtherCost[]
     weekly_rent: toMoneyInput(s.weekly_rent),
     idle_days_month: toDecimalInput(s.idle_days_month),
     benchmark_rate: toDecimalInput(s.benchmark_rate, 2),
+    depreciation_annual_pct: toDecimalInput(s.depreciation_annual_pct, 2),
     notes: copy ? '' : (s.notes ?? ''),
   }
 }

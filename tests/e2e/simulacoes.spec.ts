@@ -44,12 +44,16 @@ test.describe('simulações de locação', () => {
 
     await fillMoney(page, 'Aluguel semanal (R$)', '1.000,00')
     await page.getByLabel('Dias parados por mês').fill('2')
+    await expect(page.getByLabel('Desvalorização do veículo (% ao ano)')).toHaveValue('10,00')
 
     // Prévia calculada no banco enquanto o formulário é preenchido.
     const result = page.getByRole('complementary', { name: 'Resultado da simulação' })
     await expect(result.getByText('R$ 2.403,57').first()).toBeVisible()
     await expect(result.getByText('42º mês')).toBeVisible()
     await expect(result.getByText('2,40% ao mês sobre a compra')).toBeVisible()
+    // Patrimônio no payback: R$ 100.000 de volta + veículo de R$ 69.159,01 × R$ 100.000 a 1% a.m. por 42 meses.
+    await expect(result.getByText('Patrimônio no payback (mês 42)')).toBeVisible()
+    await expect(result.getByText('Vantagem da locação: R$ 18.229,96 · a aplicação passa no mês 114')).toBeVisible()
     await expectNoHorizontalOverflow(page)
 
     await page.getByRole('button', { name: 'Salvar simulação' }).click()
@@ -61,7 +65,24 @@ test.describe('simulações de locação', () => {
     await expect(page.getByRole('region', { name: 'Payback e comparação com a aplicação' })).toBeVisible()
     await expect(page.getByRole('row', { name: /Fundo de reserva/ })).toContainText('R$ 405,95')
     await expect(page.getByText('R$ 615,84')).toBeVisible()
+
+    // Comprar o veículo ou aplicar o dinheiro: patrimônio com o veículo depreciado × juros compostos.
+    const wealth = page.getByRole('region', { name: 'Comprar o veículo ou aplicar o dinheiro?' })
+    await expect(wealth.getByText('R$ 170.108,95').first()).toBeVisible()
+    await expect(wealth.getByText('R$ 151.878,99').first()).toBeVisible()
+    await expect(wealth.getByText('Vantagem da locação no payback')).toBeVisible()
+    await expect(wealth.getByTestId('wealth-narrative')).toContainText('vale cerca de R$ 69.159,01 com desvalorização de 10,00% ao ano')
+    await expect(wealth.getByTestId('wealth-narrative')).toContainText('No mês 114 (9 anos e 6 meses), a aplicação a ultrapassa')
+    await expect(wealth.getByRole('row', { name: /^42 \(payback\)/ })).toContainText('+R$ 18.229,96')
+    await expect(wealth.getByRole('row', { name: /^114 \(aplicação passa\)/ })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Patrimônio: locação × aplicação' })).toBeVisible()
+    await expect(page.getByText('Desvalorização do veículo').last()).toBeVisible()
     await expectNoHorizontalOverflow(page)
+    // Período dos gráficos: 3 anos não chega ao mês da virada.
+    await wealth.getByLabel('Período dos gráficos').selectOption('3')
+    await expect(page).toHaveURL(/anos=3$/)
+    await expect(wealth.getByRole('row', { name: /^114/ })).toHaveCount(0)
+    await expect(wealth.getByRole('row', { name: /^36/ })).toBeVisible()
 
     // Duplica com aluguel menor: rende menos que a aplicação a 1% a.m.
     await page.getByRole('link', { name: 'Duplicar' }).click()
@@ -80,6 +101,8 @@ test.describe('simulações de locação', () => {
     await expect(page.getByRole('region', { name: 'Rentabilidade mensal sobre o valor de compra' })).toBeVisible()
     const names = page.getByRole('link', { name: new RegExp(`^${MODEL}`) }).filter({ visible: true })
     await expect(names.first()).toContainText(`${MODEL} 2023`)
+    if ((page.viewportSize()?.width ?? 0) >= 768) await expect(page.getByRole('columnheader', { name: 'Patrimônio no payback' })).toBeVisible()
+    else await expect(page.getByText(/Patrimônio no payback × aplicação: \+R\$ 18\.229,96/)).toBeVisible()
     await expectNoHorizontalOverflow(page)
 
     // Edição: novo aluguel recalcula o resultado.

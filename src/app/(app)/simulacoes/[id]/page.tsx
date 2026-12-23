@@ -8,23 +8,28 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PageHeader } from '@/components/layout/page-header'
 import { DetailList } from '@/components/common/detail-list'
 import { DeleteRecordButton } from '@/components/common/delete-record-button'
+import { UrlSelect } from '@/components/common/url-select'
 import { formatDateTime } from '@/lib/br/date'
 import { formatBRL } from '@/lib/br/money'
 import { SIMULATION_COST_FREQUENCIES } from '@/lib/labels'
 import { deleteSimulationAction } from '@/modules/simulations/actions'
 import { formatPercent } from '@/modules/simulations/format'
 import { getSimulation } from '@/modules/simulations/queries'
-import { PaybackChart } from '@/modules/simulations/simulation-charts'
-import { SIMULATION_ASSUMPTIONS, SimulationStatement, SimulationStats, SimulationThresholds } from '@/modules/simulations/simulation-summary'
+import { PaybackChart, WealthChart } from '@/modules/simulations/simulation-charts'
+import { SIMULATION_ASSUMPTIONS, SimulationStatement, SimulationStats, SimulationThresholds, WealthComparison } from '@/modules/simulations/simulation-summary'
 
 export const metadata: Metadata = { title: 'Simulação de locação' }
 
-export default async function SimulationPage({ params }: PageProps<'/simulacoes/[id]'>) {
+const HORIZONS = [2, 3, 5, 7, 10]
+
+export default async function SimulationPage({ params, searchParams }: PageProps<'/simulacoes/[id]'>) {
   await requirePermission('simulations.manage')
   const { id } = await params
-  const data = await getSimulation(id)
+  const { anos } = await searchParams
+  const years = typeof anos === 'string' && HORIZONS.includes(Number(anos)) ? Number(anos) : undefined
+  const data = await getSimulation(id, years ? years * 12 : undefined)
   if (!data) notFound()
-  const { simulation: s, metrics, projection } = data
+  const { simulation: s, metrics, projection, horizon } = data
   const author = (s as { author?: { full_name: string | null } | null }).author
 
   return (
@@ -58,6 +63,25 @@ export default async function SimulationPage({ params }: PageProps<'/simulacoes/
             </div>
           </div>
 
+          <section aria-labelledby="wealth-title" className="grid gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h2 id="wealth-title" className="text-base font-semibold">Comprar o veículo ou aplicar o dinheiro?</h2>
+                <p className="text-xs text-muted-foreground">
+                  {`O patrimônio de quem compra o veículo (aluguel recebido + veículo depreciado a ${formatPercent(Number(s.depreciation_annual_pct))} ao ano) comparado com o de quem aplica os mesmos ${formatBRL(s.purchase_price)} a ${formatPercent(Number(s.benchmark_rate))} ao mês.`}
+                </p>
+              </div>
+              <UrlSelect param="anos" label="Período dos gráficos" allLabel={`Período automático (${horizon / 12 === 1 ? '1 ano' : `${(horizon / 12).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} anos`})`} className="w-auto"
+                options={HORIZONS.map((y) => ({ value: String(y), label: `${y} anos` }))} />
+            </div>
+            <Card>
+              <CardContent>
+                <WealthComparison metrics={metrics} purchase={Number(s.purchase_price)} projection={projection} />
+              </CardContent>
+            </Card>
+            <WealthChart data={projection} payback={metrics.payback_months} overtake={metrics.wealth_overtake_month} />
+          </section>
+
           <Card>
             <CardHeader><CardTitle className="text-base font-semibold">Premissas</CardTitle></CardHeader>
             <CardContent className="grid gap-4">
@@ -82,6 +106,7 @@ export default async function SimulationPage({ params }: PageProps<'/simulacoes/
                   mono: true,
                 })),
                 { label: 'Aplicação de comparação', value: `${formatPercent(Number(s.benchmark_rate))} ao mês` },
+                { label: 'Desvalorização do veículo', value: `${formatPercent(Number(s.depreciation_annual_pct))} ao ano` },
                 ...(s.notes ? [{ label: 'Observações', value: s.notes, wide: true }] : []),
                 { label: 'Criada', value: `${formatDateTime(s.created_at)}${author?.full_name ? ` por ${author.full_name}` : ''}`, wide: true },
               ]} />

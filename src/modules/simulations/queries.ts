@@ -2,6 +2,7 @@ import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { VehicleBaseKind } from '@/lib/labels'
 import type { Database } from '@/types/database'
+import { defaultHorizon } from './format'
 import type { ProjectionPoint, Simulation, SimulationMetrics, SimulationOtherCost } from './types'
 
 type TypeRef = { vehicle_types: { name: string; base_kind: VehicleBaseKind } | null }
@@ -62,12 +63,13 @@ export async function getSimulation(id: string, months?: number) {
   ])
   if (!row) return null
   const metrics = (result as unknown as SimulationMetrics | null) ?? null
-  // Horizonte do gráfico: até um ano depois do payback (mínimo 2 anos, máximo 10).
-  const horizon = months ?? Math.min(120, Math.max(24, Math.ceil(((metrics?.payback_months ?? 36) + 12) / 12) * 12))
+  // Horizonte dos gráficos: um ano depois do payback e do mês em que a aplicação passa a locação (2 a 10 anos).
+  const horizon = months ?? defaultHorizon(metrics?.payback_months ?? null, metrics?.wealth_overtake_month ?? null)
   const { data: projection } = await supabase.rpc('rental_simulation_projection', { p_id: id, p_months: horizon })
   return {
     simulation: { ...row, costs: otherCosts(row.other_costs) },
     metrics,
     projection: (projection ?? []) as ProjectionPoint[],
+    horizon,
   }
 }

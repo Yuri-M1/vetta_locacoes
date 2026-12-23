@@ -813,3 +813,30 @@ https://rodatrampo.com/recuperar-senha.
 
 Verificação: E2E `auth.spec.ts` (inclui o teste novo de link expirado e os conferidos no HTML do e-mail)
 e `ajustes-2.spec.ts` (convite) — 19 passaram, 1 pulado. Unitários 163, lint e typecheck sem erros.
+
+## Simulações: comprar o veículo ou aplicar o dinheiro — 23/12/2026
+
+Pedido: comparar o ganho de comprar o veículo para locar com o de aplicar o mesmo capital a juros
+compostos, considerando que, depois do payback, o dono ainda tem o veículo, que vale menos que o
+preço de compra por causa da desvalorização.
+
+- **Migration `20270104000100_simulacoes_patrimonio.sql`**: campo `depreciation_annual_pct` (padrão 10%
+  ao ano, de 0 a 50) em `rental_simulations`. O cálculo oficial `private.rental_simulation_metrics`
+  ganhou: valor do veículo no payback, patrimônio da locação (lucro acumulado + veículo), patrimônio
+  da aplicação (compra × (1 + taxa)^n), diferença, mês em que a locação fica à frente e mês em que a
+  aplicação a ultrapassa (busca até 120 meses). `rental_simulation_projection` agora devolve também
+  `vehicle_value`, `rental_wealth` e `benchmark_wealth`. As visões de resultados e o resumo por tipo
+  foram recriados com `security_invoker`.
+- **Premissas**: desvalorização composta ao ano sobre o valor real de compra; o lucro do aluguel é
+  somado sem render juros; sem impostos nem custo de venda do veículo.
+- **Telas**: campo "Desvalorização do veículo (% ao ano)" no formulário; resumo do patrimônio no payback
+  na prévia; no detalhe, seção **Comprar o veículo ou aplicar o dinheiro?** com três indicadores,
+  explicação em texto, tabela ano a ano (com payback e virada), gráfico do patrimônio com o valor do
+  veículo e escolha do período (2 a 10 anos); na lista, coluna **Patrimônio no payback**.
+
+Exemplo (R$ 68.000, R$ 500/semana, 1% a.m., 10% a.a.): no payback (mês 47), locação R$ 114.165,45
+(R$ 68.000 de volta + veículo de R$ 45.008,24) × aplicação R$ 108.545,91. A aplicação passa no mês 82.
+
+Verificação: pgTAP 550 (novo `16_simulacoes_patrimonio.test.sql`, 18 testes), unitários (narrativa,
+meses da tabela, horizonte, campo novo), E2E `simulacoes.spec.ts` e `tipos-veiculo.spec.ts` no celular e
+no computador.

@@ -4,7 +4,7 @@ vi.mock('server-only', () => ({}))
 
 import { clearFipeCache, FipeClient, FipeError } from '@/lib/integrations/fipe'
 import { FIPE_CATEGORY_BY_KIND } from '@/lib/labels'
-import { durationLabel, formatPercent, matchesAllWords, paybackLabel, splitBrandQuery, toDecimalInput } from '@/modules/simulations/format'
+import { defaultHorizon, durationLabel, formatPercent, matchesAllWords, paybackLabel, splitBrandQuery, toDecimalInput, wealthMilestones, wealthNarrative, type WealthMetrics } from '@/modules/simulations/format'
 import { simulationToInput } from '@/modules/simulations/form-values'
 import type { Simulation } from '@/modules/simulations/types'
 import { EMPTY_SIMULATION, previewPayload, simulationSchema, type SimulationInput } from '@/schemas/simulations'
@@ -35,7 +35,7 @@ describe('formulário da simulação de locação', () => {
     if (!r.success) return
     expect(r.data).toMatchObject({
       model_year: 2023, fipe_value: 110000, purchase_price: 100000, ipva_annual: 4000, licensing_annual: 0,
-      weekly_rent: 1000, idle_days_month: 2, benchmark_rate: 1, fipe_code: null, notes: null,
+      weekly_rent: 1000, idle_days_month: 2, benchmark_rate: 1, depreciation_annual_pct: 10, fipe_code: null, notes: null,
     })
     expect(r.data.other_costs).toEqual([
       { label: 'Fundo de reserva', amount: 10, frequency: 'percentual' },
@@ -55,6 +55,9 @@ describe('formulário da simulação de locação', () => {
     expect(simulationSchema.safeParse({ ...valid, idle_days_month: '2,5' }).data?.idle_days_month).toBe(2.5)
     expect(simulationSchema.safeParse({ ...valid, idle_days_month: '30' }).success).toBe(false)
     expect(simulationSchema.safeParse({ ...valid, benchmark_rate: '11' }).success).toBe(false)
+    expect(simulationSchema.safeParse({ ...valid, depreciation_annual_pct: '12,5' }).data?.depreciation_annual_pct).toBe(12.5)
+    expect(simulationSchema.safeParse({ ...valid, depreciation_annual_pct: '51' }).success).toBe(false)
+    expect(simulationSchema.safeParse({ ...valid, depreciation_annual_pct: '' }).success).toBe(false)
   })
 
   it('valida as outras despesas', () => {
@@ -72,7 +75,7 @@ describe('formulário da simulação de locação', () => {
   it('prévia trata campos vazios ou incompletos como zero', () => {
     const p = previewPayload({ ...EMPTY_SIMULATION, purchase_price: '50.000,00', weekly_rent: 'abc', idle_days_month: '',
       other_costs: [{ label: '', amount: '120', frequency: 'percentual' }, { label: 'Lavagem', amount: '50,00', frequency: 'mensal' }] })
-    expect(p).toMatchObject({ purchase_price: 50000, weekly_rent: 0, idle_days_month: 0, benchmark_rate: 1, ipva_annual: 0 })
+    expect(p).toMatchObject({ purchase_price: 50000, weekly_rent: 0, idle_days_month: 0, benchmark_rate: 1, depreciation_annual_pct: 10, ipva_annual: 0 })
     expect(p.other_costs).toEqual([
       { label: 'Outra despesa', frequency: 'percentual', amount: 99.99 },
       { label: 'Lavagem', frequency: 'mensal', amount: 50 },
@@ -84,10 +87,10 @@ describe('formulário da simulação de locação', () => {
       id: 'x', number: 3, vehicle_model: 'Onix', model_year: 2022, app_category: 'Uber X', fipe_value: 80000, fipe_code: '001-1',
       fipe_reference: 'dezembro de 2026', purchase_price: 75000, ipva_annual: 3000, licensing_annual: 150, insurance_annual: 0,
       tracker_annual: 0, oil_annual: 0, suspension_annual: 0, tires_annual: 0, other_costs: [], weekly_rent: 700, idle_days_month: 2.5,
-      benchmark_rate: 1, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '', vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10',
+      benchmark_rate: 1, depreciation_annual_pct: 12, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '', vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10',
     } as Simulation
     const input = simulationToInput({ ...saved, costs: [{ label: 'Fundo', amount: 7.5, frequency: 'percentual' }] })
-    expect(input).toMatchObject({ model_year: '2022', fipe_value: '80.000,00', idle_days_month: '2,5', benchmark_rate: '1,00', notes: 'nota' })
+    expect(input).toMatchObject({ model_year: '2022', fipe_value: '80.000,00', idle_days_month: '2,5', benchmark_rate: '1,00', depreciation_annual_pct: '12,00', notes: 'nota' })
     expect(input.other_costs).toEqual([{ label: 'Fundo', amount: '7,5', frequency: 'percentual' }])
     expect(simulationToInput({ ...saved, costs: [] }, true).notes).toBe('')
     expect(simulationSchema.safeParse(input).success).toBe(true)
@@ -180,5 +183,40 @@ describe('tabela FIPE', () => {
     await expect(new FipeClient(undefined, vi.fn(async () => json({}, 429))).brands()).rejects.toThrow(/limite diário/)
     await expect(new FipeClient(undefined, vi.fn(async () => { throw new TypeError('fetch failed') })).brands()).rejects.toThrow(/Não foi possível consultar/)
     await expect(new FipeClient(undefined, vi.fn(async () => json({ price: '' }))).price('1', '2', '2020-1')).rejects.toThrow(/não informou o valor/)
+  })
+})
+
+describe('patrimônio: locação × aplicação', () => {
+  const money = (v: number) => `R$ ${v.toFixed(2)}`
+  const base: WealthMetrics = {
+    payback_months: 42, payback_vehicle_value: 69159.01, payback_rental_wealth: 170108.95, payback_benchmark_wealth: 151878.99,
+    payback_wealth_diff: 18229.96, wealth_lead_month: 1, wealth_overtake_month: 114, depreciation_annual_pct: 10, benchmark_rate: 1,
+  }
+
+  it('explica o payback, o veículo que sobra e a virada da aplicação', () => {
+    const lines = wealthNarrative(base, 100000, money)
+    expect(lines[0]).toContain('No payback (mês 42, 3 anos e 6 meses)')
+    expect(lines[0]).toContain('R$ 100000.00 investidos')
+    expect(lines[0]).toContain('vale cerca de R$ 69159.01 com desvalorização de 10,00% ao ano')
+    expect(lines[1]).toBe('Patrimônio da locação: R$ 170108.95. Os mesmos R$ 100000.00 aplicados a 1,00% ao mês somariam R$ 151878.99.')
+    expect(lines[2]).toMatch(/^A locação fica à frente desde o 1º mês até o mês 113\. No mês 114 \(9 anos e 6 meses\), a aplicação a ultrapassa/)
+  })
+
+  it('casos sem virada e sem payback', () => {
+    expect(wealthNarrative({ ...base, wealth_lead_month: 5, wealth_overtake_month: null }, 100000, money)[2])
+      .toBe('A locação fica à frente a partir do mês 5 e continua assim por pelo menos 10 anos.')
+    const none = wealthNarrative({ ...base, payback_months: null, payback_vehicle_value: null, payback_rental_wealth: null,
+      payback_benchmark_wealth: null, payback_wealth_diff: null, wealth_lead_month: null, wealth_overtake_month: null }, 100000, money)
+    expect(none[0]).toMatch(/^Sem payback/)
+    expect(none[1]).toBe('A aplicação fica à frente da locação durante todos os 10 anos analisados.')
+  })
+
+  it('meses da tabela e horizonte padrão', () => {
+    expect(wealthMilestones(48, 42, 114)).toEqual([12, 24, 36, 42, 48])
+    expect(wealthMilestones(120, 42, 114)).toEqual([12, 24, 36, 42, 48, 60, 72, 84, 96, 108, 114, 120])
+    expect(defaultHorizon(42, 114)).toBe(120)
+    expect(defaultHorizon(42, null)).toBe(60)
+    expect(defaultHorizon(6, null)).toBe(24)
+    expect(defaultHorizon(null, null)).toBe(48)
   })
 })

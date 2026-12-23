@@ -64,6 +64,7 @@ export const simulationSchema = z
     weekly_rent: requiredMoney('o aluguel semanal', 100_000),
     idle_days_month: decimalInRange('os dias parados por mês', 0, 29.9, '29,9'),
     benchmark_rate: decimalInRange('a rentabilidade da aplicação', 0, 10, '10'),
+    depreciation_annual_pct: decimalInRange('a desvalorização anual', 0, 50, '50'),
     notes: optionalText(2000),
   })
   .superRefine((v, ctx) => {
@@ -96,6 +97,7 @@ export const EMPTY_SIMULATION: SimulationInput = {
   weekly_rent: '',
   idle_days_month: '2',
   benchmark_rate: '1,00',
+  depreciation_annual_pct: '10,00',
   notes: '',
 }
 
@@ -127,6 +129,7 @@ export function previewPayload(input: Partial<SimulationInput>) {
     weekly_rent: num(input.weekly_rent),
     idle_days_month: decimal(input.idle_days_month, 29.9),
     benchmark_rate: decimal(input.benchmark_rate, 10),
+    depreciation_annual_pct: decimal(input.depreciation_annual_pct, 50),
     other_costs: costs
       .filter((c) => c && typeof c === 'object' && c.frequency in SIMULATION_COST_FREQUENCIES)
       .map((c) => ({
