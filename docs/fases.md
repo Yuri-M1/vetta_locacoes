@@ -671,10 +671,10 @@ assistente; os dados (Phone Number ID, WABA ID, token permanente, App Secret) v�
    despesa recorrente, na aba do veículo e na previsão. Despesa sem vencimento usa a data da despesa
    e, na lista paginada, vai para o fim.
 3. **Primeiro lançamento da despesa recorrente pode ser alterado** (migração
-   `20261231000100_recorrencia_primeiro_lancamento.sql`): os lançamentos a pagar fora das novas datas
+   `20261231000100_recorrencia_primeiro_lancamento.sql`, aplicada no Supabase em nuvem em 23/12/2026; telas ainda não publicadas): os lançamentos a pagar fora das novas datas
    são cancelados com motivo e desvinculados da recorrência (nada é apagado), os que faltam são
    gerados e os pagos não mudam. Recusa a nova data quando um lançamento pago ficaria fora do novo
    calendário (cobrança em dobro) e mantém o limite de 90 dias no passado. A periodicidade continua fixa.
 
-Verificação: pgTAP 437 (novo `12_recorrencia_inicio.test.sql`), unitários 142, `ajustes.spec.ts` com a
-edição da data pela tela.
+Verificação: pgTAP 437 (novo `12_recorrencia_inicio.test.sql`), unitários 142, E2E 76 passaram e 4 pulados
+de propósito (`ajustes.spec.ts` agora cobre a edição da data pela tela).
