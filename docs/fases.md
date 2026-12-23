@@ -660,3 +660,21 @@ assistente; os dados (Phone Number ID, WABA ID, token permanente, App Secret) v�
   variáveis, validação de disparos).
 - E2E: 76 passaram, 4 pulados de propósito; novo `mensagens.spec.ts` (modelo → disparo semanal → cancelamento; operador sem grupos/modelos;
   webhook com verificação, assinatura, idempotência, conversa e SAIR).
+
+## Ajustes solicitados em 23/12/2026 — veículo e despesas
+
+1. **Aba Manutenção do veículo sem seções vazias**: manutenções previstas, plano preventivo (itens
+   "Sem registro" saem da lista), histórico e outras despesas só aparecem quando há registro. Sem
+   despesas, os botões "Despesa recorrente" e "Despesa pontual" ficam junto aos de manutenção; sem
+   nada registrado, uma única linha avisa.
+2. **Despesas em ordem crescente de vencimento** (menor data primeiro) em Financeiro > Despesas, na
+   despesa recorrente, na aba do veículo e na previsão. Despesa sem vencimento usa a data da despesa
+   e, na lista paginada, vai para o fim.
+3. **Primeiro lançamento da despesa recorrente pode ser alterado** (migração
+   `20261231000100_recorrencia_primeiro_lancamento.sql`): os lançamentos a pagar fora das novas datas
+   são cancelados com motivo e desvinculados da recorrência (nada é apagado), os que faltam são
+   gerados e os pagos não mudam. Recusa a nova data quando um lançamento pago ficaria fora do novo
+   calendário (cobrança em dobro) e mantém o limite de 90 dias no passado. A periodicidade continua fixa.
+
+Verificação: pgTAP 437 (novo `12_recorrencia_inicio.test.sql`), unitários 142, `ajustes.spec.ts` com a
+edição da data pela tela.

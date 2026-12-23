@@ -68,7 +68,8 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
     supabase.rpc('record_history', { p_entity: 'vehicles', p_id: id }),
     listRentalsFor('vehicle_id', id),
-    getMaintenanceAlerts(id, ['vencida', 'proxima', 'sem_registro', 'ok']),
+    // Itens do plano sem nenhum registro não aparecem na aba.
+    getMaintenanceAlerts(id, ['vencida', 'proxima', 'ok']),
     listMaintenance({ page: 1, period: null, vehicleId: id }),
     canFinance ? getFinanceSummary(finPeriod, { vehicleId: id }) : Promise.resolve(null),
     listPlannedMaintenance({ vehicleId: id }),
@@ -76,6 +77,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
     canExpenses ? listRecurrences({ vehicleId: id }) : Promise.resolve([]),
     canFinance ? getFinancePeriods(flowRange, grain, id) : Promise.resolve([]),
   ])
+  const hasExpenses = Boolean(expenses && (recurrences.length || expenses.upcoming.length || expenses.recent.length))
   const reserved = v.status === 'disponivel' && rentals.some((r) => isOpenRental(r.status))
   const photoUrl = photo
     ? (await supabase.storage.from('vehicles').createSignedUrl(photo.thumb_path ?? photo.storage_path, 600)).data?.signedUrl
@@ -216,28 +218,40 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                 <div className="flex flex-wrap gap-2">
                   <Button asChild size="sm" variant="outline"><Link href={`/manutencao/previstas/nova?veiculo=${id}`}><CalendarPlus /> Prever manutenção</Link></Button>
                   <Button asChild size="sm"><Link href={`/manutencao/nova?veiculo=${id}`}><Plus /> Registrar manutenção</Link></Button>
+                  {canExpenses && !hasExpenses && (
+                    <>
+                      <Button asChild size="sm" variant="outline"><Link href={`/financeiro/despesas/nova?veiculo=${id}&tipo=recorrente`}><Repeat /> Despesa recorrente</Link></Button>
+                      <Button asChild size="sm" variant="outline"><Link href={`/financeiro/despesas/nova?veiculo=${id}`}><Plus /> Despesa pontual</Link></Button>
+                    </>
+                  )}
                 </div>
               </div>
-              <section>
-                <h3 className="mb-2 text-sm font-semibold">Manutenções previstas</h3>
-                {planned.items.length
-                  ? <PlannedList items={planned.items} today={today} showVehicle={false} />
-                  : <p className="text-sm text-muted-foreground">Nenhuma manutenção futura registrada. Use “Prever manutenção” para lançar, por exemplo, a próxima troca de óleo e vê-la na previsão de despesas.</p>}
-              </section>
+              {/* Só aparecem as seções com algum registro. */}
+              {!planned.items.length && !maintAlerts.length && !maint.items.length && !hasExpenses && (
+                <p className="text-sm text-muted-foreground">Nenhuma manutenção ou despesa registrada para este veículo.</p>
+              )}
+              {planned.items.length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">Manutenções previstas</h3>
+                  <PlannedList items={planned.items} today={today} showVehicle={false} />
+                </section>
+              )}
               {maintAlerts.length > 0 && (
                 <section>
                   <h3 className="mb-2 text-sm font-semibold">Plano preventivo</h3>
                   <MaintenanceAlerts alerts={maintAlerts} showVehicle={false} />
                 </section>
               )}
-              <section>
-                <div className="mb-2 flex items-baseline justify-between gap-2">
-                  <h3 className="text-sm font-semibold">Histórico de manutenções</h3>
-                  {maint.total > maint.items.length && <Link href={`/manutencao?veiculo=${id}&periodo=ano`} className="text-sm text-gold hover:underline">Ver todas ({maint.total})</Link>}
-                </div>
-                {maint.items.length ? <MaintenanceList items={maint.items} showVehicle={false} /> : <p className="text-sm text-muted-foreground">Nenhuma manutenção registrada.</p>}
-              </section>
-              {expenses && (
+              {maint.items.length > 0 && (
+                <section>
+                  <div className="mb-2 flex items-baseline justify-between gap-2">
+                    <h3 className="text-sm font-semibold">Histórico de manutenções</h3>
+                    {maint.total > maint.items.length && <Link href={`/manutencao?veiculo=${id}&periodo=ano`} className="text-sm text-gold hover:underline">Ver todas ({maint.total})</Link>}
+                  </div>
+                  <MaintenanceList items={maint.items} showVehicle={false} />
+                </section>
+              )}
+              {expenses && hasExpenses && (
                 <section className="grid gap-3" data-testid="vehicle-expenses">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -261,9 +275,6 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                       <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lançadas recentemente</h4>
                       <ExpenseMiniList items={expenses.recent} today={today} />
                     </div>
-                  )}
-                  {!recurrences.length && !expenses.upcoming.length && !expenses.recent.length && (
-                    <p className="text-sm text-muted-foreground">Nenhuma despesa vinculada a este veículo.</p>
                   )}
                   <Link href={`/financeiro/despesas?veiculo=${id}`} className="text-sm text-gold hover:underline">Ver todas as despesas do veículo</Link>
                 </section>

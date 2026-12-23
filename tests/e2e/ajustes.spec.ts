@@ -211,6 +211,17 @@ test.describe('ajustes', () => {
     await expect(section.getByText('Locação do rastreador').first()).toBeVisible()
     await expect(section.getByRole('link', { name: 'Despesa pontual' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
+
+    // O primeiro lançamento pode ser alterado: os lançamentos a pagar são refeitos a partir da nova data.
+    const { data: rec } = await adminClient().from('expense_recurrences').select('id').eq('vehicle_id', vehicle.id).single()
+    await gotoReady(page, `/financeiro/despesas/recorrentes/${rec!.id}/editar`)
+    await page.getByLabel(/^Primeiro lançamento/).fill(dayBR(8))
+    await expect(page.getByText(/Os lançamentos a pagar fora das novas datas serão cancelados/)).toBeVisible()
+    await page.getByRole('button', { name: 'Salvar alterações' }).click()
+    await expect(page).toHaveURL(new RegExp(`/financeiro/despesas/recorrentes/${rec!.id}$`))
+    const { data: moved } = await adminClient().from('expenses').select('competence_date')
+      .eq('recurrence_id', rec!.id).neq('status', 'cancelado').order('competence_date')
+    expect(moved?.[0]?.competence_date).toBe(dayBR(8))
     expect(errors).toEqual([])
   })
 
@@ -250,7 +261,11 @@ test.describe('ajustes', () => {
     const { data: planned } = await adminClient().from('planned_maintenances').select('status').eq('id', plannedId).single()
     expect(planned?.status).toBe('realizada')
     await gotoReady(page, `/veiculos/${vehicle.id}?aba=manutencao`)
-    await expect(page.getByText(/Nenhuma manutenção futura registrada/)).toBeVisible()
+    // Seções sem registro não aparecem: sem previstas, só o histórico com a manutenção realizada.
+    await expect(page.getByRole('heading', { name: 'Histórico de manutenções' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Manutenções previstas' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Outras despesas do veículo' })).toHaveCount(0)
+    await expect(page.getByText('Sem registro', { exact: true })).toHaveCount(0)
     expect(errors).toEqual([])
   })
 })

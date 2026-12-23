@@ -95,8 +95,10 @@ export function RecurrenceForm({ recurrenceId, defaults, vehicles, today }: Prop
         </FormField>
         {editing && <input type="hidden" {...register('frequency')} />}
         <FormField id="start_date" label="Primeiro lançamento (vencimento)" required error={err('start_date')}
-          hint={editing ? 'Não muda depois de criada.' : repeatHint(frequency, start)}>
-          <Input type="date" readOnly={editing} {...register('start_date')} />
+          hint={editing && start !== defaults.start_date
+            ? `${repeatHint(frequency, start) ?? ''} Os lançamentos a pagar fora das novas datas serão cancelados e os que faltam, gerados; os pagos não mudam.`.trim()
+            : repeatHint(frequency, start)}>
+          <Input type="date" {...register('start_date')} />
         </FormField>
         <FormField id="end_date" label="Término (opcional)" error={err('end_date')} hint="Sem término, a despesa se repete até ser encerrada.">
           <Input type="date" min={start || today} {...register('end_date')} />
@@ -115,7 +117,7 @@ export function RecurrenceForm({ recurrenceId, defaults, vehicles, today }: Prop
         </FormField>
       </FormSection>
       {editing && (
-        <p className="text-sm text-muted-foreground">Ao salvar, os lançamentos de hoje em diante ainda a pagar recebem os novos dados. Lançamentos pagos não mudam.</p>
+        <p className="text-sm text-muted-foreground">Ao salvar, os lançamentos de hoje em diante ainda a pagar recebem os novos dados. Se o primeiro lançamento mudar, as datas dos lançamentos a pagar são refeitas. Lançamentos pagos não mudam.</p>
       )}
       <div className="flex justify-end">
         <SubmitButton pending={pending}>{editing ? 'Salvar alterações' : 'Criar despesa recorrente'}</SubmitButton>

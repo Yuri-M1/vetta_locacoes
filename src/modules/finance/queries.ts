@@ -281,8 +281,9 @@ export async function listExpenses({ filter, q, page, period, vehicleId }: {
   }
   const from = (page - 1) * PAGE_SIZE
   const { data, count, error } = await query
-    .order('competence_date', { ascending: false })
-    .order('number', { ascending: false })
+    .order('due_date', { ascending: true, nullsFirst: false })
+    .order('competence_date')
+    .order('number')
     .range(from, from + PAGE_SIZE - 1)
   if (error) throw error
   return { items: data ?? [], total: count ?? 0, today }
@@ -340,13 +341,18 @@ export async function getRecurrence(id: string) {
     supabase.from('expense_recurrences').select('*, vehicle:vehicles(id, plate, brand, model), author:profiles!expense_recurrences_created_by_fkey(full_name)')
       .eq('id', id).maybeSingle(),
     supabase.from('expenses').select('id, number, competence_date, due_date, amount, status, paid_on, description')
-      .eq('recurrence_id', id).order('competence_date'),
+      .eq('recurrence_id', id).order('due_date', { ascending: true, nullsFirst: false }).order('competence_date'),
   ])
   if (error) throw error
   if (occurrences.error) throw occurrences.error
   if (!data) return null
   type Row = Recurrence & { author: { full_name: string } | null }
   return { recurrence: data as unknown as Row, occurrences: occurrences.data ?? [] }
+}
+
+/** Ordem das telas de despesas: vencimento crescente (sem vencimento: pela data da despesa). */
+export function sortByDue<T extends { due_date: string | null; competence_date: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => (a.due_date ?? a.competence_date).localeCompare(b.due_date ?? b.competence_date) || a.competence_date.localeCompare(b.competence_date))
 }
 
 /** Últimas despesas e próximas a pagar de um veículo (aba Manutenção do veículo). */
@@ -356,13 +362,14 @@ export async function listVehicleExpenses(vehicleId: string, limit = 6) {
   const columns = 'id, number, category, description, competence_date, due_date, amount, status, recurrence_id'
   const [upcoming, recent] = await Promise.all([
     supabase.from('expenses').select(columns).eq('vehicle_id', vehicleId).eq('status', 'pendente').gte('competence_date', today)
-      .order('competence_date').limit(limit),
+      .order('due_date', { ascending: true, nullsFirst: false }).order('competence_date').limit(limit),
+    // As mais recentes (limite) e, na tela, da menor para a maior data de vencimento.
     supabase.from('expenses').select(columns).eq('vehicle_id', vehicleId).neq('status', 'cancelado').lt('competence_date', today)
       .order('competence_date', { ascending: false }).limit(limit),
   ])
   if (upcoming.error) throw upcoming.error
   if (recent.error) throw recent.error
-  return { upcoming: upcoming.data ?? [], recent: recent.data ?? [] }
+  return { upcoming: upcoming.data ?? [], recent: sortByDue(recent.data ?? []) }
 }
 
 // --- Previsão de resultado (calculada no banco) -------------------------------------
@@ -396,7 +403,7 @@ export async function listPendingExpenses(period: { from: string; to: string }, 
     .gte('competence_date', period.from)
     .lte('competence_date', period.to)
   if (vehicleId) query = query.eq('vehicle_id', vehicleId)
-  const { data, count, error } = await query.order('competence_date').limit(limit)
+  const { data, count, error } = await query.order('due_date', { ascending: true, nullsFirst: false }).order('competence_date').limit(limit)
   if (error) throw error
   return { items: data ?? [], total: count ?? 0 }
 }
