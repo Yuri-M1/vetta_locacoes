@@ -1,0 +1,172 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('server-only', () => ({}))
+
+import { clearFipeCache, FipeClient, FipeError } from '@/lib/integrations/fipe'
+import { durationLabel, formatPercent, matchesAllWords, paybackLabel, splitBrandQuery, toDecimalInput } from '@/modules/simulations/format'
+import { simulationToInput } from '@/modules/simulations/form-values'
+import type { Simulation } from '@/modules/simulations/types'
+import { EMPTY_SIMULATION, previewPayload, simulationSchema, type SimulationInput } from '@/schemas/simulations'
+
+const valid: SimulationInput = {
+  ...EMPTY_SIMULATION,
+  vehicle_model: 'Toyota Corolla XEi',
+  model_year: '2023',
+  app_category: 'Uber Comfort',
+  fipe_value: '110.000,00',
+  purchase_price: '100.000,00',
+  ipva_annual: '4.000,00',
+  insurance_annual: '6.000,00',
+  other_costs: [
+    { label: 'Fundo de reserva', amount: '10', frequency: 'percentual' },
+    { label: 'Lavagem', amount: '50,00', frequency: 'mensal' },
+  ],
+  weekly_rent: '1.000,00',
+  idle_days_month: '2',
+  benchmark_rate: '1,00',
+}
+
+describe('formulário da simulação de locação', () => {
+  it('converte os valores digitados', () => {
+    const r = simulationSchema.safeParse(valid)
+    expect(r.success).toBe(true)
+    if (!r.success) return
+    expect(r.data).toMatchObject({
+      model_year: 2023, fipe_value: 110000, purchase_price: 100000, ipva_annual: 4000, licensing_annual: 0,
+      weekly_rent: 1000, idle_days_month: 2, benchmark_rate: 1, fipe_code: null, notes: null,
+    })
+    expect(r.data.other_costs).toEqual([
+      { label: 'Fundo de reserva', amount: 10, frequency: 'percentual' },
+      { label: 'Lavagem', amount: 50, frequency: 'mensal' },
+    ])
+  })
+
+  it('exige os campos principais', () => {
+    const r = simulationSchema.safeParse({ ...EMPTY_SIMULATION })
+    expect(r.success).toBe(false)
+    if (r.success) return
+    const fields = new Set(r.error.issues.map((i) => i.path.join('.')))
+    for (const f of ['vehicle_model', 'model_year', 'app_category', 'fipe_value', 'purchase_price', 'weekly_rent']) expect(fields).toContain(f)
+  })
+
+  it('aceita dias parados com vírgula e recusa 30 ou mais', () => {
+    expect(simulationSchema.safeParse({ ...valid, idle_days_month: '2,5' }).data?.idle_days_month).toBe(2.5)
+    expect(simulationSchema.safeParse({ ...valid, idle_days_month: '30' }).success).toBe(false)
+    expect(simulationSchema.safeParse({ ...valid, benchmark_rate: '11' }).success).toBe(false)
+  })
+
+  it('valida as outras despesas', () => {
+    const pct = (a: string, b: string) => simulationSchema.safeParse({ ...valid, other_costs: [
+      { label: 'Fundo', amount: a, frequency: 'percentual' }, { label: 'Taxa', amount: b, frequency: 'percentual' }] })
+    expect(pct('60', '39,99').success).toBe(true)
+    const over = pct('60', '40')
+    expect(over.success).toBe(false)
+    expect(over.error?.issues[0].path).toEqual(['other_costs'])
+    expect(simulationSchema.safeParse({ ...valid, other_costs: [{ label: 'Fundo', amount: '150', frequency: 'percentual' }] }).success).toBe(false)
+    expect(simulationSchema.safeParse({ ...valid, other_costs: [{ label: 'Fundo', amount: '10', frequency: 'semanal' }] }).success).toBe(false)
+    expect(simulationSchema.safeParse({ ...valid, other_costs: [{ label: '', amount: '10', frequency: 'mensal' }] }).success).toBe(false)
+  })
+
+  it('prévia trata campos vazios ou incompletos como zero', () => {
+    const p = previewPayload({ ...EMPTY_SIMULATION, purchase_price: '50.000,00', weekly_rent: 'abc', idle_days_month: '',
+      other_costs: [{ label: '', amount: '120', frequency: 'percentual' }, { label: 'Lavagem', amount: '50,00', frequency: 'mensal' }] })
+    expect(p).toMatchObject({ purchase_price: 50000, weekly_rent: 0, idle_days_month: 0, benchmark_rate: 1, ipva_annual: 0 })
+    expect(p.other_costs).toEqual([
+      { label: 'Outra despesa', frequency: 'percentual', amount: 99.99 },
+      { label: 'Lavagem', frequency: 'mensal', amount: 50 },
+    ])
+  })
+
+  it('preenche o formulário a partir de uma simulação salva', () => {
+    const saved = {
+      id: 'x', number: 3, vehicle_model: 'Onix', model_year: 2022, app_category: 'Uber X', fipe_value: 80000, fipe_code: '001-1',
+      fipe_reference: 'dezembro de 2026', purchase_price: 75000, ipva_annual: 3000, licensing_annual: 150, insurance_annual: 0,
+      tracker_annual: 0, oil_annual: 0, suspension_annual: 0, tires_annual: 0, other_costs: [], weekly_rent: 700, idle_days_month: 2.5,
+      benchmark_rate: 1, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '',
+    } as Simulation
+    const input = simulationToInput({ ...saved, costs: [{ label: 'Fundo', amount: 7.5, frequency: 'percentual' }] })
+    expect(input).toMatchObject({ model_year: '2022', fipe_value: '80.000,00', idle_days_month: '2,5', benchmark_rate: '1,00', notes: 'nota' })
+    expect(input.other_costs).toEqual([{ label: 'Fundo', amount: '7,5', frequency: 'percentual' }])
+    expect(simulationToInput({ ...saved, costs: [] }, true).notes).toBe('')
+    expect(simulationSchema.safeParse(input).success).toBe(true)
+  })
+})
+
+describe('formatação dos resultados', () => {
+  it('percentual e duração', () => {
+    expect(formatPercent(2.4)).toBe('2,40%')
+    expect(formatPercent(null)).toBe('—')
+    expect(durationLabel(42)).toBe('3 anos e 6 meses')
+    expect(durationLabel(12)).toBe('1 ano')
+    expect(durationLabel(13)).toBe('1 ano e 1 mês')
+    expect(durationLabel(8)).toBe('8 meses')
+    expect(toDecimalInput(1, 2)).toBe('1,00')
+    expect(toDecimalInput(2.5)).toBe('2,5')
+  })
+
+  it('payback', () => {
+    expect(paybackLabel(42).value).toBe('42º mês')
+    expect(paybackLabel(null).value).toBe('Sem payback')
+  })
+
+  it('busca de modelo por palavras, sem acento e em qualquer ordem', () => {
+    expect(matchesAllWords('COROLLA XEi 2.0 Flex 16V Aut.', 'xei corolla')).toBe(true)
+    expect(matchesAllWords('Spin Premier 1.8', 'spín')).toBe(true)
+    expect(matchesAllWords('COROLLA GLi', 'corolla xei')).toBe(false)
+  })
+
+  it('reconhece a marca digitada e tira o ano da busca', () => {
+    const brands = [{ code: '56', name: 'Toyota' }, { code: '59', name: 'VW - VolksWagen' }, { code: '23', name: 'GM - Chevrolet' }]
+    expect(splitBrandQuery('Toyota Corolla XEi 2023', brands)).toEqual({ brand: '56', query: 'Corolla XEi' })
+    expect(splitBrandQuery('VW Virtus', brands)).toEqual({ brand: '59', query: 'Virtus' })
+    expect(splitBrandQuery('Onix Chevrolet', brands)).toEqual({ brand: '23', query: 'Onix' })
+    expect(splitBrandQuery('Corolla 2022', brands)).toEqual({ brand: null, query: 'Corolla' })
+  })
+})
+
+describe('tabela FIPE', () => {
+  beforeEach(() => clearFipeCache())
+
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+  it('lista marcas com cache e envia o token quando configurado', async () => {
+    const fetchImpl = vi.fn(async () => json([{ code: '56', name: 'Toyota' }]))
+    const client = new FipeClient('tok', fetchImpl)
+    expect(await client.brands()).toEqual([{ code: '56', name: 'Toyota' }])
+    await client.brands()
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://fipe.parallelum.com.br/api/v2/cars/brands')
+    expect((init.headers as Record<string, string>)['X-Subscription-Token']).toBe('tok')
+  })
+
+  it('lê o valor, o código e o mês de referência', async () => {
+    const fetchImpl = vi.fn(async () => json({ price: 'R$ 73.261,00', brand: 'VW - VolksWagen', model: 'AMAROK High.CD', modelYear: 2011,
+      fuel: 'Diesel', codeFipe: '005340-6', referenceMonth: 'dezembro de 2026' }))
+    const p = await new FipeClient(undefined, fetchImpl).price('59', '5940', '2011-3')
+    expect(p).toEqual({ price: 73261, brand: 'VW - VolksWagen', model: 'AMAROK High.CD', modelYear: 2011, zeroKm: false, fuel: 'Diesel',
+      codeFipe: '005340-6', referenceMonth: 'dezembro de 2026' })
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toBe('https://fipe.parallelum.com.br/api/v2/cars/brands/59/models/5940/years/2011-3')
+    expect((init.headers as Record<string, string>)['X-Subscription-Token']).toBeUndefined()
+  })
+
+  it('reconhece zero km', async () => {
+    const fetchImpl = vi.fn(async () => json({ price: 'R$ 150.000,00', brand: 'Toyota', model: 'Corolla', modelYear: 32000, codeFipe: '1', referenceMonth: 'x' }))
+    expect((await new FipeClient(undefined, fetchImpl).price('56', '1', '32000-1')).zeroKm).toBe(true)
+  })
+
+  it('recusa códigos inválidos sem chamar a internet', async () => {
+    const fetchImpl = vi.fn()
+    const client = new FipeClient(undefined, fetchImpl)
+    await expect(client.models('../x')).rejects.toBeInstanceOf(FipeError)
+    await expect(client.price('56', '1', '2022')).rejects.toBeInstanceOf(FipeError)
+    expect(fetchImpl).not.toHaveBeenCalled()
+  })
+
+  it('explica limite diário, falha de rede e resposta sem valor', async () => {
+    await expect(new FipeClient(undefined, vi.fn(async () => json({}, 429))).brands()).rejects.toThrow(/limite diário/)
+    await expect(new FipeClient(undefined, vi.fn(async () => { throw new TypeError('fetch failed') })).brands()).rejects.toThrow(/Não foi possível consultar/)
+    await expect(new FipeClient(undefined, vi.fn(async () => json({ price: '' }))).price('1', '2', '2020-1')).rejects.toThrow(/não informou o valor/)
+  })
+})

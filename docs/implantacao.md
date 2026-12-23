@@ -151,6 +151,12 @@ Usa o mesmo número e o mesmo token do item anterior (o token precisa também de
    O número deixa de funcionar no aplicativo WhatsApp Business do celular, salvo se a conta usar
    a coexistência oferecida pela Meta.
 
+### Tabela FIPE (simulações de locação)
+
+A busca do valor FIPE usa a API pública `fipe.parallelum.com.br`, sem configuração (500 consultas por
+dia por IP). Se o limite for atingido, crie um token gratuito no site e informe `FIPE_API_TOKEN` no
+`.env.nuvem` antes de publicar. Sem a API, o valor FIPE é digitado à mão.
+
 ## 4. Verificação pós-implantação
 
 - Login, recuperação de senha (e-mail chega e o link funciona) e logout.

@@ -54,6 +54,10 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   concluída: admin/gerente, com motivo. Visualização e download do PDF auditados
   (`inspection.viewed`, `inspection.downloaded`).
 - Testes: `supabase/tests/database/01_fundacao_rls.test.sql` (27), `02_cadastros.test.sql` (32), `03_locacoes.test.sql` (39), `04_financeiro.test.sql` (62), `05_contratos.test.sql` (56), `06_dashboard.test.sql` (22) e `07_vistorias.test.sql` (32).
+- Simulações de locação: leitura e gravação só por administrador e gerente (RLS); cálculo na função
+  `private.rental_simulation_metrics`, exposto pela visão `rental_simulation_results` (security_invoker,
+  respeita a RLS de quem consulta) e pela prévia `rental_simulation_preview` (recusa outros papéis).
+  A busca FIPE envia ao serviço externo apenas códigos de marca, modelo e ano (nenhum dado pessoal).
 
 ## Storage
 

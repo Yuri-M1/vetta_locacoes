@@ -10,7 +10,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 
 export const ROLE_DESCRIPTIONS: Record<AppRole, string> = {
   admin: 'Acesso total, incluindo configurações, usuários e permissões.',
-  gerente: 'Veículos, motoristas, locações, manutenção e financeiro.',
+  gerente: 'Veículos, motoristas, locações, manutenção, financeiro e simulações.',
   operador: 'Cadastros e operações do dia a dia, sem configurações financeiras e administrativas.',
 }
 
@@ -40,6 +40,7 @@ export const PERMISSIONS = {
   'messages.broadcast': ['admin', 'gerente'],
   'messages.templates': ['admin'],
   'reports.view': ['admin', 'gerente'],
+  'simulations.manage': ['admin', 'gerente'],
   'settings.company': ['admin'],
   'settings.users': ['admin'],
   'audit.view': ['admin'],

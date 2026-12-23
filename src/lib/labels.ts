@@ -153,6 +153,10 @@ export const EXPENSE_CATEGORIES: Record<Enums['expense_category'], string> = {
   despesas_administrativas: 'Despesas administrativas', outras: 'Outras despesas',
 }
 
+/** Periodicidade das outras despesas da simulação de locação. */
+export const SIMULATION_COST_FREQUENCIES = { mensal: 'Por mês', anual: 'Por ano', percentual: '% do aluguel' } as const
+export type SimulationCostFrequency = keyof typeof SIMULATION_COST_FREQUENCIES
+
 export const EXPENSE_FREQUENCIES: Record<Enums['expense_frequency'], string> = { semanal: 'Semanal', mensal: 'Mensal' }
 
 export const PLANNED_MAINTENANCE_STATUS: Record<Enums['planned_maintenance_status'], { label: string; tone: Tone }> = {

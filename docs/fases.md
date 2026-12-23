@@ -678,3 +678,39 @@ assistente; os dados (Phone Number ID, WABA ID, token permanente, App Secret) v�
 
 Verificação: pgTAP 437 (novo `12_recorrencia_inicio.test.sql`), unitários 142, E2E 76 passaram e 4 pulados
 de propósito (`ajustes.spec.ts` agora cobre a edição da data pela tela).
+
+## Simulações de locação — 23/12/2026
+
+Menu **Gestão > Simulações** (administrador e gerente; RLS com `private.has_role('admin', 'gerente')`).
+Estudo de compra de um carro para locar a motoristas de app, para comparar carros mais caros (aluguel
+maior) com mais baratos (aluguel menor) e com uma aplicação financeira (CDB a 1% a.m.).
+
+- **Cadastro** (`rental_simulations`, migração `20270101000100_simulacoes.sql`): modelo e ano, categoria
+  no app (texto livre: Uber Black, Comfort…), valor FIPE, valor real de compra, IPVA e licenciamento,
+  seguro, rastreador e bloqueador, troca de óleo, suspensão e pneus (anuais), outras despesas livres
+  (por mês, por ano ou % do aluguel, ex.: fundo de reserva de 10%), aluguel semanal, dias parados por
+  mês e a taxa mensal da aplicação de comparação (padrão 1%). Auditoria e `updated_at`.
+- **Cálculo oficial no banco** (`private.rental_simulation_metrics`, visão `rental_simulation_results`
+  com `security_invoker`): mês médio de 30,42 dias (365 ÷ 12); receita = aluguel semanal ÷ 7 × dias
+  locados; despesas anuais por 1/12 ao mês; lucro mensal e anual em R$ e em % sobre o valor de compra;
+  margem; **payback** = primeiro mês em que o lucro acumulado alcança o valor de compra; aplicação com
+  juros compostos (1% a.m. = 12,68% a.a.) e a diferença para o carro; aluguel semanal que só cobre as
+  despesas e o que empata com a aplicação; compra × FIPE. Não considera desvalorização do carro,
+  financiamento nem impostos sobre a receita (aviso na tela).
+- **Prévia ao vivo** no formulário (`rental_simulation_preview`, mesma função, sem gravar) e
+  **gráfico de payback** (`rental_simulation_projection`): lucro acumulado do carro × rendimento
+  acumulado da aplicação, com a linha do valor de compra.
+- **Comparação**: lista ordenável (maior rentabilidade, menor payback, maior lucro, mais recentes),
+  gráfico de rentabilidade mensal de cada simulação contra a aplicação e botão **Duplicar** para
+  variar um carro (outro aluguel, outro preço) sem redigitar.
+- **Busca na tabela FIPE**: marca → modelo → ano pela API pública `fipe.parallelum.com.br`
+  (espelho da tabela FIPE), chamada pelo servidor. Reconhece a marca e o ano já digitados no modelo,
+  preenche modelo, ano, valor, código FIPE e mês de referência. Sem chave: 500 consultas por dia por
+  IP (cache de 6 h no servidor); `FIPE_API_TOKEN` opcional aumenta o limite. Só dados públicos de
+  veículos são enviados. O valor também pode ser digitado.
+
+Verificação: pgTAP 471 (novo `13_simulacoes.test.sql`, 34 testes, com o exemplo de referência
+calculado à mão), unitários 157 (novo `simulacoes.test.ts`), E2E `simulacoes.spec.ts` (cadastro com
+prévia, duplicar, comparar, editar, excluir, celular e computador) e permissões; suíte E2E completa: 80
+passaram e 4 pulados de propósito. Busca FIPE conferida
+com consulta real. Migração ainda não aplicada na nuvem.

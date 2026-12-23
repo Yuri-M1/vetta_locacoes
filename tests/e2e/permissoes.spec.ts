@@ -16,7 +16,7 @@ test.describe('permissões e navegação', () => {
       await page.keyboard.press('Escape')
     }
 
-    for (const path of ['/financeiro', '/financeiro/receber', '/financeiro/despesas/nova', '/relatorios', '/relatorios/exportar?formato=pdf', '/configuracoes/empresa', '/configuracoes/usuarios', '/configuracoes/contratos']) {
+    for (const path of ['/financeiro', '/financeiro/receber', '/financeiro/despesas/nova', '/relatorios', '/relatorios/exportar?formato=pdf', '/configuracoes/empresa', '/configuracoes/usuarios', '/configuracoes/contratos', '/simulacoes', '/simulacoes/nova']) {
       await page.goto(path)
       await expect(page, `${path} deve ser bloqueado`).toHaveURL(/\/sem-permissao/)
     }
@@ -46,7 +46,7 @@ test.describe('permissões e navegação', () => {
     }
 
     const paths = ['/dashboard', '/motoristas', '/veiculos', '/locacoes', '/financeiro', '/manutencao', '/contratos', '/vistorias', '/relatorios', '/configuracoes', '/configuracoes/empresa', '/configuracoes/usuarios', '/configuracoes/categorias-manutencao', '/motoristas/novo', '/veiculos/novo', '/locacoes/nova', '/perfil',
-      '/financeiro/receber', '/financeiro/recebimentos', '/financeiro/despesas', '/financeiro/despesas/nova', '/financeiro/caucoes', '/manutencao/nova', '/configuracoes/contratos']
+      '/financeiro/receber', '/financeiro/recebimentos', '/financeiro/despesas', '/financeiro/despesas/nova', '/financeiro/caucoes', '/manutencao/nova', '/configuracoes/contratos', '/simulacoes', '/simulacoes/nova']
     for (const path of paths) {
       await page.goto(path)
       await expect(page).toHaveURL(new RegExp(`${path}$`))

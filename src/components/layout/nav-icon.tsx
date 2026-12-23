@@ -1,5 +1,5 @@
 import {
-  BarChart3, Car, ClipboardCheck, FileSignature, KeyRound, LayoutDashboard, MessageCircle, Settings, Users, Wallet, Wrench,
+  BarChart3, Calculator, Car, ClipboardCheck, FileSignature, KeyRound, LayoutDashboard, MessageCircle, Settings, Users, Wallet, Wrench,
 } from 'lucide-react'
 
 /** Ícones referenciados por nome para atravessar a fronteira servidor → cliente. */
@@ -14,6 +14,7 @@ export const NAV_ICONS = {
   '/vistorias': ClipboardCheck,
   '/mensagens': MessageCircle,
   '/relatorios': BarChart3,
+  '/simulacoes': Calculator,
   '/configuracoes': Settings,
 } as const
 

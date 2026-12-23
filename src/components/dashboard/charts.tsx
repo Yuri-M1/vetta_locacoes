@@ -33,7 +33,7 @@ export const SERIES = {
   positive: '#338ced',    // Resultado positivo
   negative: '#eb6263',    // Resultado negativo
 } as const
-const INK = { muted: '#8b9bb0', grid: '#1f3550', surface: '#101f31', cursor: 'rgba(244, 246, 248, 0.06)' }
+export const INK = { muted: '#8b9bb0', grid: '#1f3550', surface: '#101f31', cursor: 'rgba(244, 246, 248, 0.06)' }
 
 const pct = (v: number | null | undefined) => (v == null ? '—' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`)
 
@@ -120,7 +120,7 @@ export function ChartCard<Row extends Record<string, unknown>>({ title, descript
 }
 
 /** Tooltip escuro: valores em tinta de texto, cor só na amostra da série. */
-function TooltipBox({ title, items }: { title?: ReactNode; items: { label: string; value: string; color?: string }[] }) {
+export function TooltipBox({ title, items }: { title?: ReactNode; items: { label: string; value: string; color?: string }[] }) {
   return (
     <div className="min-w-40 rounded-lg border border-border bg-popover px-3 py-2 text-xs shadow-lg">
       {title && <p className="mb-1.5 font-medium">{title}</p>}
@@ -152,7 +152,7 @@ function seriesTooltip(format: (v: number) => string) {
   return Content
 }
 
-const axisProps = { tick: { fill: INK.muted, fontSize: 11 }, tickLine: false, axisLine: false } as const
+export const axisProps = { tick: { fill: INK.muted, fontSize: 11 }, tickLine: false, axisLine: false } as const
 const moneyAxis = { ...axisProps, width: 76, tickFormatter: (v: number) => formatBRLCompact(v) }
 const grid = <CartesianGrid vertical={false} stroke={INK.grid} strokeWidth={1} />
 const bar = { maxBarSize: 24, radius: [4, 4, 0, 0] as [number, number, number, number] }

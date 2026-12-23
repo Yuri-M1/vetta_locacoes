@@ -15,6 +15,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: '/vistorias', label: 'Vistorias', permission: 'rentals.manage', mobile: 'more', group: 'Gestão' },
   { href: '/mensagens', label: 'Mensagens', permission: 'messages.send', mobile: 'more', group: 'Gestão' },
   { href: '/relatorios', label: 'Relatórios', permission: 'reports.view', mobile: 'more', group: 'Gestão' },
+  { href: '/simulacoes', label: 'Simulações', permission: 'simulations.manage', mobile: 'more', group: 'Gestão' },
   { href: '/configuracoes', label: 'Configurações', permission: 'dashboard.view', mobile: 'more', group: 'Sistema' },
 ]
 

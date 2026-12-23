@@ -961,6 +961,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"rental_simulations": {
+                  Row: {
+                    "app_category": string,"benchmark_rate": number,"created_at": string,"created_by": string | null,"fipe_code": string | null,"fipe_reference": string | null,"fipe_value": number,"id": string,"idle_days_month": number,"insurance_annual": number,"ipva_annual": number,"licensing_annual": number,"model_year": number,"notes": string | null,"number": number,"oil_annual": number,"other_costs": NonNullable<Json>,"purchase_price": number,"suspension_annual": number,"tires_annual": number,"tracker_annual": number,"updated_at": string,"updated_by": string | null,"vehicle_model": string,"weekly_rent": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_category": string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value": number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year": number,"notes"?: string | null,"number"?: never,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price": number,"suspension_annual"?: number,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model": string,"weekly_rent": number
+                  }
+                  Update: {
+                    "app_category"?: string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value"?: number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year"?: number,"notes"?: string | null,"number"?: never,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price"?: number,"suspension_annual"?: number,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model"?: string,"weekly_rent"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rental_simulations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rental_simulations_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"rental_vehicles": {
                   Row: {
                     "created_at": string,"end_date": string | null,"id": string,"notes": string | null,"odometer_end": number | null,"odometer_start": number,"rental_id": string,"start_date": string,"vehicle_id": string
@@ -1163,6 +1189,14 @@ isOneToOne: false
       referencedRelation: "vehicles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"rental_simulation_results": {
+                  Row: {
+                    "benchmark_diff_month": number | null,"benchmark_diff_year": number | null,"benchmark_month": number | null,"benchmark_rate": number | null,"benchmark_weekly_rent": number | null,"benchmark_year": number | null,"benchmark_year_pct": number | null,"costs": Json | null,"costs_month": number | null,"costs_year": number | null,"days_month": number | null,"fipe_diff_pct": number | null,"id": string,"margin_pct": number | null,"min_weekly_rent": number | null,"occupancy_pct": number | null,"payback_months": number | null,"profit_month": number | null,"profit_year": number | null,"rented_days_month": number | null,"revenue_month": number | null,"revenue_year": number | null,"roi_month_pct": number | null,"roi_year_pct": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
                   ]
                 }
           }
@@ -1380,6 +1414,14 @@ isOneToOne: false
 "rental_schedule_preview":
 { Args: { "p_discount"?: number,"p_end": string,"p_fee"?: number,"p_first_due": string,"p_period": Database["public"]['Enums']["billing_period"],"p_rent": number,"p_start": string }; Returns: {
               "days": number,"discount_amount": number,"due_date": string,"fee_amount": number,"period_days": number,"period_end": string,"period_start": string,"principal_amount": number,"seq": number,"total_amount": number
+            }[]
+                           },
+"rental_simulation_preview":
+{ Args: { "p_data": Json }; Returns: Json
+                           },
+"rental_simulation_projection":
+{ Args: { "p_id": string,"p_months"?: number }; Returns: {
+              "benchmark": number,"investment": number,"month": number,"vehicle": number
             }[]
                            },
 "rental_suspend":

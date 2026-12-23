@@ -1,0 +1,59 @@
+import 'server-only'
+import { createClient } from '@/lib/supabase/server'
+import type { ProjectionPoint, Simulation, SimulationMetrics, SimulationOtherCost } from './types'
+
+export type SimulationWithMetrics = Simulation & { metrics: SimulationMetrics | null; costs: SimulationOtherCost[] }
+
+export const SIMULATION_ORDERS = {
+  rentabilidade: 'Maior rentabilidade',
+  payback: 'Menor payback',
+  lucro: 'Maior lucro mensal',
+  recentes: 'Mais recentes',
+} as const
+export type SimulationOrder = keyof typeof SIMULATION_ORDERS
+
+function otherCosts(value: unknown): SimulationOtherCost[] {
+  return Array.isArray(value) ? (value as SimulationOtherCost[]) : []
+}
+
+function sortSimulations(list: SimulationWithMetrics[], order: SimulationOrder) {
+  const desc = (a: number | null | undefined, b: number | null | undefined) => (b ?? -Infinity) - (a ?? -Infinity)
+  const sorted = [...list]
+  if (order === 'recentes') sorted.sort((a, b) => b.created_at.localeCompare(a.created_at))
+  else if (order === 'lucro') sorted.sort((a, b) => desc(a.metrics?.profit_month, b.metrics?.profit_month))
+  else if (order === 'payback') sorted.sort((a, b) => (a.metrics?.payback_months ?? Infinity) - (b.metrics?.payback_months ?? Infinity))
+  else sorted.sort((a, b) => desc(a.metrics?.roi_month_pct, b.metrics?.roi_month_pct))
+  return sorted
+}
+
+/** Simulações com o resultado calculado no banco, na ordem pedida. */
+export async function listSimulations(order: SimulationOrder = 'rentabilidade'): Promise<SimulationWithMetrics[]> {
+  const supabase = await createClient()
+  const [{ data: rows, error }, { data: results, error: resultsError }] = await Promise.all([
+    supabase.from('rental_simulations').select('*').order('created_at', { ascending: false }).limit(200),
+    supabase.from('rental_simulation_results').select('*').limit(200),
+  ])
+  if (error) throw error
+  if (resultsError) throw resultsError
+  const byId = new Map((results ?? []).map((r) => [r.id, r as unknown as SimulationMetrics]))
+  return sortSimulations((rows ?? []).map((s) => ({ ...s, metrics: byId.get(s.id) ?? null, costs: otherCosts(s.other_costs) })), order)
+}
+
+export async function getSimulation(id: string, months?: number) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null
+  const supabase = await createClient()
+  const [{ data: row }, { data: result }] = await Promise.all([
+    supabase.from('rental_simulations').select('*, author:profiles!rental_simulations_created_by_fkey(full_name)').eq('id', id).maybeSingle(),
+    supabase.from('rental_simulation_results').select('*').eq('id', id).maybeSingle(),
+  ])
+  if (!row) return null
+  const metrics = (result as unknown as SimulationMetrics | null) ?? null
+  // Horizonte do gráfico: até um ano depois do payback (mínimo 2 anos, máximo 10).
+  const horizon = months ?? Math.min(120, Math.max(24, Math.ceil(((metrics?.payback_months ?? 36) + 12) / 12) * 12))
+  const { data: projection } = await supabase.rpc('rental_simulation_projection', { p_id: id, p_months: horizon })
+  return {
+    simulation: { ...row, costs: otherCosts(row.other_costs) },
+    metrics,
+    projection: (projection ?? []) as ProjectionPoint[],
+  }
+}
