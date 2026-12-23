@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 195 195" role="img" aria-label="Vetta">
-  <defs><linearGradient id="vg" x1="0" y1="0" x2="190" y2="195" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#EFC889"/>
-      <stop offset="0.55" stop-color="#C89A58"/>
-      <stop offset="1" stop-color="#A8763A"/>
-    </linearGradient></defs>
-  <g transform="translate(2.5 0)"><path d="M0 17L43 17L86 143L112 64L169 38L111 195L60 195Z" fill="url(#vg)"/><path d="M148 0L190 0L181.3 23.6L130.8 46.6Z" fill="url(#vg)"/></g>
-</svg>
