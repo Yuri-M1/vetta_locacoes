@@ -171,6 +171,38 @@ Usa o mesmo número e o mesmo token do item anterior (o token precisa também de
    O número deixa de funcionar no aplicativo WhatsApp Business do celular, salvo se a conta usar
    a coexistência oferecida pela Meta.
 
+### WhatsApp pela Vonage (alternativa à Cloud API da Meta)
+
+Com `WHATSAPP_PROVIDER=vonage`, contratos, disparos e conversas saem pela **Messages API da Vonage**.
+O restante (filas, agendador, histórico, opt-out por SAIR) funciona igual. Variáveis em `.env.example`.
+
+1. **Aplicação Vonage** (Dashboard > Applications): capacidade **Messages** ligada e o número do
+   WhatsApp Business **vinculado** à aplicação. Copie o **Application ID** → `VONAGE_APPLICATION_ID`.
+2. **Chave privada**: é o arquivo `private.key` baixado ao gerar o par de chaves (a página da aplicação
+   mostra só a chave **pública**, que não serve para assinar). Cole o conteúdo inteiro, de
+   `-----BEGIN PRIVATE KEY-----` a `-----END PRIVATE KEY-----`, em `VONAGE_PRIVATE_KEY`. Se o arquivo
+   se perdeu, gere um novo par na aplicação (o anterior deixa de valer).
+   Alternativa só para envio: `VONAGE_API_KEY` + `VONAGE_API_SECRET` (Dashboard > Settings). Sem o
+   JWT, a consulta e a criação de modelos ficam desligadas.
+3. **Número** → `VONAGE_WHATSAPP_NUMBER` (DDI + número, só dígitos). **Endereço**:
+   `VONAGE_MESSAGES_API_URL=https://api.nexmo.com/v1/messages` (produção). O sandbox
+   (`https://messages-sandbox.nexmo.com/v1/messages`) só envia do número do sandbox para quem entrou nele.
+4. **Modelos**: `VONAGE_WABA_ID` = WABA ID do número na Vonage (WhatsApp Manager / Channel Manager).
+   Mensagens > Modelos passa a enviar e conferir os modelos nessa conta. Modelos aprovados em outra
+   WABA (por exemplo, a de teste da Meta) **não valem**: abra cada modelo e salve de novo para enviá-lo
+   à aprovação na conta da Vonage.
+5. **Webhook**: na aplicação, use `https://rodatrampo.com/integracoes/whatsapp/vonage` como
+   **Inbound URL** e **Status URL** (POST). Copie a **Signature secret** da conta (Dashboard > Settings)
+   → `VONAGE_SIGNATURE_SECRET`; cada chamada traz um JWT assinado com ela e o hash do corpo, conferidos
+   pelo sistema (sem a variável, o webhook responde 503).
+6. **Contratos**: a Vonage baixa o PDF de um endereço; o sistema gera um link assinado do armazenamento
+   privado válido por **30 minutos** só para esse envio. Para iniciar conversa fora da janela de 24 h,
+   aprove um modelo com cabeçalho de documento e informe o nome em `WHATSAPP_CONTRACT_TEMPLATE`.
+7. Cadastre as variáveis como **segredos do Worker** (Cloudflare > Workers > vetta-locacoes >
+   Settings > Variables and Secrets, ou `npx wrangler secret put NOME`) e troque
+   `WHATSAPP_PROVIDER` para `vonage`. Configurações > Contratos e integrações mostra
+   "WhatsApp Business (Vonage)".
+
 ### Tabela FIPE (simulações de locação)
 
 A busca do valor FIPE usa a API pública `fipe.parallelum.com.br`, sem configuração (500 consultas por

@@ -1,6 +1,6 @@
-import { createAdminClient } from '@/lib/supabase/admin'
 import { whatsappWebhookConfig } from '@/lib/integrations/whatsapp'
 import { parseWebhook, verifyMetaSignature } from '@/modules/messages/webhook'
+import { recordWebhookEvents } from '@/modules/messages/webhook-store'
 
 // Webhook da WhatsApp Business Cloud API (Meta): status de entrega (enviada, entregue, lida, falhou) e
 // mensagens recebidas dos motoristas. Rota pública, mas só aceita chamadas assinadas com o App Secret.
@@ -37,29 +37,6 @@ export async function POST(request: Request) {
   }
 
   const events = parseWebhook(payload, process.env.WHATSAPP_PHONE_NUMBER_ID?.trim() || null)
-  if (!events.statuses.length && !events.inbound.length) return new Response('ok')
-
-  const admin = createAdminClient()
-  let failed = false
-  for (const s of events.statuses) {
-    const { error } = await admin.rpc('messaging_webhook_status', {
-      p_provider_id: s.providerId,
-      p_status: s.status,
-      p_at: s.at,
-      p_error: s.error ?? undefined,
-    })
-    if (error) {
-      failed = true
-      console.error('[webhook whatsapp] status', error)
-    }
-  }
-  for (const m of events.inbound) {
-    const { error } = await admin.rpc('messaging_webhook_inbound', { p_from: m.from, p_provider_id: m.providerId, p_body: m.body, p_at: m.at })
-    if (error) {
-      failed = true
-      console.error('[webhook whatsapp] entrada', error)
-    }
-  }
   // 500 faz a Meta reenviar; as funções do banco ignoram repetições (id da mensagem é único).
-  return failed ? new Response('Erro ao registrar.', { status: 500 }) : new Response('ok')
+  return (await recordWebhookEvents(events, 'meta')) ? new Response('ok') : new Response('Erro ao registrar.', { status: 500 })
 }

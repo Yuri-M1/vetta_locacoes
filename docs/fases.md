@@ -840,3 +840,27 @@ Exemplo (R$ 68.000, R$ 500/semana, 1% a.m., 10% a.a.): no payback (mês 47), loc
 Verificação: pgTAP 550 (novo `16_simulacoes_patrimonio.test.sql`, 18 testes), unitários (narrativa,
 meses da tabela, horizonte, campo novo), E2E `simulacoes.spec.ts` e `tipos-veiculo.spec.ts` no celular e
 no computador.
+
+## WhatsApp pela Vonage — 23/12/2026
+
+Pedido: usar o WhatsApp Business configurado na Vonage. A Vonage entrou como segundo provedor,
+ao lado da Cloud API da Meta, escolhido por `WHATSAPP_PROVIDER=vonage`:
+
+- `src/lib/integrations/whatsapp/vonage.ts`: Messages API (`/v1/messages`). Texto livre, modelos
+  (mensagem `custom`) e contratos (arquivo por link, ou modelo com cabeçalho de documento).
+- `vonage-auth.ts`: JWT RS256 da aplicação (Web Crypto, funciona no Workers) ou Basic (API key + secret).
+- `vonage-templates.ts`: API de modelos (`/v2/whatsapp-manager/wabas/{waba}/templates`, só com JWT).
+  Mensagens > Modelos passa a enviar e conferir os modelos na WABA da Vonage.
+- Webhook `/integracoes/whatsapp/vonage` (Inbound URL e Status URL): confere o JWT HS256 com a
+  signature secret e o `payload_hash` do corpo. Status submitted/delivered/read/rejected/undeliverable
+  viram enviada/entregue/lida/falhou; mídia recebida vira rótulo e não é baixada.
+- Contratos: com a Vonage, o PDF vai por link assinado do armazenamento privado, válido por 30 minutos.
+- Gravação dos eventos de webhook compartilhada entre os provedores (`webhook-store.ts`).
+
+Pendências para o usuário: Application ID + chave privada (`private.key`) ou API secret, WABA ID e
+signature secret. Depois: segredos no Worker, troca do provedor, URLs do webhook na aplicação Vonage
+e modelos salvos de novo para aprovação na WABA da Vonage.
+
+Verificação: unitários 181 (novo `vonage.test.ts`, 15 testes: JWT, envio, erros, modelos, webhook,
+configuração), lint, typecheck, build; webhook testado em servidor local (sem assinatura 401,
+assinado 204 e gravado no banco, repetição ignorada).

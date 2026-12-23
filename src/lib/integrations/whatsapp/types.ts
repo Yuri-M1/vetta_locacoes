@@ -12,6 +12,8 @@ export type WhatsappDocumentMessage = {
   caption: string
   /** Parâmetros do corpo do modelo aprovado ({{1}}, {{2}}...), quando o envio usa modelo. */
   templateParams: string[]
+  /** Link temporário do arquivo, para provedores que baixam o documento de um endereço (Vonage). */
+  fileUrl?: string
 }
 
 export type WhatsappSendResult = { messageId: string }
@@ -35,12 +37,21 @@ export class WhatsappError extends Error {
   }
 }
 
+/** Consulta e cadastro de modelos (Meta Graph ou API de modelos da Vonage). */
+export interface WhatsappTemplateStore {
+  list(): Promise<import('./meta-templates').MetaTemplate[]>
+  find(name: string, language: string): Promise<import('./meta-templates').MetaTemplate | null>
+  create(t: import('./meta-templates').NewMetaTemplate): Promise<{ id: string; status: string }>
+}
+
 export interface WhatsappProvider {
   /** Identificador gravado no histórico (ex.: meta_cloud). */
   readonly id: string
   readonly label: string
   /** true quando o envio usa modelo aprovado (pode iniciar conversa a qualquer momento). */
   readonly usesTemplate: boolean
+  /** true quando o provedor precisa de um link temporário do arquivo em vez dos bytes. */
+  readonly needsFileUrl: boolean
   sendDocument(message: WhatsappDocumentMessage): Promise<WhatsappSendResult>
   sendTemplate(message: WhatsappTemplateMessage): Promise<WhatsappSendResult>
   sendText(message: WhatsappTextMessage): Promise<WhatsappSendResult>

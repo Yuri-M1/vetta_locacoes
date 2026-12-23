@@ -52,6 +52,9 @@ async function loadVersion(supabase: Supa, versionId: string) {
 }
 
 /** Baixa o original do Storage e confere o SHA-256 com o registrado na geração. */
+/** Validade do link temporário do PDF para provedores que baixam o arquivo (Vonage). */
+const FILE_LINK_TTL_S = 30 * 60
+
 async function originalBytes(supabase: Supa, doc: { storage_path: string; sha256: string }): Promise<Uint8Array | null> {
   const { data: blob, error } = await supabase.storage.from(CONTRACTS_BUCKET).download(doc.storage_path)
   if (error || !blob) return null
@@ -92,6 +95,14 @@ export async function sendContractWhatsappAction(versionId: string): Promise<Act
     ...signingInstructions().map((s, i) => `${i + 1}. ${s}`),
   ].join('\n')
 
+  // A Vonage baixa o PDF de um endereço: link assinado do armazenamento privado, válido por 30 minutos.
+  let fileUrl: string | undefined
+  if (provider.needsFileUrl) {
+    const { data: signed, error: signError } = await supabase.storage.from(CONTRACTS_BUCKET).createSignedUrl(doc.storage_path, FILE_LINK_TTL_S)
+    if (signError || !signed?.signedUrl) return { ok: false, error: 'Não foi possível preparar o arquivo do contrato para envio. Tente novamente.' }
+    fileUrl = signed.signedUrl
+  }
+
   try {
     const sent = await provider.sendDocument({
       to,
@@ -99,6 +110,7 @@ export async function sendContractWhatsappAction(versionId: string): Promise<Act
       fileName: doc.file_name ?? `${number}-v${v.version}.pdf`,
       caption,
       templateParams: [firstName, number],
+      fileUrl,
     })
     const { error } = await supabase.rpc('contract_register_delivery', {
       p_version: versionId, p_channel: 'whatsapp', p_to: to, p_provider: provider.id, p_message_id: sent.messageId,

@@ -31,6 +31,7 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
   readonly id = 'meta_cloud'
   readonly label = 'WhatsApp Business Cloud API (Meta)'
   readonly usesTemplate: boolean
+  readonly needsFileUrl = false
 
   constructor(private readonly config: MetaCloudConfig, private readonly fetchImpl: typeof fetch = fetch) {
     this.usesTemplate = Boolean(config.templateName)
