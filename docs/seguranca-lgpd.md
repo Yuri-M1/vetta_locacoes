@@ -27,7 +27,8 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
 - Locações: leitura, cadastro e edição (antes da ativação) pela equipe ativa; **sem DELETE**.
   Parcelas, eventos e segmentos de veículo só são gravados pelas funções do banco. Situação,
   período e valores de locação em andamento só mudam pelas RPCs, que conferem o papel
-  (renovação, aditamento e cancelamento de locação em andamento: admin/gerente; locação
+  (renovação, aditamento, edição com motivo e cancelamento de locação em andamento:
+  admin/gerente; locação
   simultânea do mesmo motorista: admin). Locações encerradas ou canceladas ficam congeladas.
 - Autocadastro: contas criadas sem `app_metadata.role` (só a service role grava) nascem inativas,
   mesmo que o cadastro público do Auth esteja ligado por engano.

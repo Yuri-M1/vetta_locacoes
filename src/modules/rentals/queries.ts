@@ -117,8 +117,13 @@ export async function getRentalOptions(current?: { driverId: string; vehicleId: 
     const { data } = await supabase.from('vehicles').select('id, brand, model, plate, color, odometer_km, status').eq('id', current.vehicleId).maybeSingle()
     if (data) vehicleList = [data, ...vehicleList]
   }
+  let driverList = drivers.data ?? []
+  if (current && !driverList.some((d) => d.id === current.driverId)) {
+    const { data } = await supabase.from('drivers').select('id, full_name, cpf, status, cnh_expiry_date').eq('id', current.driverId).maybeSingle()
+    if (data) driverList = [data, ...driverList]
+  }
   return {
-    drivers: (drivers.data ?? []).map((d) => ({ ...d, busy: busyDrivers.has(d.id) })),
+    drivers: driverList.map((d) => ({ ...d, busy: busyDrivers.has(d.id) })),
     vehicles: vehicleList,
   }
 }

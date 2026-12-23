@@ -18,13 +18,24 @@ export default async function EditRentalPage({ params }: PageProps<'/locacoes/[i
   const supabase = await createClient()
   const { data: rental } = await supabase.from('rentals').select('*').eq('id', id).maybeSingle()
   if (!rental) notFound()
-  if (!isPreActive(rental.status)) redirect(`/locacoes/${id}`)
+  // Em andamento (ativa ou suspensa): só administrador e gerente; encerrada ou cancelada não muda.
+  const active = rental.status === 'ativa' || rental.status === 'suspensa'
+  if (!isPreActive(rental.status) && !active) redirect(`/locacoes/${id}`)
+  if (active && !can(profile.role, 'rentals.amend')) redirect('/sem-permissao')
   const options = await getRentalOptions({ driverId: rental.driver_id, vehicleId: rental.vehicle_id, rentalId: rental.id })
 
   return (
     <>
       <PageHeader eyebrow="Editar locação" title={formatRentalNumber(rental.number)} />
-      <RentalForm rentalId={rental.id} defaults={rentalToForm(rental)} options={options} canConcurrent={can(profile.role, 'rentals.concurrent')} today={todayISO()} />
+      {active && (
+        <p role="note" className="mb-4 rounded-lg bg-warning/10 p-3 text-sm text-warning ring-1 ring-warning/30">
+          Esta locação já está em andamento. Parcelas pagas não mudam; as em aberto sem pagamento são refeitas com as novas
+          condições (a prévia mostra o efeito antes de salvar). O contrato assinado não muda: formalize as novas condições com o
+          motorista (aditivo contratual).
+        </p>
+      )}
+      <RentalForm rentalId={rental.id} defaults={rentalToForm(rental)} options={options} canConcurrent={can(profile.role, 'rentals.concurrent')}
+        today={todayISO()} active={active} />
     </>
   )
 }

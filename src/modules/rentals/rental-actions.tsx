@@ -103,9 +103,10 @@ export function RentalActions(props: RentalActionsProps) {
           </>
         )}
         {running && <Button onClick={() => setOpen('close')}><Flag /> Encerrar</Button>}
+        {running && canAmend && <Button asChild variant="outline"><Link href={`/locacoes/${rental.id}/editar`}><Pencil /> Editar</Link></Button>}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" disabled={pending} className={pre ? 'col-span-2 sm:col-span-1' : ''}>
+            <Button variant="outline" disabled={pending} className={pre || (running && canAmend) ? 'col-span-2 sm:col-span-1' : ''}>
               {pending ? <Loader2 className="animate-spin" /> : null} Mais ações <ChevronDown />
             </Button>
           </DropdownMenuTrigger>

@@ -10,8 +10,7 @@ import {
 const uuid = (message: string) => z.uuid({ message })
 const formatBR = (iso: string) => iso.split('-').reverse().join('/')
 
-export const rentalSchema = z
-  .object({
+const rentalObject = z.object({
     driver_id: uuid('Selecione o motorista.'),
     vehicle_id: uuid('Selecione o veículo.'),
     start_date: requiredDate('a data de início'),
@@ -35,17 +34,24 @@ export const rentalSchema = z
     notes: optionalText(4000),
     allow_concurrent: z.boolean(),
   })
-  .superRefine((v, ctx) => {
+
+type RentalShape = z.output<typeof rentalObject>
+type Ctx = z.RefinementCtx
+
+function checkFirstDue(v: RentalShape, ctx: Ctx) {
+  const last = lastFirstDueDate(v.start_date, v.billing_period)
+  if (v.first_due_date <= v.start_date || v.first_due_date > last) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['first_due_date'],
+      message: `O primeiro vencimento deve ficar entre ${formatBR(addDaysISO(v.start_date, 1))} e ${formatBR(last)} (pagamento após o uso).`,
+    })
+  }
+}
+
+function checkRental(v: RentalShape, ctx: Ctx) {
     if (v.expected_end_date <= v.start_date) {
       ctx.addIssue({ code: 'custom', path: ['expected_end_date'], message: 'O término deve ser depois do início.' })
-    }
-    const last = lastFirstDueDate(v.start_date, v.billing_period)
-    if (v.first_due_date <= v.start_date || v.first_due_date > last) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['first_due_date'],
-        message: `O primeiro vencimento deve ficar entre ${formatBR(addDaysISO(v.start_date, 1))} e ${formatBR(last)} (pagamento após o uso).`,
-      })
     }
     if (v.discount_amount > v.rent_amount + v.fee_amount) {
       ctx.addIssue({ code: 'custom', path: ['discount_amount'], message: 'O desconto não pode passar do valor cobrado.' })
@@ -57,10 +63,26 @@ export const rentalSchema = z
         message: 'Informe a franquia e o valor do km excedente (ou deixe os dois em branco).',
       })
     }
-  })
+}
+
+export const rentalSchema = rentalObject.superRefine((v, ctx) => {
+  checkRental(v, ctx)
+  checkFirstDue(v, ctx)
+})
 
 export type RentalInput = z.input<typeof rentalSchema>
 export type RentalData = z.output<typeof rentalSchema>
+
+/**
+ * Locação em andamento (ativa ou suspensa): mesmos campos e um motivo obrigatório. O primeiro
+ * vencimento é conferido no banco só se início, vencimento ou periodicidade mudarem (um
+ * aditamento pode ter mudado o ciclo de cobrança).
+ */
+export const activeRentalPreviewSchema = rentalObject.superRefine(checkRental)
+export const activeRentalEditSchema = rentalObject
+  .extend({ edit_reason: requiredText('o motivo da alteração', 300).refine((v) => v.length >= 3, 'Informe o motivo da alteração.') })
+  .superRefine(checkRental)
+export type RentalFormInput = RentalInput & { edit_reason?: string }
 
 export const RENTAL_STEPS = [
   { title: 'Motorista e veículo', fields: ['driver_id', 'vehicle_id', 'allow_concurrent'] },
@@ -70,6 +92,12 @@ export const RENTAL_STEPS = [
   },
   { title: 'Condições', fields: ['contract_kind', 'km_limit', 'excess_km_fee', 'late_fine_percent', 'late_interest_percent', 'maintenance_policy', 'fuel_policy', 'insurance_terms', 'notes'] },
 ] as const satisfies readonly { title: string; fields: readonly (keyof RentalInput)[] }[]
+
+export const ACTIVE_RENTAL_STEPS = [
+  RENTAL_STEPS[0],
+  RENTAL_STEPS[1],
+  { title: 'Condições e motivo', fields: [...RENTAL_STEPS[2].fields, 'edit_reason'] },
+] as const satisfies readonly { title: string; fields: readonly (keyof RentalFormInput)[] }[]
 
 // --- Operações ----------------------------------------------------------------
 

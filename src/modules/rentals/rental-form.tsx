@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
@@ -18,8 +18,11 @@ import { maskMoneyInput } from '@/lib/br/money'
 import { formatPlate } from '@/lib/br/vehicle'
 import { BILLING_PERIODS, PAYMENT_METHODS } from '@/lib/labels'
 import { lastFirstDueDate, recurrenceLabel } from '@/lib/rentals'
-import { RENTAL_STEPS, rentalSchema, type RentalData, type RentalInput } from '@/schemas/rentals'
-import { createRentalAction, updateRentalAction } from './actions'
+import {
+  ACTIVE_RENTAL_STEPS, activeRentalEditSchema, RENTAL_STEPS, rentalSchema, type RentalData, type RentalFormInput, type RentalInput,
+} from '@/schemas/rentals'
+import { createRentalAction, updateActiveRentalAction, updateRentalAction } from './actions'
+import { ActiveEditPreview } from './active-edit-preview'
 import { SchedulePreview } from './schedule-preview'
 import { CONTRACT_KINDS, CONTRACT_KIND_KEYS } from '@/modules/contracts/template'
 
@@ -35,25 +38,30 @@ const TERMS = [
   { label: '1 ano', days: 365 },
 ]
 
-export function RentalForm({ rentalId, defaults, options, canConcurrent, today }: {
+export function RentalForm({ rentalId, defaults, options, canConcurrent, today, active = false }: {
   rentalId?: string
   defaults: RentalInput
   options: RentalOptions
   canConcurrent: boolean
   today: string
+  /** Locação já ativa ou suspensa: motivo obrigatório, veículo só por "Trocar veículo" e prévia do efeito nas parcelas. */
+  active?: boolean
 }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
-  const form = useForm<RentalInput, unknown, RentalData>({ resolver: zodResolver(rentalSchema), defaultValues: defaults, mode: 'onTouched' })
+  const resolver = (active ? zodResolver(activeRentalEditSchema) : zodResolver(rentalSchema)) as unknown as Resolver<RentalFormInput, unknown, RentalData>
+  const form = useForm<RentalFormInput, unknown, RentalData>({ resolver, defaultValues: active ? { ...defaults, edit_reason: '' } : defaults, mode: 'onTouched' })
   const { register, setValue, getValues, formState: { errors } } = form
-  const err = (k: keyof RentalInput) => errors[k]?.message as string | undefined
+  const err = (k: keyof RentalFormInput) => errors[k]?.message as string | undefined
   const w = useWatch({ control: form.control })
   const driver = options.drivers.find((d) => d.id === w.driver_id)
 
   function submit() {
     startTransition(async () => {
       const values = getValues()
-      const result = rentalId ? await updateRentalAction(rentalId, values) : await createRentalAction(values)
+      const result = rentalId
+        ? active ? await updateActiveRentalAction(rentalId, values) : await updateRentalAction(rentalId, values)
+        : await createRentalAction(values)
       if (!result.ok) {
         applyFieldErrors(result, form.setError)
         toast.error(result.error)
@@ -73,7 +81,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
   }
 
   return (
-    <StepForm form={form} steps={RENTAL_STEPS} onSubmit={submit} pending={pending} submitLabel={rentalId ? 'Salvar alterações' : 'Cadastrar locação'} freeNavigation={Boolean(rentalId)}>
+    <StepForm form={form} steps={active ? ACTIVE_RENTAL_STEPS : RENTAL_STEPS} onSubmit={submit} pending={pending} submitLabel={rentalId ? 'Salvar alterações' : 'Cadastrar locação'} freeNavigation={Boolean(rentalId)}>
       {(step) => (
         <>
           {step === 0 && (
@@ -92,17 +100,26 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
                   ))}
                 </NativeSelect>
               </FormField>
-              <FormField id="vehicle_id" label="Veículo" required error={err('vehicle_id')} className="sm:col-span-2"
-                hint={options.vehicles.length === 0 ? 'Nenhum veículo disponível no momento.' : 'Apenas veículos disponíveis e sem outra locação em aberto.'}>
-                <NativeSelect {...register('vehicle_id')}>
-                  <option value="">Selecione</option>
-                  {options.vehicles.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.brand} {v.model} · {formatPlate(v.plate)} · {v.color} · {v.odometer_km.toLocaleString('pt-BR')} km
-                    </option>
-                  ))}
-                </NativeSelect>
-              </FormField>
+              {active ? (
+                <FormField id="vehicle_id_view" label="Veículo" className="sm:col-span-2" hint='Para trocar o veículo, use "Mais ações > Trocar veículo" na locação (registra a km de devolução e de entrega).'>
+                  <Input readOnly value={(() => {
+                    const v = options.vehicles.find((x) => x.id === w.vehicle_id)
+                    return v ? `${v.brand} ${v.model} · ${formatPlate(v.plate)} · ${v.color}` : ''
+                  })()} />
+                </FormField>
+              ) : (
+                <FormField id="vehicle_id" label="Veículo" required error={err('vehicle_id')} className="sm:col-span-2"
+                  hint={options.vehicles.length === 0 ? 'Nenhum veículo disponível no momento.' : 'Apenas veículos disponíveis e sem outra locação em aberto.'}>
+                  <NativeSelect {...register('vehicle_id')}>
+                    <option value="">Selecione</option>
+                    {options.vehicles.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.brand} {v.model} · {formatPlate(v.plate)} · {v.color} · {v.odometer_km.toLocaleString('pt-BR')} km
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </FormField>
+              )}
               {canConcurrent && driver?.busy && (
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-warning/50 px-3 has-checked:border-gold sm:col-span-2">
                   <input type="checkbox" className="size-5 accent-[var(--vetta-gold)]" {...register('allow_concurrent')} />
@@ -159,7 +176,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
               <FormField id="deposit_amount" label="Caução (R$)" error={err('deposit_amount')} hint="Controlada à parte; não é receita de aluguel.">
                 <MaskedInput mask={maskMoneyInput} inputMode="decimal" placeholder="0,00" {...register('deposit_amount')} />
               </FormField>
-              <SchedulePreview
+              {active && rentalId ? <ActiveEditPreview rentalId={rentalId} values={w as Record<string, unknown>} /> : <SchedulePreview
                 start_date={w.start_date ?? ''}
                 expected_end_date={w.expected_end_date ?? ''}
                 first_due_date={w.first_due_date ?? ''}
@@ -167,7 +184,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
                 rent_amount={w.rent_amount ?? ''}
                 fee_amount={w.fee_amount ?? ''}
                 discount_amount={w.discount_amount ?? ''}
-              />
+              />}
             </>
           )}
 
@@ -204,6 +221,12 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today }
               <FormField id="notes" label="Observações" error={err('notes')} className="sm:col-span-2">
                 <Textarea rows={3} {...register('notes')} />
               </FormField>
+              {active && (
+                <FormField id="edit_reason" label="Motivo da alteração" required error={err('edit_reason')} className="sm:col-span-2"
+                  hint="Fica no histórico da locação junto com o que mudou.">
+                  <Textarea rows={2} maxLength={300} placeholder="Ex.: valor renegociado com o motorista" {...register('edit_reason')} />
+                </FormField>
+              )}
             </>
           )}
         </>

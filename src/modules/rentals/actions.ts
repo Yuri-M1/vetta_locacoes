@@ -7,7 +7,8 @@ import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { dbError, uniqueViolation, validationError, type ActionResult } from '@/lib/actions'
 import {
-  activateSchema, amendSchema, cancelSchema, changeVehicleSchema, closeSchema, reasonSchema, renewSchema, rentalSchema,
+  activateSchema, activeRentalEditSchema, activeRentalPreviewSchema, amendSchema, cancelSchema, changeVehicleSchema, closeSchema,
+  reasonSchema, renewSchema, rentalSchema,
 } from '@/schemas/rentals'
 import { requiredDate } from '@/schemas/common'
 import { parseBRL } from '@/lib/br/money'
@@ -69,6 +70,64 @@ export async function updateRentalAction(rentalId: string, input: unknown): Prom
   refresh()
   if (contract && !contract.ok) return { ok: true, message: `Locação atualizada. O contrato não foi regenerado: ${contract.error}` }
   return { ok: true, message: contract?.ok ? `Locação atualizada. Nova versão do contrato gerada (v${contract.data?.version}).` : 'Locação atualizada.' }
+}
+
+// --- Edição de locação em andamento (ativa ou suspensa) ------------------------
+
+export type ActiveEditPlan = {
+  changes: string[]
+  schedule_changed: boolean
+  kept_paid: number
+  kept_open: number
+  removed: { id: string; installment_number: number; period_start: string; period_end: string; due_date: string; total: number; history: boolean }[]
+  removed_total: number
+  created: { period_start: string; period_end: string; due_date: string; days: number; period_days: number; total: number }[]
+  created_total: number
+  deleted: number
+  canceled: number
+}
+
+/** Campos da locação enviados à função do banco (sem o motivo). */
+function editPayload(v: Record<string, unknown>) {
+  const { edit_reason: _reason, ...fields } = v
+  void _reason
+  return fields
+}
+
+export async function previewActiveEditAction(rentalId: string, input: unknown): Promise<ActionResult<ActiveEditPlan>> {
+  await requirePermission('rentals.amend')
+  if (!id.safeParse(rentalId).success) return { ok: false, error: 'Locação inválida.' }
+  const parsed = activeRentalPreviewSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? 'Revise os campos.' }
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('rental_edit_preview', { p_id: rentalId, p_data: editPayload(parsed.data) as never })
+  if (error) return dbError(error, 'Não foi possível calcular as alterações.')
+  return { ok: true, data: data as unknown as ActiveEditPlan }
+}
+
+export async function updateActiveRentalAction(rentalId: string, input: unknown): Promise<ActionResult> {
+  const profile = await requirePermission('rentals.amend')
+  if (!id.safeParse(rentalId).success) return { ok: false, error: 'Locação inválida.' }
+  const parsed = activeRentalEditSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  if (parsed.data.allow_concurrent && !can(profile.role, 'rentals.concurrent')) {
+    return { ok: false, error: 'Somente o administrador autoriza locações simultâneas.' }
+  }
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('rental_edit', {
+    p_id: rentalId, p_data: editPayload(parsed.data) as never, p_reason: parsed.data.edit_reason,
+  })
+  if (error) return uniqueViolation(error, UNIQUE) ?? dbError(error, 'Não foi possível salvar as alterações.')
+  const plan = data as unknown as ActiveEditPlan
+  // Contrato ainda não assinado acompanha as novas condições; o assinado não muda.
+  const contract = await syncContractWithRental(supabase, rentalId)
+  refresh()
+  const parts = ['Locação atualizada.']
+  if (plan.schedule_changed) {
+    parts.push(`${plan.deleted + plan.canceled} parcela(s) em aberto refeita(s), ${plan.created.length} gerada(s); parcelas pagas mantidas.`)
+  }
+  if (contract?.ok) parts.push(`Nova versão do contrato gerada (v${contract.data?.version}).`)
+  return { ok: true, message: parts.join(' ') }
 }
 
 // --- Prévia do cronograma (cálculo oficial no banco) ---------------------------

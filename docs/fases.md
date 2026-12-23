@@ -713,4 +713,35 @@ Verificação: pgTAP 471 (novo `13_simulacoes.test.sql`, 34 testes, com o exempl
 calculado à mão), unitários 157 (novo `simulacoes.test.ts`), E2E `simulacoes.spec.ts` (cadastro com
 prévia, duplicar, comparar, editar, excluir, celular e computador) e permissões; suíte E2E completa: 80
 passaram e 4 pulados de propósito. Busca FIPE conferida
-com consulta real. Migração ainda não aplicada na nuvem.
+com consulta real. Migração aplicada na nuvem em 23/12/2026.
+
+## Edição de locação em andamento — 23/12/2026
+
+Todos os campos do cadastro de locação podem ser editados também depois da ativação (situação
+**ativa** ou **suspensa**), por administrador e gerente (botão **Editar** ao lado de **Encerrar**).
+Antes da ativação a edição continua como era (equipe ativa; contrato assinado exige cancelar o
+contrato antes). Encerradas e canceladas não mudam. O veículo continua mudando só por **Mais ações >
+Trocar veículo**, que registra a km de devolução e de entrega.
+
+- **Banco** (migrações `20270102000100_editar_locacao_enums.sql` e `20270102000200_editar_locacao.sql`):
+  `rental_edit(id, dados, motivo)` e `rental_edit_preview(id, dados)` (mesmo cálculo, sem gravar).
+  Motorista, início, término, periodicidade, aluguel, taxas, desconto, primeiro vencimento, caução,
+  forma de pagamento, franquia de km, multa, juros, políticas, seguro, modelo de contrato, observações
+  e locação simultânea (esta só pelo administrador). Motivo obrigatório; a alteração vira evento
+  **Locação editada** no histórico, com o antes e o depois e o resumo das parcelas.
+- **Parcelas**: as pagas (ou parcialmente pagas) não mudam e precisam caber no novo período; os dias
+  que elas já cobrem não são cobrados de novo. As em aberto sem pagamento são refeitas com as novas
+  condições, mantendo o ciclo de cobrança; as que ficariam iguais são mantidas (inclusive
+  renegociações manuais de valor ou vencimento). Parcela refeita que tinha histórico de ajuste é
+  cancelada (fica registrada); sem histórico, é removida. Troca de motorista só sem pagamentos.
+  Novo início não pode ser depois de hoje.
+- **Tela**: o mesmo formulário de cadastro, em 3 passos, com o veículo só para leitura, o quadro
+  **O que muda** (alterações e efeito nas parcelas, calculado pelo banco enquanto se digita) e o
+  campo **Motivo da alteração**. Contrato ainda não assinado é refeito com os novos dados; contrato
+  assinado não muda (formalize com um aditivo).
+
+Verificação: pgTAP 506 (novo `14_editar_locacao.test.sql`, 35 testes: cronograma, parcela paga
+mantida, renegociação preservada, semanal → mensal, troca de motorista, recusas e permissões),
+unitários 157, E2E `editar-locacao.spec.ts` (gerente edita valor, término, multa e juros pelo
+celular e pelo computador; operador não edita); suíte E2E completa: 84 passaram e 4 pulados de
+propósito. Migrações aplicadas na nuvem em 23/12/2026 (acesso anônimo recusado, conferido pela API).
