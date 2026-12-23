@@ -1,193 +1,193 @@
-// Gera os arquivos de marca (SVG + PNG do PWA) a partir da geometria do logotipo Vetta.
+// Gera os arquivos de marca do Rodatrampo (SVG + PNG do PWA + logo dos PDFs).
 //
-// A geometria foi medida sobre o quadro oficial de identidade visual
-// (docs/marca/identidade-visual.png). Quando a Vetta fornecer o arquivo vetorial
-// oficial (SVG/AI/PDF), substitua os arquivos em public/brand/ pelo original e
-// remova este gerador — ver docs/marca/README.md.
+// Símbolo: uma roda em movimento (aro, cubo e cinco raios, com traços de velocidade).
+// Logotipo: símbolo + "rodatrampo" em Archivo ExtraBold (fonte livre, SIL OFL), com "roda" na cor
+// sinal e "trampo" na cor do texto. As letras viram contornos (paths), então os SVGs não dependem
+// de fonte instalada.
 //
-// Uso: node scripts/gerar-marca.mjs
+// A fonte vem do cache do build do Next (rode `pnpm build` antes) ou de MARCA_FONTE=<arquivo .woff2/.ttf>.
+// Uso: node scripts/gerar-marca.mjs [prévia.png]
 import fs from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import sharp from 'sharp'
+
+const require = createRequire(import.meta.url)
+const fontkit = createRequire(require.resolve('pdfkit'))('fontkit')
 
 const OUT = path.resolve('public/brand')
 const ICONS = path.resolve('public/icons')
 
 const C = {
-  navy: '#0A1522',
-  panel: '#101F31',
-  gold: '#C89A58',
-  goldLight: '#EFC889',
-  goldDark: '#A8763A',
-  white: '#F4F6F8',
+  asphalt: '#0E1217', // Asfalto — fundo
+  signal: '#F5B82E', // Sinal — cor da marca
+  signalDark: '#C48A0A', // sinal sobre fundo claro (documentos)
+  white: '#F3F5F7',
 }
 
 // ---------------------------------------------------------------------------
-// Símbolo "V" com a lasca dourada (caixa 190 x 195)
+// Fonte (Archivo variável, peso 800)
 // ---------------------------------------------------------------------------
-const SYMBOL_W = 190
-const SYMBOL_H = 195
-const symbolBody = 'M0 17L43 17L86 143L112 64L169 38L111 195L60 195Z'
-const symbolSliver = 'M148 0L190 0L181.3 23.6L130.8 46.6Z'
-
-function gradientDef(id) {
-  return `<linearGradient id="${id}" x1="0" y1="0" x2="${SYMBOL_W}" y2="${SYMBOL_H}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${C.goldLight}"/>
-      <stop offset="0.55" stop-color="${C.gold}"/>
-      <stop offset="1" stop-color="${C.goldDark}"/>
-    </linearGradient>`
+async function loadFont() {
+  const candidates = []
+  if (process.env.MARCA_FONTE) candidates.push(path.resolve(process.env.MARCA_FONTE))
+  const media = path.resolve('.next/static/media')
+  try {
+    for (const f of await fs.readdir(media)) if (/\.(woff2|ttf)$/.test(f)) candidates.push(path.join(media, f))
+  } catch {}
+  for (const file of candidates) {
+    try {
+      const font = fontkit.openSync(file)
+      if (/^Archivo( |$)/.test(font.familyName) && font.variationAxes?.wght && [...'rodatramp'].every((ch) => font.glyphForCodePoint(ch.codePointAt(0)).id)) {
+        return font.getVariation({ wght: 800 })
+      }
+    } catch {}
+  }
+  throw new Error('Fonte Archivo não encontrada: rode `pnpm build` antes ou informe MARCA_FONTE=<arquivo>.')
 }
 
-function symbolPaths(fill) {
-  return `<path d="${symbolBody}" fill="${fill}"/><path d="${symbolSliver}" fill="${fill}"/>`
-}
-
-// ---------------------------------------------------------------------------
-// Wordmark VETTA (traço fino condensado) e GLOBAL (blocos), em coordenadas do quadro
-// ---------------------------------------------------------------------------
-const rect = (x, y, w, h) => `M${r(x)} ${r(y)}h${r(w)}v${r(h)}h${r(-w)}Z`
 const r = (n) => Math.round(n * 100) / 100
 
-const TOP = 238
-const BASE = 325
-const SW = 9.5 // espessura do traço
-
-function letterV(x0, x1) {
-  const mid = (x0 + x1) / 2
-  return `M${x0} ${TOP}L${r(x0 + SW)} ${TOP}L${mid} ${BASE - 13}L${r(x1 - SW)} ${TOP}L${x1} ${TOP}L${r(mid + SW / 2)} ${BASE}L${r(mid - SW / 2)} ${BASE}Z`
-}
-function letterE(x0, x1) {
-  const h = BASE - TOP
-  return [
-    rect(x0, TOP, SW, h),
-    rect(x0, TOP, x1 - x0, SW),
-    rect(x0, TOP + h / 2 - SW / 2, x1 - x0 - 4, SW),
-    rect(x0, BASE - SW, x1 - x0, SW),
-  ].join('')
-}
-function letterT(x0, x1) {
-  const mid = (x0 + x1) / 2
-  return rect(x0, TOP, x1 - x0, SW) + rect(mid - SW / 2, TOP, SW, BASE - TOP)
-}
-function letterA(x0, x1) {
-  // Contorno externo + contraforma triangular (fill-rule evenodd)
-  const mid = (x0 + x1) / 2
-  const apexHalf = 5.5
-  const slope = (mid - apexHalf - x0) / (BASE - TOP) // dx por unidade de y
-  const xAt = (xBase, y) => xBase + slope * (BASE - y)
-  const barTop = 291
-  const barBottom = 300
-  const innerL = x0 + SW
-  const innerR = x1 - SW
-  const apexY = BASE - (mid - innerL) / slope
-  return [
-    `M${x0} ${BASE}L${r(mid - apexHalf)} ${TOP}L${r(mid + apexHalf)} ${TOP}L${x1} ${BASE}`,
-    `L${r(innerR)} ${BASE}L${r(2 * mid - xAt(innerL, barBottom))} ${barBottom}L${r(xAt(innerL, barBottom))} ${barBottom}L${r(innerL)} ${BASE}Z`,
-    `M${r(xAt(innerL, barTop))} ${barTop}L${r(2 * mid - xAt(innerL, barTop))} ${barTop}L${r(mid)} ${r(apexY)}Z`,
-  ].join('')
+/** Contorno do texto em coordenadas SVG (y para baixo), a partir da linha de base em (x, y). */
+function textPath(font, text, size, x, y, tracking = 0) {
+  const scale = size / font.unitsPerEm
+  const run = font.layout(text)
+  let cursor = x
+  const parts = []
+  run.glyphs.forEach((glyph, i) => {
+    parts.push(glyph.path.scale(scale, -scale).translate(cursor, y).toSVG())
+    cursor += run.positions[i].xAdvance * scale + tracking
+  })
+  return { d: parts.join(''), width: cursor - tracking - x }
 }
 
-const wordVetta = [
-  letterV(270, 318),
-  letterE(356, 397),
-  letterT(430, 475),
-  letterT(510, 555),
-].join('')
-const wordVettaA = letterA(585, 642) // path separado: usa evenodd para a contraforma
+// ---------------------------------------------------------------------------
+// Símbolo (caixa 120 x 100): roda com cinco raios e traços de velocidade à esquerda
+// ---------------------------------------------------------------------------
+const SYMBOL_W = 120
+const SYMBOL_H = 100
+const CX = 74
+const CY = 50
+const R_OUT = 40
+const R_IN = 27
+const R_HUB = 8.5
 
-// GLOBAL: glifos em blocos, 7,5 x 17, traço 1,8
-const GY = 349
-const GH = 17
-const GS = 1.8
-const GW = 7.5
-const glyph = {
-  G: (x) => rect(x, GY, GW, GS) + rect(x, GY, GS, GH) + rect(x, GY + GH - GS, GW, GS) + rect(x + GW - GS, GY + 8, GS, GH - 8) + rect(x + 4, GY + 8, GW - 4, GS),
-  L: (x) => rect(x, GY, GS, GH) + rect(x, GY + GH - GS, GW - 1, GS),
-  O: (x) => rect(x, GY, GW, GS) + rect(x, GY + GH - GS, GW, GS) + rect(x, GY, GS, GH) + rect(x + GW - GS, GY, GS, GH),
-  B: (x) => rect(x, GY, GS, GH) + rect(x, GY, GW - 1, GS) + rect(x, GY + 7.6, GW - 0.5, GS) + rect(x, GY + GH - GS, GW, GS) + rect(x + GW - 1 - GS, GY, GS, 9.4) + rect(x + GW - GS, GY + 7.6, GS, GH - 7.6),
-  A: (x) => rect(x, GY, GW, GS) + rect(x, GY + 8, GW, GS) + rect(x, GY, GS, GH) + rect(x + GW - GS, GY, GS, GH),
+function circle(cx, cy, rad) {
+  return `M${cx - rad} ${cy}a${rad} ${rad} 0 1 0 ${rad * 2} 0a${rad} ${rad} 0 1 0 ${-rad * 2} 0Z`
 }
-const wordGlobal = [
-  glyph.G(270), glyph.L(343), glyph.O(416), glyph.B(489), glyph.A(562), glyph.L(636),
-].join('')
-
-// Símbolo pequeno do logo horizontal: escala 0,744 posicionado em (73, 206)
-const SMALL = { x: 73, y: 206, s: 0.744 }
-const VIEW = { x: 64, y: 197, w: 590, h: 178 }
-
-function horizontalLogo({ wordColor, accent, gradId }) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VIEW.w} ${VIEW.h}" role="img" aria-label="Vetta Global">
-  <defs>${gradientDef(gradId)}</defs>
-  <g transform="translate(${-VIEW.x} ${-VIEW.y})">
-    <g transform="translate(${SMALL.x} ${SMALL.y}) scale(${SMALL.s})">${symbolPaths(`url(#${gradId})`)}</g>
-    <path fill="${wordColor}" d="${wordVetta}"/>
-    <path fill="${wordColor}" fill-rule="evenodd" d="${wordVettaA}"/>
-    <path fill="${accent}" d="${wordGlobal}"/>
-  </g>
-</svg>
-`
+function spoke(angleDeg) {
+  // Retângulo do cubo até o aro, girado em torno do centro.
+  const a = (angleDeg * Math.PI) / 180
+  const w = 5
+  const from = R_HUB - 2
+  const to = R_IN + 2
+  const pt = (d, o) => [CX + Math.cos(a) * d - Math.sin(a) * o, CY + Math.sin(a) * d + Math.cos(a) * o]
+  const [p1, p2, p3, p4] = [pt(from, -w / 2), pt(to, -w / 2), pt(to, w / 2), pt(from, w / 2)]
+  return `M${r(p1[0])} ${r(p1[1])}L${r(p2[0])} ${r(p2[1])}L${r(p3[0])} ${r(p3[1])}L${r(p4[0])} ${r(p4[1])}Z`
+}
+function bar(x0, x1, cy, h = 8) {
+  const rad = h / 2
+  return `M${x0 + rad} ${cy - rad}H${x1 - rad}a${rad} ${rad} 0 0 1 0 ${h}H${x0 + rad}a${rad} ${rad} 0 0 1 0 ${-h}Z`
 }
 
-function symbolSvg({ background, padding = 0, gradId = 'vg' } = {}) {
-  const size = Math.max(SYMBOL_W, SYMBOL_H)
-  const box = size + padding * 2
-  const dx = padding + (size - SYMBOL_W) / 2
-  const dy = padding + (size - SYMBOL_H) / 2
-  const bg = background ? `<rect width="${box}" height="${box}" fill="${background}"/>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${box} ${box}" role="img" aria-label="Vetta">
-  <defs>${gradientDef(gradId)}</defs>
-  ${bg}<g transform="translate(${dx} ${dy})">${symbolPaths(`url(#${gradId})`)}</g>
-</svg>
-`
+const wheelRing = `${circle(CX, CY, R_OUT)}${circle(CX, CY, R_IN)}` // evenodd: aro
+const wheelHub = circle(CX, CY, R_HUB)
+const wheelSpokes = [0, 1, 2, 3, 4].map((i) => spoke(-90 + i * 72)).join('')
+const speed = [bar(6, 28, 32), bar(0, 28, 50), bar(12, 28, 68)].join('')
+
+function symbolGroup(color) {
+  // Cubo e raios em paths separados: sentidos de desenho diferentes não abrem buracos na sobreposição.
+  return `<path d="${wheelRing}" fill="${color}" fill-rule="evenodd"/><path d="${wheelSpokes}" fill="${color}"/>`
+    + `<path d="${wheelHub}" fill="${color}"/><path d="${speed}" fill="${color}"/>`
 }
 
+function symbolSvg({ background, padding = 0, color = C.signal, rounded = 0 } = {}) {
+  if (!background) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SYMBOL_W} ${SYMBOL_H}" role="img" aria-label="Rodatrampo">${symbolGroup(color)}</svg>\n`
+  }
+  const size = Math.max(SYMBOL_W, SYMBOL_H) + padding * 2
+  const ox = (size - SYMBOL_W) / 2
+  const oy = (size - SYMBOL_H) / 2
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="Rodatrampo">`
+    + `<rect width="${size}" height="${size}" rx="${rounded}" fill="${background}"/>`
+    + `<g transform="translate(${r(ox)} ${r(oy)})">${symbolGroup(color)}</g></svg>\n`
+}
+
+// ---------------------------------------------------------------------------
+// Logotipo horizontal: símbolo + "roda" (sinal) "trampo" (texto)
+// ---------------------------------------------------------------------------
+function horizontalLogo(font, { word, accent }) {
+  const size = 84
+  const baseline = 71
+  const x0 = SYMBOL_W + 14
+  const tracking = -1.2
+  const roda = textPath(font, 'roda', size, x0, baseline, tracking)
+  const trampo = textPath(font, 'trampo', size, x0 + roda.width + tracking, baseline, tracking)
+  const width = Math.ceil(x0 + roda.width + tracking + trampo.width + 4)
+  return {
+    width,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${SYMBOL_H}" role="img" aria-label="Rodatrampo">`
+      + symbolGroup(accent)
+      + `<path d="${roda.d}" fill="${accent}"/><path d="${trampo.d}" fill="${word}"/></svg>\n`,
+  }
+}
+
+// ---------------------------------------------------------------------------
+const font = await loadFont()
 await fs.mkdir(OUT, { recursive: true })
 await fs.mkdir(ICONS, { recursive: true })
 
+const dark = horizontalLogo(font, { word: C.white, accent: C.signal })
+const light = horizontalLogo(font, { word: C.asphalt, accent: C.signalDark })
 const files = {
-  'vetta-simbolo.svg': symbolSvg(),
-  'vetta-logo-escuro.svg': horizontalLogo({ wordColor: C.white, accent: C.gold, gradId: 'vgd' }),
-  'vetta-logo-claro.svg': horizontalLogo({ wordColor: C.navy, accent: C.goldDark, gradId: 'vgc' }),
+  'rodatrampo-simbolo.svg': symbolSvg(),
+  'rodatrampo-logo-escuro.svg': dark.svg,
+  'rodatrampo-logo-claro.svg': light.svg,
 }
-for (const [name, svg] of Object.entries(files)) {
-  await fs.writeFile(path.join(OUT, name), svg)
-}
+for (const [name, svg] of Object.entries(files)) await fs.writeFile(path.join(OUT, name), svg)
 
-// Ícones do app (PWA / favicon / Apple)
-const appIcon = symbolSvg({ background: C.navy, padding: 48 })
-const maskable = symbolSvg({ background: C.navy, padding: 110 }) // zona segura de 80%
-await fs.writeFile(path.resolve('src/app/icon.svg'), symbolSvg({ background: C.navy, padding: 30 }))
-const pngs = [
+// Ícones do app (PWA / favicon / Apple): roda amarela sobre o asfalto.
+const appIcon = symbolSvg({ background: C.asphalt, padding: 34 })
+const maskable = symbolSvg({ background: C.asphalt, padding: 46 }) // símbolo dentro da zona segura (círculo de 80%)
+await fs.writeFile(path.resolve('src/app/icon.svg'), symbolSvg({ background: C.asphalt, padding: 14, rounded: 28 }))
+for (const [name, svg, size] of [
   ['icon-192.png', appIcon, 192],
   ['icon-512.png', appIcon, 512],
   ['icon-maskable-512.png', maskable, 512],
   ['apple-touch-icon.png', appIcon, 180],
-]
-for (const [name, svg, size] of pngs) {
+]) {
   await sharp(Buffer.from(svg)).resize(size, size).png().toFile(path.join(ICONS, name))
 }
 await sharp(Buffer.from(appIcon)).resize(180, 180).png().toFile(path.resolve('src/app/apple-icon.png'))
-// Logo para PDFs (contratos, recibos): o pdfkit não desenha SVG.
-await sharp(Buffer.from(files['vetta-logo-claro.svg']), { density: 300 }).resize({ width: 1180 }).png().toFile(path.join(OUT, 'vetta-logo-documento.png'))
-// O mesmo PNG embutido em src/lib/pdf-logo.ts (no Cloudflare Workers o servidor não lê public/).
+
+// Logo para PDFs e e-mails (o pdfkit não desenha SVG), também embutido em src/lib/pdf-logo.ts
+// (no Cloudflare Workers o servidor não lê public/).
+const docPng = path.join(OUT, 'rodatrampo-logo-documento.png')
+await sharp(Buffer.from(light.svg), { density: 300 }).resize({ width: 1180 }).png().toFile(docPng)
 {
-  const b64 = (await fs.readFile(path.join(OUT, 'vetta-logo-documento.png'))).toString('base64')
-  const src = await fs.readFile(path.resolve('src/lib/pdf-logo.ts'), 'utf8')
+  const b64 = (await fs.readFile(docPng)).toString('base64')
+  const file = path.resolve('src/lib/pdf-logo.ts')
+  const src = await fs.readFile(file, 'utf8')
   const lines = b64.match(/.{1,100}/g).map((l) => `  '${l}'`).join(',\n')
-  await fs.writeFile(path.resolve('src/lib/pdf-logo.ts'), src.replace(/const LOGO_PNG_BASE64 = \[[\s\S]*?\]\.join\(''\)/, `const LOGO_PNG_BASE64 = [\n${lines},\n].join('')`))
+  const before = src.split('const LOGO_PNG_BASE64 = [')[0]
+  const after = src.split("].join('')").slice(1).join("].join('')")
+  await fs.writeFile(file, `${before}const LOGO_PNG_BASE64 = [\n${lines},\n].join('')${after}`)
 }
 
-// Prévia para conferência visual contra o quadro de identidade
-const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="420" viewBox="0 0 1180 420">
-  <rect width="1180" height="420" fill="${C.navy}"/>
-  <image href="data:image/svg+xml;base64,${Buffer.from(files['vetta-logo-escuro.svg']).toString('base64')}" x="20" y="20" width="${VIEW.w}" height="${VIEW.h}"/>
-  <image href="data:image/svg+xml;base64,${Buffer.from(symbolSvg()).toString('base64')}" x="700" y="10" width="200" height="200"/>
-  <rect x="0" y="220" width="1180" height="200" fill="#FFFFFF"/>
-  <image href="data:image/svg+xml;base64,${Buffer.from(files['vetta-logo-claro.svg']).toString('base64')}" x="20" y="230" width="${VIEW.w}" height="${VIEW.h}"/>
-</svg>`
+// Prévia para conferência visual
 const previewPath = process.argv[2]
 if (previewPath) {
+  const embed = (svg, x, y, w, h) => `<image href="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}" x="${x}" y="${y}" width="${w}" height="${h}"/>`
+  const W = 1300
+  const preview = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="560" viewBox="0 0 ${W} 560">
+  <rect width="${W}" height="280" fill="${C.asphalt}"/>
+  ${embed(dark.svg, 40, 60, dark.width * 1.6, SYMBOL_H * 1.6)}
+  ${embed(appIcon, 1040, 40, 200, 200)}
+  <rect y="280" width="${W}" height="280" fill="#FFFFFF"/>
+  ${embed(light.svg, 40, 340, light.width * 1.6, SYMBOL_H * 1.6)}
+  ${embed(appIcon, 1000, 330, 32, 32)}${embed(appIcon, 1050, 330, 64, 64)}${embed(maskable, 1140, 330, 120, 120)}
+</svg>`
   await sharp(Buffer.from(preview)).png().toFile(previewPath)
   console.log('prévia:', previewPath)
 }
-console.log('Arquivos de marca gerados em public/brand, public/icons e src/app.')
+console.log('Arquivos de marca gerados em public/brand, public/icons, src/app e src/lib/pdf-logo.ts.')

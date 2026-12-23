@@ -22,6 +22,7 @@ export const PERMISSIONS = {
   'dashboard.view': ['admin', 'gerente', 'operador'],
   'drivers.manage': ['admin', 'gerente', 'operador'],
   'vehicles.manage': ['admin', 'gerente', 'operador'],
+  'vehicles.types': ['admin', 'gerente'],
   'rentals.manage': ['admin', 'gerente', 'operador'],
   'rentals.amend': ['admin', 'gerente'],
   'rentals.concurrent': ['admin'],

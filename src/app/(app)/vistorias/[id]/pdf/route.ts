@@ -49,7 +49,7 @@ export async function GET(request: Request, { params }: RouteContext<'/vistorias
     kind: i.kind,
     status: i.status,
     company: {
-      name: c?.legal_name || c?.trade_name || 'Vetta Locações',
+      name: c?.legal_name || c?.trade_name || 'Locadora',
       document: lessorDocument(c),
       contact: [c?.phone ? formatPhone(c.phone) : null, c?.email].filter(Boolean).join(' · ') || null,
     },

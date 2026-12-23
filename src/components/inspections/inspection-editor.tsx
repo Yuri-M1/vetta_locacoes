@@ -137,7 +137,7 @@ export function InspectionEditor({ id, kind, initial, photoKinds, deliveryOdomet
               {(Object.entries(CONDITIONS) as [InspectionCondition, string][]).map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={v.condition === value} onClick={() => set('condition', value)}
                   className={cn('min-h-11 rounded-lg px-1 text-sm ring-1 transition-colors md:min-h-9',
-                    v.condition === value ? 'bg-gold font-semibold text-background ring-gold' : 'bg-input/30 ring-input hover:bg-secondary')}>
+                    v.condition === value ? 'bg-signal font-semibold text-background ring-signal' : 'bg-input/30 ring-input hover:bg-secondary')}>
                   {label}
                 </button>
               ))}
@@ -193,8 +193,8 @@ export function InspectionEditor({ id, kind, initial, photoKinds, deliveryOdomet
                 <button type="button" aria-pressed={on}
                   onClick={() => set('accessories', on ? v.accessories.filter((x) => x !== a.key) : [...v.accessories, a.key])}
                   className={cn('flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm ring-1 transition-colors',
-                    on ? 'bg-gold/15 ring-gold/60' : 'ring-input hover:bg-secondary')}>
-                  <CheckCircle2 className={cn('size-4 shrink-0', on ? 'text-gold' : 'text-muted-foreground/40')} aria-hidden />
+                    on ? 'bg-signal/15 ring-signal/60' : 'ring-input hover:bg-secondary')}>
+                  <CheckCircle2 className={cn('size-4 shrink-0', on ? 'text-signal' : 'text-muted-foreground/40')} aria-hidden />
                   {a.label}
                 </button>
               </li>
@@ -240,7 +240,7 @@ function Section({ n, title, description, children }: { n: number; title: string
     <section aria-labelledby={`sec-${n}`} className="grid gap-3">
       <div>
         <h2 id={`sec-${n}`} className="flex items-center gap-2 text-base font-semibold">
-          <span className="flex size-6 items-center justify-center rounded-full bg-gold/15 font-mono text-xs text-gold" aria-hidden>{n}</span>
+          <span className="flex size-6 items-center justify-center rounded-full bg-signal/15 font-mono text-xs text-signal" aria-hidden>{n}</span>
           {title}
         </h2>
         {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}

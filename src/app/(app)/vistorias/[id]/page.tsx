@@ -86,10 +86,10 @@ export default async function InspectionPage({ params }: PageProps<'/vistorias/[
             )}
           </div>
           <DetailList items={[
-            { label: 'Locação', value: <Link href={`/locacoes/${i.rental.id}?aba=vistorias`} className="text-gold hover:underline">{formatRentalNumber(i.rental.number)}</Link> },
-            { label: 'Contrato', value: i.contract ? <Link href={`/locacoes/${i.rental.id}?aba=contrato`} className="text-gold hover:underline">{formatContractNumber(i.contract.number)} · {CONTRACT_STATUS[i.contract.status].label}</Link> : 'Ainda não gerado' },
-            { label: 'Motorista', value: <Link href={`/motoristas/${i.driver.id}`} className="text-gold hover:underline">{i.driver.full_name}</Link> },
-            { label: 'Veículo', value: <Link href={`/veiculos/${i.vehicle.id}`} className="text-gold hover:underline">{i.vehicle.brand} {i.vehicle.model} · {formatPlate(i.vehicle.plate)}</Link> },
+            { label: 'Locação', value: <Link href={`/locacoes/${i.rental.id}?aba=vistorias`} className="text-signal hover:underline">{formatRentalNumber(i.rental.number)}</Link> },
+            { label: 'Contrato', value: i.contract ? <Link href={`/locacoes/${i.rental.id}?aba=contrato`} className="text-signal hover:underline">{formatContractNumber(i.contract.number)} · {CONTRACT_STATUS[i.contract.status].label}</Link> : 'Ainda não gerado' },
+            { label: 'Motorista', value: <Link href={`/motoristas/${i.driver.id}`} className="text-signal hover:underline">{i.driver.full_name}</Link> },
+            { label: 'Veículo', value: <Link href={`/veiculos/${i.vehicle.id}`} className="text-signal hover:underline">{i.vehicle.brand} {i.vehicle.model} · {formatPlate(i.vehicle.plate)}</Link> },
             { label: 'Iniciada por', value: `${i.creator?.full_name ?? '—'} em ${formatDateTime(i.created_at)}` },
           ]} />
         </CardContent>

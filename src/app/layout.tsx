@@ -3,6 +3,8 @@ import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { PwaClient } from '@/components/pwa/pwa-client'
+import { BRAND } from '@/lib/brand'
+import { publicEnv } from '@/lib/env'
 import './globals.css'
 
 const archivo = Archivo({ variable: '--font-archivo', subsets: ['latin'], weight: ['600', '700'] })
@@ -10,16 +12,18 @@ const plexSans = IBM_Plex_Sans({ variable: '--font-plex-sans', subsets: ['latin'
 const plexMono = IBM_Plex_Mono({ variable: '--font-plex-mono', subsets: ['latin'], weight: ['400', '500'] })
 
 export const metadata: Metadata = {
-  title: { default: 'Vetta Locações', template: '%s · Vetta Locações' },
-  description: 'Gestão de frota, motoristas, locações e financeiro — Vetta Global.',
-  applicationName: 'Vetta Locações',
-  appleWebApp: { capable: true, title: 'Vetta', statusBarStyle: 'black-translucent' },
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+  title: { default: `${BRAND.name} · ${BRAND.slogan}`, template: `%s · ${BRAND.name}` },
+  description: BRAND.description,
+  applicationName: BRAND.name,
+  authors: [{ name: BRAND.developer.name }],
+  appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: 'black-translucent' },
   formatDetection: { telephone: false },
   robots: { index: false, follow: false },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0A1522',
+  themeColor: BRAND.themeColor,
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

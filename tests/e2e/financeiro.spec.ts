@@ -182,7 +182,7 @@ test.describe('financeiro', () => {
     await expect(page.getByText(description)).toBeVisible()
     const xlsx = await page.request.get('/relatorios/exportar?relatorio=despesas&periodo=mes&formato=xlsx')
     expect(xlsx.status()).toBe(200)
-    expect(xlsx.headers()['content-disposition']).toMatch(/vetta-despesas-.*\.xlsx/)
+    expect(xlsx.headers()['content-disposition']).toMatch(/rodatrampo-despesas-.*\.xlsx/)
     expect((await xlsx.body()).subarray(0, 2).toString()).toBe('PK')
     const pdf = await page.request.get('/relatorios/exportar?relatorio=resumo&periodo=mes&formato=pdf')
     expect(pdf.status()).toBe(200)

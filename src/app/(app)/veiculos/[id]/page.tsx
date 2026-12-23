@@ -2,7 +2,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Car, Pencil } from 'lucide-react'
+import { Pencil } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { createClient } from '@/lib/supabase/server'
@@ -14,6 +14,7 @@ import { DetailTabs } from '@/components/common/detail-tabs'
 import { ExpiryBadge } from '@/components/common/expiry-badge'
 import { HistoryTimeline, type HistoryEntry } from '@/components/common/history-timeline'
 import { StatusBadge } from '@/components/common/status-badge'
+import { VehicleTypeIcon } from '@/components/common/vehicle-type-icon'
 import { MediaGallery } from '@/components/media/media-gallery'
 import { formatDate, todayISO } from '@/lib/br/date'
 import { formatBRL } from '@/lib/br/money'
@@ -51,7 +52,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
   const tab = firstParam(sp.aba)
   const supabase = await createClient()
 
-  const { data: v } = await supabase.from('vehicles').select('*').eq('id', id).is('deleted_at', null).maybeSingle()
+  const { data: v } = await supabase.from('vehicles').select('*, vehicle_types(name, base_kind)').eq('id', id).is('deleted_at', null).maybeSingle()
   if (!v) notFound()
 
   const canFinance = can(profile.role, 'finance.view')
@@ -108,8 +109,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
   const info = (
     <div className="grid gap-4">
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Identificação</h3>
+        <h3 className="text-sm font-semibold text-signal">Identificação</h3>
         <DetailList items={[
+          { label: 'Tipo', value: v.vehicle_types?.name },
           { label: 'Placa', value: formatPlate(v.plate), mono: true },
           { label: 'Marca / modelo', value: title },
           { label: 'Versão', value: v.version },
@@ -123,7 +125,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Documentação</h3>
+        <h3 className="text-sm font-semibold text-signal">Documentação</h3>
         <DetailList items={[
           { label: 'Licenciamento', value: expiry('Licenciamento', v.licensing_due_date) },
           { label: 'IPVA', value: expiry('IPVA', v.ipva_due_date) },
@@ -135,7 +137,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Aquisição e situação</h3>
+        <h3 className="text-sm font-semibold text-signal">Aquisição e situação</h3>
         <DetailList items={[
           { label: 'Data de aquisição', value: v.acquisition_date ? formatDate(v.acquisition_date) : null },
           { label: 'Valor de aquisição', value: v.acquisition_value !== null ? formatBRL(v.acquisition_value) : null, mono: true },
@@ -154,16 +156,16 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
       <Card className="mb-5">
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary ring-1 ring-gold/40">
-              {photoUrl ? <img src={photoUrl} alt={`Foto frontal de ${title}`} className="size-full object-cover" /> : <Car className="size-7 text-gold" aria-hidden />}
+            <span className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-secondary ring-1 ring-signal/40">
+              {photoUrl ? <img src={photoUrl} alt={`Foto frontal de ${title}`} className="size-full object-cover" /> : <VehicleTypeIcon kind={v.vehicle_types?.base_kind} className="size-7 text-signal" aria-hidden />}
             </span>
             <div className="min-w-0">
-              <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">Veículo · {formatPlate(v.plate)}</p>
+              <p className="font-mono text-[0.68rem] tracking-[0.25em] text-signal uppercase">{v.vehicle_types?.name ?? 'Veículo'} · {formatPlate(v.plate)}</p>
               <h1 className="text-xl leading-tight break-words">{title}</h1>
               <p className="text-xs text-muted-foreground">{[v.version, `${v.manufacture_year}/${v.model_year}`, v.color].filter(Boolean).join(' · ')}</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <StatusBadge {...VEHICLE_STATUS[v.status]} />
-                {reserved && <StatusBadge label="Reservado em locação" tone="gold" />}
+                {reserved && <StatusBadge label="Reservado em locação" tone="signal" />}
                 <ExpiryBadge label="Licenciamento" date={v.licensing_due_date} today={today} alertDays={alertDays} />
                 <ExpiryBadge label="IPVA" date={v.ipva_due_date} today={today} alertDays={alertDays} />
                 <ExpiryBadge label="Seguro" date={v.insurance_due_date} today={today} alertDays={alertDays} />
@@ -246,7 +248,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                 <section>
                   <div className="mb-2 flex items-baseline justify-between gap-2">
                     <h3 className="text-sm font-semibold">Histórico de manutenções</h3>
-                    {maint.total > maint.items.length && <Link href={`/manutencao?veiculo=${id}&periodo=ano`} className="text-sm text-gold hover:underline">Ver todas ({maint.total})</Link>}
+                    {maint.total > maint.items.length && <Link href={`/manutencao?veiculo=${id}&periodo=ano`} className="text-sm text-signal hover:underline">Ver todas ({maint.total})</Link>}
                   </div>
                   <MaintenanceList items={maint.items} showVehicle={false} />
                 </section>
@@ -276,7 +278,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                       <ExpenseMiniList items={expenses.recent} today={today} />
                     </div>
                   )}
-                  <Link href={`/financeiro/despesas?veiculo=${id}`} className="text-sm text-gold hover:underline">Ver todas as despesas do veículo</Link>
+                  <Link href={`/financeiro/despesas?veiculo=${id}`} className="text-sm text-signal hover:underline">Ver todas as despesas do veículo</Link>
                 </section>
               )}
             </div>
@@ -286,7 +288,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
               <section className="grid gap-3" aria-labelledby="fluxo-titulo">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h2 id="fluxo-titulo" className="text-sm font-semibold text-gold">Previsto × realizado</h2>
+                    <h2 id="fluxo-titulo" className="text-sm font-semibold text-signal">Previsto × realizado</h2>
                     <p className="text-xs text-muted-foreground">
                       {grain === 'semana' ? '6 semanas antes e 6 depois da atual' : '5 meses antes e 6 depois do atual'}. Use “Tabela” em cada gráfico para ver os valores.
                     </p>
@@ -302,7 +304,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
                 </div>
                 <FlowCharts data={flowRows} unit={grain === 'semana' ? 'Semana' : 'Mês'} />
               </section>
-              <h2 className="mt-2 text-sm font-semibold text-gold">Resumo do período</h2>
+              <h2 className="mt-2 text-sm font-semibold text-signal">Resumo do período</h2>
               <PeriodFilter period={finPeriod} />
               <p className="text-sm text-muted-foreground">{periodLabel(finPeriod)}. Valores calculados no banco; cauções ficam fora do resultado.</p>
               <FinanceSnapshot s={finance} title="Veículo" scope="vehicle" reportHref={`/relatorios?relatorio=resumo&${finQuery}&veiculo=${id}`} />

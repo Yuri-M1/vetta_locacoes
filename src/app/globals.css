@@ -5,62 +5,62 @@
 @custom-variant dark (&:is(.dark *));
 
 /* =============================================================================
-   Tokens da identidade visual Vetta (fonte: docs/marca/identidade-visual.png)
+   Tokens da identidade visual Rodatrampo (ver docs/marca/README.md)
    Altere cores aqui — todos os componentes consomem estes tokens.
-   Regra da marca: marinho é o fundo padrão; o dourado marca hierarquia
+   Regra da marca: asfalto é o fundo padrão; o amarelo "sinal" marca hierarquia
    (título, número, botão) — nunca blocos grandes.
    ========================================================================== */
 :root {
   /* Paleta oficial */
-  --vetta-navy: #0a1522;        /* Marinho Vetta — fundo */
-  --vetta-panel: #101f31;       /* Painel — cards */
-  --vetta-panel-raised: #162a41;/* Painel elevado — hover, campos */
-  --vetta-line: #1f3550;        /* Linhas e bordas */
-  --vetta-gold: #c89a58;        /* Dourado */
-  --vetta-gold-light: #efc889;  /* Dourado claro */
-  --vetta-gold-dark: #a8763a;   /* Dourado escuro */
-  --vetta-white: #f4f6f8;       /* Branco frio */
-  --vetta-muted: #8b9bb0;       /* Texto secundário */
+  --rt-asphalt: #0e1217;       /* Asfalto — fundo */
+  --rt-panel: #161b22;         /* Painel — cards */
+  --rt-panel-raised: #1e252e;  /* Painel elevado — hover, campos */
+  --rt-line: #2a333e;          /* Linhas e bordas */
+  --rt-signal: #f5b82e;        /* Sinal — amarelo da marca */
+  --rt-signal-light: #ffd27a;  /* Sinal claro */
+  --rt-signal-dark: #c48a0a;   /* Sinal escuro (sobre fundo claro) */
+  --rt-white: #f3f5f7;         /* Branco frio */
+  --rt-muted: #939eac;         /* Texto secundário */
 
   /* Semânticas */
-  --vetta-positive: #3dbe8b;
-  --vetta-negative: #f0646a;
-  --vetta-warning: #f59e5b;
-  --vetta-info: #6ca6e8;
+  --rt-positive: #3dbe8b;
+  --rt-negative: #f0646a;
+  --rt-warning: #f2884b;
+  --rt-info: #6ca6e8;
 
   /* Mapeamento para os tokens do shadcn/ui */
-  --background: var(--vetta-navy);
-  --foreground: var(--vetta-white);
-  --card: var(--vetta-panel);
-  --card-foreground: var(--vetta-white);
-  --popover: var(--vetta-panel);
-  --popover-foreground: var(--vetta-white);
-  --primary: var(--vetta-gold);
-  --primary-foreground: var(--vetta-navy);
-  --secondary: var(--vetta-panel-raised);
-  --secondary-foreground: var(--vetta-white);
-  --muted: var(--vetta-panel-raised);
-  --muted-foreground: var(--vetta-muted);
-  --accent: var(--vetta-panel-raised);
-  --accent-foreground: var(--vetta-white);
-  --destructive: var(--vetta-negative);
-  --border: var(--vetta-line);
-  --input: var(--vetta-line);
-  --ring: var(--vetta-gold);
-  --chart-1: var(--vetta-gold);
-  --chart-2: var(--vetta-info);
-  --chart-3: var(--vetta-positive);
-  --chart-4: var(--vetta-gold-light);
-  --chart-5: var(--vetta-negative);
+  --background: var(--rt-asphalt);
+  --foreground: var(--rt-white);
+  --card: var(--rt-panel);
+  --card-foreground: var(--rt-white);
+  --popover: var(--rt-panel);
+  --popover-foreground: var(--rt-white);
+  --primary: var(--rt-signal);
+  --primary-foreground: var(--rt-asphalt);
+  --secondary: var(--rt-panel-raised);
+  --secondary-foreground: var(--rt-white);
+  --muted: var(--rt-panel-raised);
+  --muted-foreground: var(--rt-muted);
+  --accent: var(--rt-panel-raised);
+  --accent-foreground: var(--rt-white);
+  --destructive: var(--rt-negative);
+  --border: var(--rt-line);
+  --input: var(--rt-line);
+  --ring: var(--rt-signal);
+  --chart-1: var(--rt-signal);
+  --chart-2: var(--rt-info);
+  --chart-3: var(--rt-positive);
+  --chart-4: var(--rt-signal-light);
+  --chart-5: var(--rt-negative);
   --radius: 0.75rem;
-  --sidebar: var(--vetta-navy);
-  --sidebar-foreground: var(--vetta-white);
-  --sidebar-primary: var(--vetta-gold);
-  --sidebar-primary-foreground: var(--vetta-navy);
-  --sidebar-accent: var(--vetta-panel);
-  --sidebar-accent-foreground: var(--vetta-white);
-  --sidebar-border: var(--vetta-line);
-  --sidebar-ring: var(--vetta-gold);
+  --sidebar: var(--rt-asphalt);
+  --sidebar-foreground: var(--rt-white);
+  --sidebar-primary: var(--rt-signal);
+  --sidebar-primary-foreground: var(--rt-asphalt);
+  --sidebar-accent: var(--rt-panel);
+  --sidebar-accent-foreground: var(--rt-white);
+  --sidebar-border: var(--rt-line);
+  --sidebar-ring: var(--rt-signal);
 
   /* Layout */
   --bottom-nav-height: 4.25rem;
@@ -77,17 +77,17 @@
   --font-mono: var(--font-plex-mono);
   --font-heading: var(--font-archivo);
 
-  --color-vetta-navy: var(--vetta-navy);
-  --color-vetta-panel: var(--vetta-panel);
-  --color-vetta-panel-raised: var(--vetta-panel-raised);
-  --color-vetta-line: var(--vetta-line);
-  --color-gold: var(--vetta-gold);
-  --color-gold-light: var(--vetta-gold-light);
-  --color-gold-dark: var(--vetta-gold-dark);
-  --color-positive: var(--vetta-positive);
-  --color-negative: var(--vetta-negative);
-  --color-warning: var(--vetta-warning);
-  --color-info: var(--vetta-info);
+  --color-asphalt: var(--rt-asphalt);
+  --color-panel: var(--rt-panel);
+  --color-panel-raised: var(--rt-panel-raised);
+  --color-line: var(--rt-line);
+  --color-signal: var(--rt-signal);
+  --color-signal-light: var(--rt-signal-light);
+  --color-signal-dark: var(--rt-signal-dark);
+  --color-positive: var(--rt-positive);
+  --color-negative: var(--rt-negative);
+  --color-warning: var(--rt-warning);
+  --color-info: var(--rt-info);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -165,22 +165,22 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }
-  /* Faixa angular inspirada no traço do "V" da Vetta */
-  .vetta-angle {
-    background-image: linear-gradient(115deg, transparent 0 62%, rgb(200 154 88 / 0.10) 62% 63%, transparent 63% 100%);
+  /* Faixa diagonal, como a sinalização da pista */
+  .brand-angle {
+    background-image: linear-gradient(115deg, transparent 0 62%, rgb(245 184 46 / 0.08) 62% 63.5%, transparent 63.5% 100%);
   }
 }
 
-/* Impressão (recibos): papel branco com texto marinho, mantendo o dourado da marca. */
+/* Impressão (recibos): papel branco com texto asfalto, mantendo o amarelo da marca. */
 @media print {
   :root {
     --background: #ffffff;
-    --foreground: var(--vetta-navy);
+    --foreground: var(--rt-asphalt);
     --card: #ffffff;
-    --card-foreground: var(--vetta-navy);
+    --card-foreground: var(--rt-asphalt);
     --muted-foreground: #4a5666;
     --border: #cfd6df;
-    --vetta-negative: #b42318;
+    --rt-negative: #b42318;
   }
   body {
     background: #ffffff;

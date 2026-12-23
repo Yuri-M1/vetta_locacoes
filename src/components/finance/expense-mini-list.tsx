@@ -18,7 +18,7 @@ export function ExpenseMiniList({ items, today }: { items: Item[]; today: string
             className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10 hover:bg-secondary/50">
             <span className="min-w-0">
               <span className="flex items-center gap-1.5 text-sm font-medium">
-                {e.recurrence_id && <Repeat className="size-3.5 shrink-0 text-gold" aria-label="Recorrente" />}
+                {e.recurrence_id && <Repeat className="size-3.5 shrink-0 text-signal" aria-label="Recorrente" />}
                 <span className="truncate">{e.description}</span>
               </span>
               <span className="block text-xs text-muted-foreground">{formatDate(e.competence_date)} · {EXPENSE_CATEGORIES[e.category]}</span>

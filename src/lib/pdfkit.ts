@@ -18,7 +18,7 @@ import HelveticaBold from 'pdfkit/standard-fonts/HelveticaBold'
 // @types/pdfkit ainda não declara registerStdFonts (exportado pelo pacote desde a 0.21).
 const { registerStdFonts } = pdfkitModule as unknown as { registerStdFonts: (...fonts: PdfkitStandardFont[]) => void }
 
-// Fontes usadas nos PDFs da Vetta. Para usar outra, importe e registre aqui.
+// Fontes usadas nos PDFs. Para usar outra, importe e registre aqui.
 registerStdFonts(Helvetica, HelveticaBold, Courier)
 
 export default PDFDocument

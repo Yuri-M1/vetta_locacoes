@@ -63,11 +63,11 @@ export function ReceivableList({ items, today, hide }: { items: ReceivableListIt
               return (
                 <tr key={r.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/50">
                   <td className="px-4 py-3 font-mono">
-                    <Link href={`/financeiro/parcelas/${r.id}`} className="hover:text-gold">{formatDate(r.due_date)}</Link>
+                    <Link href={`/financeiro/parcelas/${r.id}`} className="hover:text-signal">{formatDate(r.due_date)}</Link>
                   </td>
                   {hide !== 'driver' && (
                     <td className="max-w-56 truncate px-4 py-3">
-                      <Link href={`/financeiro/parcelas/${r.id}`} className="font-medium hover:text-gold">{r.driver.full_name}</Link>
+                      <Link href={`/financeiro/parcelas/${r.id}`} className="font-medium hover:text-signal">{r.driver.full_name}</Link>
                     </td>
                   )}
                   <td className="px-4 py-3 text-muted-foreground">

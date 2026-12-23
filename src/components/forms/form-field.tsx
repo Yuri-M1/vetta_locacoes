@@ -19,7 +19,7 @@ export function FormField({ id, label, error, hint, required, className, childre
     <div className={cn('grid gap-1.5', className)}>
       <Label htmlFor={id} className="text-sm text-foreground/90">
         {label}
-        {required && <span className="text-gold" aria-hidden> *</span>}
+        {required && <span className="text-signal" aria-hidden> *</span>}
       </Label>
       {React.cloneElement(children, { id, 'aria-invalid': Boolean(error) || undefined, 'aria-describedby': describedBy })}
       {error ? (

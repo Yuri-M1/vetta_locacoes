@@ -104,7 +104,7 @@ export function MediaGallery({ target, parentId, kinds, required = [], canDelete
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {missing.map((k) => (
-              <button key={k} type="button" onClick={() => setKind(k)} className="min-h-9 rounded-full bg-secondary px-3 text-xs hover:ring-1 hover:ring-gold">
+              <button key={k} type="button" onClick={() => setKind(k)} className="min-h-9 rounded-full bg-secondary px-3 text-xs hover:ring-1 hover:ring-signal">
                 {kinds[k]}
               </button>
             ))}
@@ -154,7 +154,7 @@ export function MediaGallery({ target, parentId, kinds, required = [], canDelete
                     rel="noopener noreferrer"
                     className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-black/30 text-xs text-muted-foreground"
                   >
-                    <FileText className="size-9 text-gold" aria-hidden />
+                    <FileText className="size-9 text-signal" aria-hidden />
                     Abrir PDF
                   </a>
                 )}

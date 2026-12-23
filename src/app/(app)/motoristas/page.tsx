@@ -83,7 +83,7 @@ export default async function DriversPage({ searchParams }: PageProps<'/motorist
                 {drivers.map((d) => (
                   <tr key={d.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/60">
                     <td className="px-4 py-3">
-                      <Link href={`/motoristas/${d.id}`} className="font-semibold hover:text-gold">{d.full_name}</Link>
+                      <Link href={`/motoristas/${d.id}`} className="font-semibold hover:text-signal">{d.full_name}</Link>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs">{formatCpf(d.cpf)}</td>
                     <td className="px-4 py-3">{formatPhone(d.mobile_phone)}</td>

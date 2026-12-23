@@ -5,10 +5,10 @@
 -- =============================================================================
 
 update public.company_settings set
-  legal_name = 'Vetta Global Tecnologia Ltda (DEMO)',
-  trade_name = 'Vetta Locações',
+  legal_name = 'Frota Exemplo Locações Ltda (DEMO)',
+  trade_name = 'Frota Exemplo (DEMO)',
   cnpj = '11222333000181',
-  legal_rep_name = 'Roberta Martins Vetta (DEMO)',
+  legal_rep_name = 'Roberta Martins (DEMO)',
   legal_rep_cpf = '39053344705',
   email = 'contato@vetta.demo',
   phone = '+5511987650000',

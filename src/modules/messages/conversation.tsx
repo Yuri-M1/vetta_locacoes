@@ -69,8 +69,8 @@ export function DriverConversation({ driverId, messages, windowOpen, optOutAt, p
           const at = inbound ? m.received_at : m.sent_at ?? m.scheduled_for ?? m.created_at
           return (
             <li key={m.id} className={cn('flex', inbound ? 'justify-start' : 'justify-end')}>
-              <div className={cn('max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-xs', inbound ? 'rounded-tl-none bg-card' : 'rounded-tr-none bg-gold/15')}>
-                {m.dispatch?.title && <p className="mb-1 text-[0.7rem] font-semibold text-gold">{m.dispatch.title}</p>}
+              <div className={cn('max-w-[85%] rounded-xl px-3 py-2 text-sm shadow-xs', inbound ? 'rounded-tl-none bg-card' : 'rounded-tr-none bg-signal/15')}>
+                {m.dispatch?.title && <p className="mb-1 text-[0.7rem] font-semibold text-signal">{m.dispatch.title}</p>}
                 <p className="whitespace-pre-wrap break-words">{m.body}</p>
                 <p className="mt-1 flex items-center justify-end gap-1 text-[0.7rem] text-muted-foreground">
                   {formatDateTime(at)}

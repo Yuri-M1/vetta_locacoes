@@ -36,7 +36,7 @@ export async function getReceipt(paymentId: string) {
     .eq('id', 1)
     .maybeSingle()
 
-  const companyName = c?.legal_name || c?.trade_name || 'Vetta Locações'
+  const companyName = c?.legal_name || c?.trade_name || 'Locadora'
   const street = [c?.address_street, c?.address_number].filter(Boolean).join(', ')
   const address = [
     [street, c?.address_complement].filter(Boolean).join(' - '),

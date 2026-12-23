@@ -18,7 +18,7 @@ export function SimulationStats({ metrics, compact }: { metrics: SimulationMetri
         detail={`${formatPercent(m.roi_month_pct)} ao mês sobre a compra`} />
       <StatCard label="Lucro anual" value={formatBRL(m.profit_year)} tone={(m.profit_year ?? 0) < 0 ? 'negative' : 'positive'}
         detail={`${formatPercent(m.roi_year_pct)} ao ano sobre a compra`} />
-      <StatCard label="Payback" value={payback.value} tone={m.payback_months ? 'gold' : 'negative'} detail={payback.detail} />
+      <StatCard label="Payback" value={payback.value} tone={m.payback_months ? 'signal' : 'negative'} detail={payback.detail} />
       <StatCard label="Diferença para a aplicação (mês)" value={signed(diff)}
         tone={diff < 0 ? 'negative' : 'positive'}
         detail={`A ${formatPercent(m.benchmark_rate)} a.m., a aplicação renderia ${formatBRL(m.benchmark_month)} por mês (${formatPercent(m.benchmark_year_pct)} ao ano).`} />
@@ -126,5 +126,5 @@ export function SimulationThresholds({ metrics, weeklyRent }: { metrics: Simulat
 
 export const SIMULATION_ASSUMPTIONS =
   'Mês médio de 30,42 dias (365 ÷ 12); o aluguel é proporcional aos dias locados. Despesas anuais entram por 1/12 ao mês. ' +
-  'A aplicação de referência rende juros compostos sobre o valor de compra. Não considera a desvalorização do carro, ' +
+  'A aplicação de referência rende juros compostos sobre o valor de compra. Não considera a desvalorização do veículo, ' +
   'financiamento nem impostos sobre a receita.'

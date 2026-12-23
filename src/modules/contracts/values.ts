@@ -26,7 +26,7 @@ export type ContractSource = {
     | 'address_city' | 'address_state' | 'address_zip'>
   vehicle: Pick<Tables['vehicles']['Row'],
     'brand' | 'model' | 'version' | 'color' | 'fuel' | 'plate' | 'renavam' | 'chassis' | 'manufacture_year' | 'model_year'
-    | 'has_insurance' | 'insurer' | 'insurance_policy_number'>
+    | 'has_insurance' | 'insurer' | 'insurance_policy_number'> & { vehicle_type?: { name: string } | null }
   company: Pick<Tables['company_settings']['Row'],
     'person_type' | 'legal_name' | 'cnpj' | 'cpf' | 'rg' | 'rg_issuer' | 'nationality' | 'marital_status' | 'profession' | 'phone' | 'whatsapp' | 'email' | 'address_street' | 'address_number' | 'address_complement'
     | 'address_district' | 'address_city' | 'address_state' | 'address_zip' | 'contract_jurisdiction' | 'grace_days'
@@ -188,6 +188,7 @@ export function buildContractValues(src: ContractSource): ContractBuild {
     'locatario.endereco': address(d),
     'locatario.telefone': formatPhone(d.mobile_phone ?? d.whatsapp),
     'locatario.email': filled(d.email) ? d.email : 'não informado',
+    'veiculo.tipo': v.vehicle_type?.name ? v.vehicle_type.name.charAt(0).toLocaleLowerCase('pt-BR') + v.vehicle_type.name.slice(1) : 'veículo',
     'veiculo.descricao': [v.brand, v.model, v.version].filter(filled).join(' '),
     'veiculo.ano': `${v.manufacture_year}/${v.model_year}`,
     'veiculo.cor': v.color,

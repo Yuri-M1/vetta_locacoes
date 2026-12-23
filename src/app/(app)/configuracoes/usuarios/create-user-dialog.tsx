@@ -69,12 +69,12 @@ export function CreateUserDialog() {
           </FormField>
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm">Como o usuário vai definir a senha?</legend>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-gold">
-              <input type="radio" value="invite" className="accent-[var(--vetta-gold)]" {...form.register('mode')} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-signal">
+              <input type="radio" value="invite" className="accent-[var(--rt-signal)]" {...form.register('mode')} />
               <span className="text-sm">Enviar convite por e-mail</span>
             </label>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-gold">
-              <input type="radio" value="password" className="accent-[var(--vetta-gold)]" {...form.register('mode')} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-signal">
+              <input type="radio" value="password" className="accent-[var(--rt-signal)]" {...form.register('mode')} />
               <span className="text-sm">Definir uma senha provisória agora</span>
             </label>
           </fieldset>

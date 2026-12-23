@@ -98,8 +98,8 @@ export function ContractActions(p: ContractActionsProps) {
           <fieldset className="grid gap-2">
             <legend className="sr-only">Modelo de contrato</legend>
             {CONTRACT_KIND_KEYS.map((k) => (
-              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[:checked]:border-gold has-[:checked]:bg-gold/5">
-                <input type="radio" name="kind" value={k} defaultChecked={k === p.contractKind} className="mt-1 size-4 accent-[var(--gold)]" />
+              <label key={k} className="flex cursor-pointer items-start gap-3 rounded-lg border border-border p-3 has-[:checked]:border-signal has-[:checked]:bg-signal/5">
+                <input type="radio" name="kind" value={k} defaultChecked={k === p.contractKind} className="mt-1 size-4 accent-[var(--signal)]" />
                 <span className="grid gap-0.5">
                   <span className="text-sm font-medium">{CONTRACT_KINDS[k].label}</span>
                   <span className="text-xs text-muted-foreground">{KIND_HINTS[k]}</span>
@@ -117,7 +117,7 @@ export function ContractActions(p: ContractActionsProps) {
           {p.manualLink && (
             <div className="grid gap-2 rounded-lg bg-secondary p-3 text-sm">
               <p>Para enviar pelo celular da empresa: baixe o PDF original, abra a conversa e anexe o arquivo.</p>
-              <a href={p.manualLink} target="_blank" rel="noopener noreferrer" className="font-medium text-gold underline underline-offset-4">
+              <a href={p.manualLink} target="_blank" rel="noopener noreferrer" className="font-medium text-signal underline underline-offset-4">
                 Abrir conversa com mensagem pronta
               </a>
             </div>
@@ -202,7 +202,7 @@ function SignedDialog({ rentalId, versionId, today, minDate, onClose }: {
         <div className="grid gap-2 rounded-lg bg-warning/10 p-3 text-sm">
           <p className="font-medium text-warning">Nenhuma assinatura digital foi encontrada neste PDF.</p>
           <label className="flex items-start gap-2">
-            <input type="checkbox" name="allowUnsigned" className="mt-1 size-4 accent-[var(--gold)]" />
+            <input type="checkbox" name="allowUnsigned" className="mt-1 size-4 accent-[var(--signal)]" />
             <span>O contrato foi assinado à mão e digitalizado (sem assinatura digital).</span>
           </label>
         </div>
@@ -211,10 +211,10 @@ function SignedDialog({ rentalId, versionId, today, minDate, onClose }: {
         <Input id="signedOn" name="signedOn" type="date" defaultValue={today} min={minDate ?? undefined} max={today} required />
       </Field>
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" name="confirmed" className="mt-1 size-4 accent-[var(--gold)]" />
+        <input type="checkbox" name="confirmed" className="mt-1 size-4 accent-[var(--signal)]" />
         <span>
           Conferi a assinatura do motorista no validador oficial{' '}
-          <a href={VALIDATOR} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">validar.iti.gov.br</a>{' '}
+          <a href={VALIDATOR} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-4">validar.iti.gov.br</a>{' '}
           (ou, se assinado à mão, conferi o documento físico).
         </span>
       </label>

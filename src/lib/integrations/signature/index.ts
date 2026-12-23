@@ -7,7 +7,7 @@
  *
  * Integração futura: a API de assinatura avançada do gov.br usa OAuth 2.0 (autorização do
  * próprio cidadão no portal gov.br) e exige credenciamento da empresa junto ao ITI. Quando a
- * Vetta obtiver as credenciais, um provedor que implemente `SignatureProvider` poderá ser
+ * locadora obtiver as credenciais, um provedor que implemente `SignatureProvider` poderá ser
  * adicionado sem mudar o restante do fluxo (o registro do PDF assinado continua o mesmo:
  * upload no bucket `contracts`, SHA-256 e `contract_register_signed`).
  */
@@ -39,7 +39,7 @@ export function signingInstructions(): string[] {
   return [
     `Acesse ${GOVBR_SIGNER_URL} e entre com a sua conta gov.br (nível prata ou ouro).`,
     'Envie o PDF do contrato, posicione a assinatura e confirme pelo aplicativo gov.br.',
-    'Baixe o PDF assinado e devolva para a Vetta por este WhatsApp.',
-    'A Vetta nunca pede a sua senha gov.br.',
+    'Baixe o PDF assinado e devolva para a locadora por este WhatsApp.',
+    'A locadora nunca pede a sua senha gov.br.',
   ]
 }

@@ -28,9 +28,9 @@ export function RecoveryForm() {
   if (sent) {
     return (
       <div className="grid gap-4 text-center" role="status">
-        <MailCheck className="mx-auto size-10 text-gold" aria-hidden />
+        <MailCheck className="mx-auto size-10 text-signal" aria-hidden />
         <p className="text-sm">{sent}</p>
-        <Link href="/login" className="py-2 text-sm text-gold hover:text-gold-light">
+        <Link href="/login" className="py-2 text-sm text-signal hover:text-signal-light">
           Voltar para o login
         </Link>
       </div>
@@ -45,7 +45,7 @@ export function RecoveryForm() {
       <SubmitButton pending={pending} pendingLabel="Enviando…" size="lg" className="w-full">
         Enviar link
       </SubmitButton>
-      <Link href="/login" className="py-2 text-center text-sm text-gold hover:text-gold-light">
+      <Link href="/login" className="py-2 text-center text-sm text-signal hover:text-signal-light">
         Voltar para o login
       </Link>
     </form>

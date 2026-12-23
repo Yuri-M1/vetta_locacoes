@@ -25,7 +25,7 @@ import { cn } from '@/lib/utils'
  * (despesas operacionais) nunca aparecem juntos no mesmo gráfico.
  */
 export const SERIES = {
-  revenue: '#c0904c',     // Receita contratada (competência) — dourado da marca
+  revenue: '#c0904c',     // Receita contratada (competência) — dourado
   received: '#338ced',    // Recebido (caixa)
   maintenance: '#e24d8b', // Manutenção
   expenses: '#9887ef',    // Despesas operacionais

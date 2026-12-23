@@ -30,7 +30,7 @@ export default async function SimulationPage({ params }: PageProps<'/simulacoes/
   return (
     <>
       <PageHeader eyebrow={`Simulação nº ${s.number}`} title={`${s.vehicle_model} ${s.model_year}`}
-        description={`${s.app_category} · compra ${formatBRL(s.purchase_price)} · aluguel ${formatBRL(s.weekly_rent)} por semana`}
+        description={`${s.vehicle_types?.name ? `${s.vehicle_types.name} · ` : ''}${s.app_category} · compra ${formatBRL(s.purchase_price)} · aluguel ${formatBRL(s.weekly_rent)} por semana`}
         actions={
           <>
             <Button asChild variant="outline"><Link href={`/simulacoes/nova?de=${s.id}`}><Copy /> Duplicar</Link></Button>
@@ -62,8 +62,9 @@ export default async function SimulationPage({ params }: PageProps<'/simulacoes/
             <CardHeader><CardTitle className="text-base font-semibold">Premissas</CardTitle></CardHeader>
             <CardContent className="grid gap-4">
               <DetailList items={[
+                { label: 'Tipo de veículo', value: s.vehicle_types?.name },
                 { label: 'Modelo', value: `${s.vehicle_model} ${s.model_year}` },
-                { label: 'Categoria no app', value: s.app_category },
+                { label: 'Categoria no app ou uso', value: s.app_category },
                 { label: 'Valor FIPE', value: `${formatBRL(s.fipe_value)}${s.fipe_code ? ` (FIPE ${s.fipe_code}${s.fipe_reference ? `, ${s.fipe_reference}` : ''})` : ''}`, mono: true },
                 { label: 'Valor real de compra', value: formatBRL(s.purchase_price), mono: true },
                 { label: 'Aluguel semanal', value: formatBRL(s.weekly_rent), mono: true },

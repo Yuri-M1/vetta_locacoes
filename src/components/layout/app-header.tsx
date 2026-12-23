@@ -4,9 +4,9 @@ import { UserMenu } from './user-menu'
 
 export function AppHeader({ name, email, roleLabel }: { name: string; email: string; roleLabel: string }) {
   return (
-    <header className="sticky top-0 z-30 print:hidden border-b border-border bg-vetta-navy/90 pt-safe backdrop-blur supports-[backdrop-filter]:bg-vetta-navy/75">
+    <header className="sticky top-0 z-30 print:hidden border-b border-border bg-asphalt/90 pt-safe backdrop-blur supports-[backdrop-filter]:bg-asphalt/75">
       <div className="flex h-(--header-height) items-center justify-between px-4 lg:px-8">
-        <Link href="/dashboard" className="lg:hidden" aria-label="Vetta — Painel">
+        <Link href="/dashboard" className="lg:hidden" aria-label="Rodatrampo — Painel">
           <Logo className="h-8" priority />
         </Link>
         <div className="hidden lg:block" />

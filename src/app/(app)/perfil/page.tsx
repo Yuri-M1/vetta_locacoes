@@ -18,7 +18,7 @@ export default async function ProfilePage() {
           <CardHeader>
             <CardTitle className="text-base font-semibold">Dados pessoais</CardTitle>
             <CardDescription>
-              Papel: <span className="text-gold">{ROLE_LABELS[profile.role]}</span> — {ROLE_DESCRIPTIONS[profile.role]}
+              Papel: <span className="text-signal">{ROLE_LABELS[profile.role]}</span> — {ROLE_DESCRIPTIONS[profile.role]}
             </CardDescription>
           </CardHeader>
           <CardContent>

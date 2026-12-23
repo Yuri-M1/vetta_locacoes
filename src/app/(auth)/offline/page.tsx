@@ -8,7 +8,7 @@ export const dynamic = 'force-static'
 export default function OfflinePage() {
   return (
     <div className="grid gap-4 rounded-2xl bg-card p-6 text-center shadow-card ring-1 ring-foreground/10">
-      <WifiOff className="mx-auto size-8 text-gold" aria-hidden />
+      <WifiOff className="mx-auto size-8 text-signal" aria-hidden />
       <h1 className="text-xl">Você está sem conexão</h1>
       <p className="text-sm text-muted-foreground">
         Por segurança, o aplicativo não guarda dados de motoristas, locações ou financeiro no aparelho.

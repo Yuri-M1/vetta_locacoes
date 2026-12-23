@@ -42,7 +42,7 @@ export function DraftControls({ id, version }: { id: string; version: number }) 
             return r
           }}>
           <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" name="legal" className="mt-1 size-4 accent-[var(--gold)]" />
+            <input type="checkbox" name="legal" className="mt-1 size-4 accent-[var(--signal)]" />
             <span>Este texto foi revisado por advogado e está aprovado para uso comercial.</span>
           </label>
           <p className="text-xs text-muted-foreground">

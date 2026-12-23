@@ -39,7 +39,7 @@ export function LoginForm({ next }: { next?: string }) {
       <SubmitButton pending={pending} pendingLabel="Entrando…" size="lg" className="mt-2 w-full">
         Entrar
       </SubmitButton>
-      <Link href="/recuperar-senha" className="py-2 text-center text-sm text-gold hover:text-gold-light">
+      <Link href="/recuperar-senha" className="py-2 text-center text-sm text-signal hover:text-signal-light">
         Esqueci minha senha
       </Link>
     </form>

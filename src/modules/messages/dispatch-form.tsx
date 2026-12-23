@@ -136,7 +136,7 @@ export function DispatchForm({ templates, drivers, canBroadcast, configured, pre
                   return (
                     <li key={d.id} className="border-b border-border last:border-0">
                       <label className={cn('flex min-h-11 items-center gap-3 px-3 py-2 text-sm', unavailable ? 'opacity-60' : 'cursor-pointer hover:bg-secondary/60')}>
-                        <input type={canBroadcast ? 'checkbox' : 'radio'} name="driver" className="size-4 accent-[var(--gold)]"
+                        <input type={canBroadcast ? 'checkbox' : 'radio'} name="driver" className="size-4 accent-[var(--signal)]"
                           checked={checked} disabled={unavailable && !checked} onChange={() => toggle(d.id)} />
                         <span className="min-w-0 flex-1 truncate">{d.name}</span>
                         {d.optOut && <StatusBadge label="Não recebe" tone="neutral" />}
@@ -161,14 +161,14 @@ export function DispatchForm({ templates, drivers, canBroadcast, configured, pre
         <Card><CardContent className="grid gap-4">
           <h2 className="text-base font-semibold">Quando enviar</h2>
           <div role="radiogroup" aria-label="Quando enviar" className="grid gap-2 sm:grid-cols-2">
-            <label className={cn('flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm', when === 'agora' ? 'border-gold' : 'border-border', !configured && 'opacity-60')}>
-              <input type="radio" name="when" value="agora" className="size-4 accent-[var(--gold)]" checked={when === 'agora'}
+            <label className={cn('flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm', when === 'agora' ? 'border-signal' : 'border-border', !configured && 'opacity-60')}>
+              <input type="radio" name="when" value="agora" className="size-4 accent-[var(--signal)]" checked={when === 'agora'}
                 disabled={!configured} onChange={() => setWhen('agora')} />
-              <span><Send className="mr-1 inline size-4 text-gold" aria-hidden /> Enviar agora</span>
+              <span><Send className="mr-1 inline size-4 text-signal" aria-hidden /> Enviar agora</span>
             </label>
-            <label className={cn('flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm', when === 'agendar' ? 'border-gold' : 'border-border')}>
-              <input type="radio" name="when" value="agendar" className="size-4 accent-[var(--gold)]" checked={when === 'agendar'} onChange={() => setWhen('agendar')} />
-              <span><CalendarClock className="mr-1 inline size-4 text-gold" aria-hidden /> Programar</span>
+            <label className={cn('flex min-h-11 items-center gap-3 rounded-lg border p-3 text-sm', when === 'agendar' ? 'border-signal' : 'border-border')}>
+              <input type="radio" name="when" value="agendar" className="size-4 accent-[var(--signal)]" checked={when === 'agendar'} onChange={() => setWhen('agendar')} />
+              <span><CalendarClock className="mr-1 inline size-4 text-signal" aria-hidden /> Programar</span>
             </label>
           </div>
           {!configured && (

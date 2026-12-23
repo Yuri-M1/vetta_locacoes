@@ -95,7 +95,7 @@ export default async function ForecastPage({ searchParams }: PageProps<'/finance
         description="Receita das parcelas já geradas menos manutenções realizadas, manutenções previstas e despesas (incluindo as recorrentes). Cauções ficam fora." />
 
       <Card className="mt-4"><CardContent>
-        <h2 className="mb-2 text-sm font-semibold text-gold">Mês a mês</h2>
+        <h2 className="mb-2 text-sm font-semibold text-signal">Mês a mês</h2>
         <div className="-mx-2 overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm" data-testid="forecast-table">
             <caption className="sr-only">Previsão mês a mês</caption>

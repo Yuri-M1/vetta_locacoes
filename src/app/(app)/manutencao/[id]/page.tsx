@@ -50,7 +50,7 @@ export default async function MaintenanceRecordPage({ params }: PageProps<'/manu
           { label: 'Data do serviço', value: formatDate(m.service_date) },
           { label: 'Quilometragem', value: m.odometer_km !== null ? `${m.odometer_km.toLocaleString('pt-BR')} km` : null },
           { label: 'Oficina / fornecedor', value: m.supplier },
-          { label: 'Locação', value: m.rental ? <Link href={`/locacoes/${m.rental.id}`} className="font-mono text-gold hover:underline">{formatRentalNumber(m.rental.number)}</Link> : null },
+          { label: 'Locação', value: m.rental ? <Link href={`/locacoes/${m.rental.id}`} className="font-mono text-signal hover:underline">{formatRentalNumber(m.rental.number)}</Link> : null },
           { label: 'Mão de obra', value: formatBRL(m.labor_amount), mono: true },
           { label: 'Peças', value: formatBRL(m.parts_amount), mono: true },
           { label: 'Total', value: formatBRL(m.total_amount), mono: true },

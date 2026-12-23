@@ -212,7 +212,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
     <>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">{todayLabel}</p>
+          <p className="font-mono text-[0.68rem] tracking-[0.25em] text-signal uppercase">{todayLabel}</p>
           <h1 className="mt-1 text-2xl md:text-[1.75rem]">
             {greeting()}, {firstName}
           </h1>
@@ -256,7 +256,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
             <Link href={href} className="flex h-full flex-col gap-1 rounded-xl bg-card p-4 shadow-card ring-1 ring-foreground/10 transition-colors hover:bg-secondary">
               <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                 {label}
-                <Icon className="size-4 shrink-0 text-gold" aria-hidden />
+                <Icon className="size-4 shrink-0 text-signal" aria-hidden />
               </span>
               <span className="font-heading text-3xl leading-none tabular-nums">{value}</span>
               <span className="text-xs text-muted-foreground">{detail}</span>
@@ -277,7 +277,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
             <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               <li>
                 <StatCard label="Receita bruta contratada" value={formatBRL(c.rent + c.km_excess)}
-                  detail={c.km_excess > 0 ? `aluguéis devidos, com ${formatBRL(c.km_excess)} de km excedente` : 'aluguéis devidos (competência)'} tone="gold" />
+                  detail={c.km_excess > 0 ? `aluguéis devidos, com ${formatBRL(c.km_excess)} de km excedente` : 'aluguéis devidos (competência)'} tone="signal" />
               </li>
               <li><StatCard label="Receita recebida" value={formatBRL(s.cash.received)} detail="pagamentos no período (caixa)" tone="positive" href={`/financeiro/recebimentos?${q}`} /></li>
               <li><StatCard label="Contas a receber" value={formatBRL(s.receivables.open)} detail="parcelas do período em aberto" href="/financeiro/receber?situacao=abertas" /></li>
@@ -300,7 +300,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
 
           <section aria-label="Competência e caixa" className="mb-5 grid gap-3 md:grid-cols-2">
             <Card size="sm"><CardContent>
-              <h3 className="mb-1 text-sm font-semibold text-gold">Competência</h3>
+              <h3 className="mb-1 text-sm font-semibold text-signal">Competência</h3>
               <p className="mb-2 text-xs text-muted-foreground">Aluguéis pelo vencimento, manutenções pela data do serviço, despesas pela data da despesa.</p>
               <AmountRow label="Receita de locação (líquida de juros e descontos)" value={formatBRL(c.revenue)} />
               <AmountRow label="Manutenção" value={neg(c.maintenance)} />
@@ -309,7 +309,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
               <AmountRow label="Resultado operacional geral" value={formatBRL(c.result)} strong />
             </CardContent></Card>
             <Card size="sm"><CardContent>
-              <h3 className="mb-1 text-sm font-semibold text-gold">Caixa</h3>
+              <h3 className="mb-1 text-sm font-semibold text-signal">Caixa</h3>
               <p className="mb-2 text-xs text-muted-foreground">Dinheiro que efetivamente entrou e saiu no período (estornos excluídos).</p>
               <AmountRow label="Valores recebidos" value={formatBRL(s.cash.received)} />
               <AmountRow label="Manutenções pagas" value={neg(s.cash.maintenance_paid)} />
@@ -341,7 +341,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
                   Receita − manutenção − despesas do veículo, por competência. Toque em um veículo para abrir o demonstrativo.
                 </p>
               </div>
-              <Link href={`/relatorios?relatorio=veiculos&${q}${filters.vehicleId ? `&veiculo=${filters.vehicleId}` : ''}`} className="text-sm text-gold hover:underline">Exportar relatório</Link>
+              <Link href={`/relatorios?relatorio=veiculos&${q}${filters.vehicleId ? `&veiculo=${filters.vehicleId}` : ''}`} className="text-sm text-signal hover:underline">Exportar relatório</Link>
             </div>
             <VehicleRanking vehicles={fin.vehicles} hrefFor={(id) => `/veiculos/${id}?aba=financeiro&${q}`} />
           </section>
@@ -351,13 +351,13 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
       <h2 className="mb-3 text-base font-semibold">Alertas{filterScope ? <span className="font-normal text-muted-foreground"> · {filterScope}</span> : null}</h2>
       <div className="grid gap-4 lg:grid-cols-3">
         <AlertCard
-          icon={<Banknote className="size-4 text-gold" aria-hidden />}
+          icon={<Banknote className="size-4 text-signal" aria-hidden />}
           title="Pagamentos atrasados"
           description={overdue.count === 0
             ? 'Nenhuma parcela vencida sem pagamento.'
             : `${overdue.count} ${overdue.count === 1 ? 'parcela vencida' : 'parcelas vencidas'}${canFinance ? ` · ${formatBRL(overdue.total)} em aberto` : ''}`}
           footer={overdue.count > MAX_ALERTS && canFinance
-            ? <Link href="/financeiro/receber?situacao=vencidas" className="text-sm text-gold hover:underline">Ver todas ({overdue.count})</Link>
+            ? <Link href="/financeiro/receber?situacao=vencidas" className="text-sm text-signal hover:underline">Ver todas ({overdue.count})</Link>
             : null}
         >
           {overdue.items.length > 0 && (
@@ -377,12 +377,12 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
         </AlertCard>
 
         <AlertCard
-          icon={<KeyRound className="size-4 text-gold" aria-hidden />}
+          icon={<KeyRound className="size-4 text-signal" aria-hidden />}
           title="Contratos próximos do vencimento"
           description={rentalAlerts.length === 0
             ? `Nenhuma locação terminando nos próximos ${alertDays} dias · ${rentals.running} em andamento.`
             : `${rentalAlerts.length} ${rentalAlerts.length === 1 ? 'locação termina' : 'locações terminam'} em até ${alertDays} dias`}
-          footer={<Link href={rentalAlerts.length ? '/locacoes?situacao=terminando' : '/locacoes'} className="text-sm text-gold hover:underline">
+          footer={<Link href={rentalAlerts.length ? '/locacoes?situacao=terminando' : '/locacoes'} className="text-sm text-signal hover:underline">
             {rentalAlerts.length ? 'Ver locações terminando' : `Ver locações${rentals.preActive ? ` (${rentals.preActive} aguardando ativação)` : ''}`}
           </Link>}
         >
@@ -403,16 +403,16 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
         </AlertCard>
 
         <AlertCard
-          icon={<AlertTriangle className="size-4 text-gold" aria-hidden />}
+          icon={<AlertTriangle className="size-4 text-signal" aria-hidden />}
           title="Vencimentos"
           description={alerts.length === 0
             ? `Nenhuma CNH, seguro, IPVA ou licenciamento vencido ou vencendo em ${alertDays} dias.`
             : `${expired ? `${expired} vencido${expired === 1 ? '' : 's'} · ` : ''}${alerts.length - expired} vencendo em até ${alertDays} dias`}
           footer={alerts.length > MAX_ALERTS ? (
             <div className="flex flex-wrap gap-2 text-sm">
-              <Link href="/veiculos?situacao=docs_vencidos" className="text-gold hover:underline">Veículos com documentos vencidos</Link>
+              <Link href="/veiculos?situacao=docs_vencidos" className="text-signal hover:underline">Veículos com documentos vencidos</Link>
               <span className="text-muted-foreground" aria-hidden>·</span>
-              <Link href="/motoristas?situacao=cnh_vencida" className="text-gold hover:underline">CNHs vencidas</Link>
+              <Link href="/motoristas?situacao=cnh_vencida" className="text-signal hover:underline">CNHs vencidas</Link>
             </div>
           ) : null}
         >
@@ -437,10 +437,10 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
         </AlertCard>
 
         <AlertCard
-          icon={<Wrench className="size-4 text-gold" aria-hidden />}
+          icon={<Wrench className="size-4 text-signal" aria-hidden />}
           title="Veículos em manutenção"
           description={inMaintenance.length === 0 ? 'Nenhum veículo em manutenção ou indisponível.' : `${inMaintenance.length} fora de operação`}
-          footer={inMaintenance.length > MAX_ALERTS ? <Link href="/veiculos?situacao=em_manutencao" className="text-sm text-gold hover:underline">Ver todos</Link> : null}
+          footer={inMaintenance.length > MAX_ALERTS ? <Link href="/veiculos?situacao=em_manutencao" className="text-sm text-signal hover:underline">Ver todos</Link> : null}
         >
           {inMaintenance.length > 0 && (
             <ul className="grid gap-1">
@@ -460,11 +460,11 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
         </AlertCard>
 
         <AlertCard
-          icon={<CheckCircle2 className="size-4 text-gold" aria-hidden />}
+          icon={<CheckCircle2 className="size-4 text-signal" aria-hidden />}
           title="Disponíveis para locação"
           description={available.length === 0 ? 'Nenhum veículo disponível agora.' : `${available.length} ${available.length === 1 ? 'veículo pronto' : 'veículos prontos'} para locar`}
           footer={available.length > 0 && can(profile.role, 'rentals.manage')
-            ? <Link href="/locacoes/nova" className="text-sm text-gold hover:underline">Nova locação</Link>
+            ? <Link href="/locacoes/nova" className="text-sm text-signal hover:underline">Nova locação</Link>
             : null}
         >
           {available.length > 0 && (
@@ -476,7 +476,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
                 </ItemLink>
               ))}
               {available.length > MAX_ALERTS && (
-                <li><Link href="/veiculos?situacao=disponivel" className="inline-flex min-h-11 items-center px-2 text-sm text-gold hover:underline">Ver todos ({available.length})</Link></li>
+                <li><Link href="/veiculos?situacao=disponivel" className="inline-flex min-h-11 items-center px-2 text-sm text-signal hover:underline">Ver todos ({available.length})</Link></li>
               )}
             </ul>
           )}
@@ -484,10 +484,10 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
 
         {maintAlerts.length > 0 && (
           <AlertCard
-            icon={<Wrench className="size-4 text-gold" aria-hidden />}
+            icon={<Wrench className="size-4 text-signal" aria-hidden />}
             title="Manutenção preventiva"
             description={`${maintAlerts.filter((a) => a.state === 'vencida').length} vencida(s) e ${maintAlerts.filter((a) => a.state === 'proxima').length} próxima(s), por quilometragem ou prazo.`}
-            footer={maintAlerts.length > 5 ? <Link href="/manutencao" className="text-sm text-gold hover:underline">Ver todos os alertas ({maintAlerts.length})</Link> : null}
+            footer={maintAlerts.length > 5 ? <Link href="/manutencao" className="text-sm text-signal hover:underline">Ver todos os alertas ({maintAlerts.length})</Link> : null}
           >
             <MaintenanceAlerts alerts={maintAlerts} limit={5} />
           </AlertCard>
@@ -498,12 +498,12 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
             <CardHeader>
               <CardTitle className="text-base font-semibold">Configuração inicial</CardTitle>
               <CardDescription>
-                {`${pending} ${pending === 1 ? 'item pendente' : 'itens pendentes'} para emitir contratos e recibos com os dados da Vetta.`}
+                {`${pending} ${pending === 1 ? 'item pendente' : 'itens pendentes'} para emitir contratos e recibos com os dados da empresa.`}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={steps.length - pending} aria-label="Progresso da configuração">
-                <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${((steps.length - pending) / steps.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-signal transition-all" style={{ width: `${((steps.length - pending) / steps.length) * 100}%` }} />
               </div>
               <ul className="grid gap-1">
                 {steps.map((step) => (

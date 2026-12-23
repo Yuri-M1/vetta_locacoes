@@ -29,7 +29,7 @@ export const REPORT_SITUATIONS: Partial<Record<ReportType, { value: string; labe
   ],
   caucoes: [
     { value: 'a_receber', label: 'A receber' },
-    { value: 'com_saldo', label: 'Com saldo em poder da Vetta' },
+    { value: 'com_saldo', label: 'Com saldo em poder da locadora' },
     { value: 'a_devolver', label: 'A devolver (locações encerradas)' },
   ],
   vistorias: [

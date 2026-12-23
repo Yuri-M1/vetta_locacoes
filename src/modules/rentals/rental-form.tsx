@@ -121,8 +121,8 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today, 
                 </FormField>
               )}
               {canConcurrent && driver?.busy && (
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-warning/50 px-3 has-checked:border-gold sm:col-span-2">
-                  <input type="checkbox" className="size-5 accent-[var(--vetta-gold)]" {...register('allow_concurrent')} />
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-warning/50 px-3 has-checked:border-signal sm:col-span-2">
+                  <input type="checkbox" className="size-5 accent-[var(--rt-signal)]" {...register('allow_concurrent')} />
                   <span className="text-sm">Autorizo uma segunda locação simultânea para este motorista (administrador)</span>
                 </label>
               )}
@@ -140,7 +140,7 @@ export function RentalForm({ rentalId, defaults, options, canConcurrent, today, 
               <div className="flex flex-wrap gap-2 sm:col-span-2" role="group" aria-label="Prazo rápido">
                 {TERMS.map((t) => (
                   <button key={t.days} type="button"
-                    className="h-9 rounded-full bg-secondary px-4 text-sm ring-1 ring-border hover:text-gold"
+                    className="h-9 rounded-full bg-secondary px-4 text-sm ring-1 ring-border hover:text-signal"
                     onClick={() => w.start_date && setValue('expected_end_date', addDaysISO(w.start_date, t.days), { shouldValidate: true, shouldDirty: true })}>
                     {t.label}
                   </button>

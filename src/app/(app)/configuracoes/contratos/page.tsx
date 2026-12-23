@@ -34,9 +34,9 @@ export default async function ContractSettingsPage() {
 
       <div className="grid gap-4">
         <Card><CardContent className="grid gap-4">
-          <h2 className="flex items-center gap-2 text-base font-semibold"><FileText className="size-5 text-gold" /> Modelos de contrato</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><FileText className="size-5 text-signal" /> Modelos de contrato</h2>
           <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
-            <Scale className="mt-0.5 size-4 shrink-0 text-gold" />
+            <Scale className="mt-0.5 size-4 shrink-0 text-signal" />
             Ao gerar o contrato de uma locação, a equipe escolhe o modelo: locação simples ou locação + compra. Cada tipo tem a sua versão
             em uso. Os modelos não são parecer jurídico: submeta o texto à revisão de um advogado antes do uso comercial e publique a
             versão revisada marcando a revisão.
@@ -48,7 +48,7 @@ export default async function ContractSettingsPage() {
             return (
               <section key={kind} aria-labelledby={`tpl-${kind}`} className="grid gap-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 id={`tpl-${kind}`} className="text-sm font-semibold text-gold">{CONTRACT_KINDS[kind].label}</h3>
+                  <h3 id={`tpl-${kind}`} className="text-sm font-semibold text-signal">{CONTRACT_KINDS[kind].label}</h3>
                   {current && !draft && <NewDraftButton fromId={current.id} fromVersion={current.version} />}
                 </div>
                 {!current && <p className="text-sm text-muted-foreground">Nenhuma versão publicada: contratos deste tipo não podem ser gerados.</p>}
@@ -61,7 +61,7 @@ export default async function ContractSettingsPage() {
                           {t.is_current && <StatusBadge label="Em uso" tone="positive" />}
                           {!t.published_at && <StatusBadge label="Rascunho" tone="warning" />}
                           {t.published_at && !t.is_current && <StatusBadge label="Histórico" tone="neutral" />}
-                          {t.published_at && <StatusBadge label={t.legal_reviewed ? 'Revisado por advogado' : 'Revisão jurídica pendente'} tone={t.legal_reviewed ? 'info' : 'gold'} />}
+                          {t.published_at && <StatusBadge label={t.legal_reviewed ? 'Revisado por advogado' : 'Revisão jurídica pendente'} tone={t.legal_reviewed ? 'info' : 'signal'} />}
                         </div>
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {t.clauses.length} {t.layout === 'secoes' ? 'seções' : 'cláusulas'} · {t.published_at
@@ -86,7 +86,7 @@ export default async function ContractSettingsPage() {
         </CardContent></Card>
 
         <Card><CardContent className="grid gap-3">
-          <h2 className="flex items-center gap-2 text-base font-semibold"><PenLine className="size-5 text-gold" /> Assinatura eletrônica</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><PenLine className="size-5 text-signal" /> Assinatura eletrônica</h2>
           <div className="flex items-start justify-between gap-4">
             <div>
               <Label htmlFor="require-signed" className="font-medium">Exigir contrato assinado para ativar a locação</Label>
@@ -97,8 +97,8 @@ export default async function ContractSettingsPage() {
           <div className="grid gap-1 rounded-lg bg-secondary/60 p-3 text-sm">
             <p className="font-medium">{sig.label}</p>
             <p className="text-muted-foreground">
-              O motorista assina em <a href={GOVBR_SIGNER_URL} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">assinador.iti.br</a> (conta
-              gov.br prata ou ouro) e devolve o PDF; a equipe confere em <a href={GOVBR_VALIDATOR_URL} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">validar.iti.gov.br</a> e
+              O motorista assina em <a href={GOVBR_SIGNER_URL} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-4">assinador.iti.br</a> (conta
+              gov.br prata ou ouro) e devolve o PDF; a equipe confere em <a href={GOVBR_VALIDATOR_URL} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-4">validar.iti.gov.br</a> e
               registra o arquivo. O sistema nunca pede nem guarda a senha gov.br.
             </p>
             <p className="text-xs text-muted-foreground">
@@ -109,7 +109,7 @@ export default async function ContractSettingsPage() {
 
         <Card><CardContent className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-base font-semibold"><MessageCircle className="size-5 text-gold" /> WhatsApp</h2>
+            <h2 className="flex items-center gap-2 text-base font-semibold"><MessageCircle className="size-5 text-signal" /> WhatsApp</h2>
             <StatusBadge label={wa.configured ? 'Configurado' : 'Não configurado'} tone={wa.configured ? 'positive' : 'neutral'} />
           </div>
           {wa.configured ? (

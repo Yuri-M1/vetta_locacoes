@@ -9,11 +9,13 @@ import { cn } from '@/lib/utils'
 export type FilterOption = { value: string; label: string }
 
 /** Busca e filtros sincronizados com a URL (compartilháveis e preservados ao voltar). */
-export function ListToolbar({ placeholder, filterParam = 'situacao', filters, searchable = true }: {
+export function ListToolbar({ placeholder, filterParam = 'situacao', filters, searchable = true, allLabel = 'Todos' }: {
   placeholder: string
   filterParam?: string
   filters: FilterOption[]
   searchable?: boolean
+  /** Rótulo do botão que limpa o filtro. */
+  allLabel?: string
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -66,8 +68,8 @@ export function ListToolbar({ placeholder, filterParam = 'situacao', filters, se
           ) : null}
         </span>
       </div>}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Filtros">
-        {[{ value: '', label: 'Todos' }, ...filters].map((f) => (
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label={searchable ? 'Filtros' : placeholder}>
+        {[{ value: '', label: allLabel }, ...filters].map((f) => (
           <button
             key={f.value || 'todos'}
             type="button"
@@ -79,7 +81,7 @@ export function ListToolbar({ placeholder, filterParam = 'situacao', filters, se
             }}
             className={cn(
               'h-9 shrink-0 rounded-full px-4 text-sm font-medium ring-1 ring-border transition-colors',
-              active === f.value ? 'bg-gold text-primary-foreground ring-gold' : 'bg-secondary text-foreground/80 hover:text-foreground',
+              active === f.value ? 'bg-signal text-primary-foreground ring-signal' : 'bg-secondary text-foreground/80 hover:text-foreground',
             )}
           >
             {f.label}

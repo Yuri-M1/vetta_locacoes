@@ -45,9 +45,10 @@ export const simulationCostSchema = z
 
 export const simulationSchema = z
   .object({
-    vehicle_model: requiredText('o modelo do carro', 150).refine((v) => v.length >= 2, 'Informe o modelo do carro.'),
+    vehicle_type_id: z.uuid({ message: 'Selecione o tipo de veículo.' }),
+    vehicle_model: requiredText('o modelo do veículo', 150).refine((v) => v.length >= 2, 'Informe o modelo do veículo.'),
     model_year: requiredInt('o ano', 1950, 2100),
-    app_category: requiredText('a categoria no app', 80).refine((v) => v.length >= 2, 'Informe a categoria no app.'),
+    app_category: requiredText('a categoria ou o uso', 80).refine((v) => v.length >= 2, 'Informe a categoria ou o uso.'),
     fipe_value: requiredMoney('o valor FIPE', MAX_VALUE),
     fipe_code: optionalText(20),
     fipe_reference: optionalText(40),
@@ -76,6 +77,7 @@ export type SimulationInput = z.input<typeof simulationSchema>
 export type SimulationData = z.output<typeof simulationSchema>
 
 export const EMPTY_SIMULATION: SimulationInput = {
+  vehicle_type_id: '',
   vehicle_model: '',
   model_year: '',
   app_category: '',

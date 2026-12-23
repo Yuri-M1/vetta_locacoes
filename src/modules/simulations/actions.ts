@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/lib/auth/session'
 import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { FipeClient, FipeError, type FipeOption, type FipePrice } from '@/lib/integrations/fipe'
+import { FIPE_CATEGORIES, type FipeCategory } from '@/lib/labels'
 import { previewPayload, simulationSchema, type SimulationInput } from '@/schemas/simulations'
 import type { SimulationMetrics } from './types'
 
@@ -49,10 +50,11 @@ export async function previewSimulationAction(input: Partial<SimulationInput>): 
 
 // --- Tabela FIPE ------------------------------------------------------------------
 
-async function fipeCall<T>(fn: (client: FipeClient) => Promise<T>): Promise<ActionResult<T>> {
+async function fipeCall<T>(category: FipeCategory, fn: (client: FipeClient) => Promise<T>): Promise<ActionResult<T>> {
   await requirePermission('simulations.manage')
+  if (!(category in FIPE_CATEGORIES)) return { ok: false, error: 'Tabela FIPE inválida.' }
   try {
-    return { ok: true, data: await fn(new FipeClient()) }
+    return { ok: true, data: await fn(new FipeClient(undefined, undefined, undefined, category)) }
   } catch (e) {
     if (e instanceof FipeError) return { ok: false, error: e.message }
     console.error('[fipe]', e)
@@ -60,18 +62,18 @@ async function fipeCall<T>(fn: (client: FipeClient) => Promise<T>): Promise<Acti
   }
 }
 
-export async function fipeBrandsAction(): Promise<ActionResult<FipeOption[]>> {
-  return fipeCall((c) => c.brands())
+export async function fipeBrandsAction(category: FipeCategory): Promise<ActionResult<FipeOption[]>> {
+  return fipeCall(category, (c) => c.brands())
 }
 
-export async function fipeModelsAction(brand: string): Promise<ActionResult<FipeOption[]>> {
-  return fipeCall((c) => c.models(String(brand)))
+export async function fipeModelsAction(category: FipeCategory, brand: string): Promise<ActionResult<FipeOption[]>> {
+  return fipeCall(category, (c) => c.models(String(brand)))
 }
 
-export async function fipeYearsAction(brand: string, model: string): Promise<ActionResult<FipeOption[]>> {
-  return fipeCall((c) => c.years(String(brand), String(model)))
+export async function fipeYearsAction(category: FipeCategory, brand: string, model: string): Promise<ActionResult<FipeOption[]>> {
+  return fipeCall(category, (c) => c.years(String(brand), String(model)))
 }
 
-export async function fipePriceAction(brand: string, model: string, year: string): Promise<ActionResult<FipePrice>> {
-  return fipeCall((c) => c.price(String(brand), String(model), String(year)))
+export async function fipePriceAction(category: FipeCategory, brand: string, model: string, year: string): Promise<ActionResult<FipePrice>> {
+  return fipeCall(category, (c) => c.price(String(brand), String(model), String(year)))
 }

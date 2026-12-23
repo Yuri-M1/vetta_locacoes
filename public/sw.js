@@ -1,5 +1,5 @@
 /*
- * Service worker da Vetta Locações.
+ * Service worker do Rodatrampo.
  *
  * Regras (ver docs/arquitetura.md):
  * - Só guarda arquivos públicos e imutáveis: /_next/static (nomes com hash), ícones, logos
@@ -9,10 +9,10 @@
  * - Sem rede, uma navegação mostra /offline. Nenhuma ação é enfileirada para depois:
  *   reenviar pagamentos ou baixas automaticamente poderia duplicar lançamentos.
  */
-const VERSION = 'vetta-v1'
+const VERSION = 'rodatrampo-v1'
 const STATIC_CACHE = `${VERSION}-static`
 const OFFLINE_URL = '/offline'
-const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/brand/vetta-logo-claro.svg', '/brand/vetta-simbolo.svg']
+const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png', '/brand/rodatrampo-logo-escuro.svg', '/brand/rodatrampo-simbolo.svg']
 
 function isImmutableAsset(url) {
   return url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/')

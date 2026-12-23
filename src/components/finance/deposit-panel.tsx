@@ -25,7 +25,7 @@ export function DepositPanel({ rental, data, canManage, today }: {
     <div className="grid gap-4">
       <Card><CardContent>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-gold">Caução</h3>
+          <h3 className="text-sm font-semibold text-signal">Caução</h3>
           {canManage && (
             <DepositActions rentalId={rental.id} toReceive={n(s?.to_receive)} balance={n(s?.balance)} today={today}
               canReceive={rental.status !== 'cancelada'} defaultMethod={rental.payment_method} />

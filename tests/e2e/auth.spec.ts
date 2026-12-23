@@ -6,7 +6,7 @@ test.describe('autenticação', () => {
     await page.goto('/configuracoes')
     await expect(page).toHaveURL(/\/login\?next=%2Fconfiguracoes/)
     await expect(page.getByRole('heading', { name: 'Acesse sua conta' })).toBeVisible()
-    await expect(page.getByRole('img', { name: 'Vetta Global' })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'Rodatrampo' })).toBeVisible()
     await expectNoHorizontalOverflow(page)
   })
 

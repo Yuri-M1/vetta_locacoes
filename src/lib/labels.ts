@@ -2,7 +2,7 @@ import type { Database } from '@/types/database'
 
 type Enums = Database['public']['Enums']
 
-export type Tone = 'positive' | 'negative' | 'warning' | 'info' | 'neutral' | 'gold'
+export type Tone = 'positive' | 'negative' | 'warning' | 'info' | 'neutral' | 'signal'
 
 export const DRIVER_STATUS: Record<Enums['driver_status'], { label: string; tone: Tone }> = {
   ativo: { label: 'Ativo', tone: 'positive' },
@@ -13,7 +13,7 @@ export const DRIVER_STATUS: Record<Enums['driver_status'], { label: string; tone
 
 export const VEHICLE_STATUS: Record<Enums['vehicle_status'], { label: string; tone: Tone }> = {
   disponivel: { label: 'Disponível', tone: 'positive' },
-  locado: { label: 'Locado', tone: 'gold' },
+  locado: { label: 'Locado', tone: 'signal' },
   em_manutencao: { label: 'Em manutenção', tone: 'warning' },
   indisponivel: { label: 'Indisponível', tone: 'neutral' },
   vendido: { label: 'Vendido', tone: 'neutral' },
@@ -28,8 +28,27 @@ export const MARITAL_STATUS: Record<Enums['marital_status'], string> = {
   viuvo: 'Viúvo(a)',
 }
 
-export const DRIVER_APPS = { uber: 'Uber', '99': '99', indrive: 'inDrive', outros: 'Outros' } as const
+export const DRIVER_APPS = {
+  uber: 'Uber', '99': '99', indrive: 'inDrive', ifood: 'iFood', rappi: 'Rappi', lalamove: 'Lalamove', loggi: 'Loggi',
+  mercado_livre: 'Mercado Livre', outros: 'Outros',
+} as const
 export type DriverApp = keyof typeof DRIVER_APPS
+
+/** Categoria base de um tipo de veículo: escolhe o ícone e a tabela FIPE consultada. */
+export const VEHICLE_BASE_KINDS: Record<Enums['vehicle_base_kind'], string> = {
+  carro: 'Carro',
+  moto: 'Moto',
+  utilitario: 'Utilitário (van, furgão, picape)',
+  caminhao: 'Caminhão',
+}
+export type VehicleBaseKind = Enums['vehicle_base_kind']
+
+/** Tabela FIPE consultada para cada categoria base (vans e furgões ficam na tabela de carros). */
+export const FIPE_CATEGORIES = { cars: 'Carros e utilitários', motorcycles: 'Motos', trucks: 'Caminhões' } as const
+export type FipeCategory = keyof typeof FIPE_CATEGORIES
+export const FIPE_CATEGORY_BY_KIND: Record<VehicleBaseKind, FipeCategory> = {
+  carro: 'cars', utilitario: 'cars', moto: 'motorcycles', caminhao: 'trucks',
+}
 
 export const DRIVER_DOCUMENT_KINDS: Record<Enums['driver_document_kind'], string> = {
   foto_perfil: 'Foto de perfil',
@@ -103,7 +122,7 @@ export const TONE_CLASSES: Record<Tone, string> = {
   warning: 'bg-warning/15 text-warning ring-warning/30',
   info: 'bg-info/15 text-info ring-info/30',
   neutral: 'bg-secondary text-muted-foreground ring-border',
-  gold: 'bg-gold/15 text-gold ring-gold/30',
+  signal: 'bg-signal/15 text-signal ring-signal/30',
 }
 
 export const RENTAL_STATUS: Record<Enums['rental_status'], { label: string; tone: Tone }> = {
@@ -202,7 +221,7 @@ export const MESSAGE_STATUS: Record<Enums['message_status'], { label: string; to
   lida: { label: 'Lida', tone: 'positive' },
   falhou: { label: 'Falhou', tone: 'negative' },
   cancelada: { label: 'Cancelada', tone: 'neutral' },
-  recebida: { label: 'Recebida', tone: 'gold' },
+  recebida: { label: 'Recebida', tone: 'signal' },
 }
 
 export const MESSAGE_DISPATCH_STATUS: Record<Enums['message_dispatch_status'], { label: string; tone: Tone }> = {

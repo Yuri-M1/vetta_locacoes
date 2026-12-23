@@ -286,7 +286,7 @@ export function CompanyForm({ settings }: { settings: Settings }) {
       <div
         className={
           isDirty
-            ? 'sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 -mx-1 flex justify-end rounded-xl bg-vetta-navy/95 p-1 backdrop-blur lg:bottom-4'
+            ? 'sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 -mx-1 flex justify-end rounded-xl bg-asphalt/95 p-1 backdrop-blur lg:bottom-4'
             : 'flex justify-end'
         }
       >

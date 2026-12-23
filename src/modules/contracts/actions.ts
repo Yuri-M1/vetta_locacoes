@@ -82,7 +82,7 @@ export async function sendContractWhatsappAction(versionId: string): Promise<Act
   if (!doc || !bytes) return { ok: false, error: 'O arquivo do contrato não confere com o registro (integridade). Gere uma nova versão.' }
 
   const { data: company } = await supabase.from('company_settings').select('trade_name, legal_name').eq('id', 1).maybeSingle()
-  const companyName = company?.trade_name || company?.legal_name || 'Vetta Locações'
+  const companyName = company?.trade_name || company?.legal_name || 'locadora'
   const number = formatContractNumber(v.contract!.number)
   const firstName = (driver?.full_name ?? '').trim().split(/\s+/)[0] || 'motorista'
   const caption = [

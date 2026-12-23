@@ -7,6 +7,7 @@ const maxYear = () => new Date().getFullYear() + 1
 
 export const vehicleSchema = z
   .object({
+    vehicle_type_id: z.uuid({ message: 'Selecione o tipo de veículo.' }),
     brand: requiredText('a marca', 60),
     model: requiredText('o modelo', 80),
     version: optionalText(120),
@@ -54,7 +55,7 @@ export type VehicleInput = z.input<typeof vehicleSchema>
 export type VehicleData = z.output<typeof vehicleSchema>
 
 export const VEHICLE_STEPS = [
-  { title: 'Identificação', fields: ['brand', 'model', 'version', 'manufacture_year', 'model_year', 'color', 'plate', 'renavam', 'chassis', 'fuel', 'engine', 'odometer_km'] },
+  { title: 'Identificação', fields: ['vehicle_type_id', 'brand', 'model', 'version', 'manufacture_year', 'model_year', 'color', 'plate', 'renavam', 'chassis', 'fuel', 'engine', 'odometer_km'] },
   { title: 'Documentação', fields: ['licensing_due_date', 'ipva_due_date', 'has_insurance', 'insurer', 'insurance_policy_number', 'insurance_due_date'] },
   { title: 'Aquisição e situação', fields: ['acquisition_date', 'acquisition_value', 'acquisition_type', 'acquisition_notes', 'status', 'notes'] },
 ] as const satisfies readonly { title: string; fields: readonly (keyof VehicleInput)[] }[]

@@ -25,7 +25,7 @@ type FieldDef = { label: string; example: string }
 
 /** Campos disponíveis no modelo. Chaves fora desta lista são recusadas ao salvar o modelo. */
 export const CONTRACT_FIELDS = {
-  'locador.razao_social': { label: 'Razão social (ou nome completo) da locadora', example: 'Vetta Locações de Veículos Ltda.' },
+  'locador.razao_social': { label: 'Razão social (ou nome completo) da locadora', example: 'Locadora Exemplo Ltda.' },
   'locador.qualificacao': {
     label: 'Qualificação da locadora com endereço (CNPJ ou CPF, conforme o cadastro)',
     example: 'pessoa jurídica de direito privado, inscrita no CNPJ sob o nº 12.345.678/0001-95, com sede em Av. Paulista, 1000, Bela Vista, São Paulo/SP, CEP 01310-100',
@@ -46,6 +46,7 @@ export const CONTRACT_FIELDS = {
   'locatario.endereco': { label: 'Endereço do motorista', example: 'Rua das Flores, 50, Centro, São Paulo/SP, CEP 01001-000' },
   'locatario.telefone': { label: 'Telefone do motorista', example: '(11) 98888-7777' },
   'locatario.email': { label: 'E-mail do motorista', example: 'joao@email.com' },
+  'veiculo.tipo': { label: 'Tipo de veículo (passeio, moto, utilitário…)', example: 'moto' },
   'veiculo.descricao': { label: 'Marca, modelo e versão', example: 'Fiat Argo Drive 1.0' },
   'veiculo.ano': { label: 'Ano de fabricação/modelo', example: '2024/2025' },
   'veiculo.cor': { label: 'Cor', example: 'Branco' },

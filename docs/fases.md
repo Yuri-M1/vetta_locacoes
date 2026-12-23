@@ -745,3 +745,42 @@ mantida, renegociação preservada, semanal → mensal, troca de motorista, recu
 unitários 157, E2E `editar-locacao.spec.ts` (gerente edita valor, término, multa e juros pelo
 celular e pelo computador; operador não edita); suíte E2E completa: 84 passaram e 4 pulados de
 propósito. Migrações aplicadas na nuvem em 23/12/2026 (acesso anônimo recusado, conferido pela API).
+
+## Rodatrampo: nova marca e tipos de veículo — 23/12/2026
+
+O sistema passa a se chamar **Rodatrampo** (domínio `rodatrampo.com`), slogan **"Toda roda no
+controle."**, e deixa de ser só para carros de passeio: a frota inclui motos e utilitários de entrega.
+A **Vetta Locações** (CNPJ 41.221.432/0001-00) é a desenvolvedora e detém os direitos autorais.
+
+- **Identidade visual** (`docs/marca/README.md`, `scripts/gerar-marca.mjs`): símbolo de roda em
+  movimento, logotipo "rodatrampo" (Archivo ExtraBold, "roda" em amarelo sinal), paleta asfalto
+  (`#0E1217`) e sinal (`#F5B82E`); tokens renomeados para `--rt-*` e classes `text-signal`,
+  `bg-asphalt`… Ícones do PWA, favicon, logo dos PDFs e e-mails, manifesto, títulos e service worker
+  (cache `rodatrampo-v1`) atualizados. Textos que citavam a Vetta como locadora passaram a falar
+  da "empresa"/"locadora" (os dados do locador continuam em Configurações > Empresa).
+- **Crédito da desenvolvedora**: "Rodatrampo é um sistema desenvolvido pela Vetta Locações (CNPJ
+  41.221.432/0001-00), que detém todos os direitos autorais." no rodapé do menu lateral, no menu
+  "Mais" do celular e nas telas de acesso.
+- **Tipos de veículo** (migração `20270103000100_tipos_veiculo.sql`): tabela `vehicle_types`
+  configurável em **Configurações > Tipos de veículo** (administrador e gerente; equipe consulta),
+  com os tipos iniciais Veículo de passeio, Moto e Veículo utilitário e uma categoria base (carro,
+  moto, utilitário, caminhão) que define o ícone e a tabela FIPE. Desativar mantém o histórico.
+  Veículos e simulações têm tipo obrigatório (padrão: o primeiro tipo ativo; os existentes viraram
+  "Veículo de passeio"). Cadastro do veículo com o tipo no primeiro passo e exemplos conforme o
+  tipo; lista com filtro por tipo e ícone; detalhe com o tipo. Variável `{{veiculo.tipo}}` nos
+  modelos de contrato.
+- **Simulações por tipo**: tipo de veículo no formulário (a busca FIPE consulta a tabela de carros e
+  utilitários, motos ou caminhões conforme o tipo), filtro por tipo e quadro **Comparação por tipo de
+  veículo** com as médias calculadas no banco (visão `rental_simulation_type_summary`).
+- **Entregas**: aplicativos iFood, Rappi, Lalamove, Loggi e Mercado Livre no cadastro do motorista;
+  categoria de manutenção "Kit relação" (motos).
+
+Pendências para o usuário: os modelos de contrato vigentes falam em "transporte remunerado de
+passageiros" e proíbem "transporte de cargas" — para motos e utilitários de entrega é preciso uma
+versão do modelo com essa finalidade (revisão jurídica). O domínio precisa ser ligado ao Worker
+(`docs/implantacao.md`, "Domínio rodatrampo.com").
+
+Verificação: pgTAP 532 (novo `15_tipos_veiculo.test.sql`, 26 testes), unitários 163 (novo
+`marca.test.ts`), E2E `tipos-veiculo.spec.ts` (marca e crédito, tipo novo pelo gerente, moto pelo
+operador com filtro, simulações por tipo e FIPE de motos, celular e computador).
+

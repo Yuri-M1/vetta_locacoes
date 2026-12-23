@@ -50,7 +50,7 @@ export function HistoryTimeline({ entries }: { entries: HistoryEntry[] }) {
     <ol className="relative grid gap-4 border-l border-border pl-5">
       {entries.map((e, i) => (
         <li key={`${e.occurred_at}-${i}`} className="relative">
-          <span className="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full bg-gold ring-4 ring-background" aria-hidden />
+          <span className="absolute top-1.5 -left-[1.6rem] size-2.5 rounded-full bg-signal ring-4 ring-background" aria-hidden />
           <p className="text-sm">{describe(e)}</p>
           <p className="text-xs text-muted-foreground">{formatDateTime(e.occurred_at)} · {e.actor_name}</p>
         </li>

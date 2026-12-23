@@ -17,14 +17,15 @@ import { NativeSelect } from '@/components/forms/native-select'
 import { SubmitButton } from '@/components/forms/submit-button'
 import { applyFieldErrors } from '@/lib/forms'
 import { maskMoneyInput, parseBRL, toMoneyInput } from '@/lib/br/money'
-import { SIMULATION_COST_FREQUENCIES } from '@/lib/labels'
+import { FIPE_CATEGORY_BY_KIND, SIMULATION_COST_FREQUENCIES } from '@/lib/labels'
+import type { VehicleTypeOption } from '@/modules/vehicle-types/types'
 import { simulationSchema, type SimulationData, type SimulationInput } from '@/schemas/simulations'
 import { previewSimulationAction, saveSimulationAction } from './actions'
 import { FipeLookup } from './fipe-lookup'
 import { SIMULATION_ASSUMPTIONS, SimulationStatement, SimulationStats } from './simulation-summary'
 import type { SimulationMetrics } from './types'
 
-type Props = { simulationId?: string; defaults: SimulationInput }
+type Props = { simulationId?: string; defaults: SimulationInput; types: VehicleTypeOption[] }
 
 type MoneyKey = 'ipva_annual' | 'licensing_annual' | 'insurance_annual' | 'tracker_annual' | 'oil_annual' | 'suspension_annual' | 'tires_annual'
 
@@ -40,8 +41,16 @@ const MAINTENANCE: { key: MoneyKey; label: string; hint?: string }[] = [
   { key: 'tires_annual', label: 'Pneus (por ano)', hint: 'Estimativa do gasto em um ano.' },
 ]
 
-/** Simulação de locação: dados do carro, despesas e aluguel, com o resultado calculado no banco a cada alteração. */
-export function SimulationForm({ simulationId, defaults }: Props) {
+/** Exemplos conforme a categoria base do tipo escolhido. */
+const EXAMPLES = {
+  carro: { model: 'Toyota Corolla XEi 2.0', use: 'Ex.: Uber Black, Comfort, 99 Pop.' },
+  moto: { model: 'Honda CG 160 Fan', use: 'Ex.: iFood, Uber Moto, Lalamove.' },
+  utilitario: { model: 'Fiat Fiorino Endurance 1.4', use: 'Ex.: Mercado Livre, Lalamove, Loggi.' },
+  caminhao: { model: 'Hyundai HR 2.5 TCI', use: 'Ex.: entregas e fretes.' },
+} as const
+
+/** Simulação de locação: dados do veículo, despesas e aluguel, com o resultado calculado no banco a cada alteração. */
+export function SimulationForm({ simulationId, defaults, types }: Props) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const form = useForm<SimulationInput, unknown, SimulationData>({ resolver: zodResolver(simulationSchema), defaultValues: defaults, mode: 'onBlur' })
@@ -53,6 +62,9 @@ export function SimulationForm({ simulationId, defaults }: Props) {
   const [calculating, setCalculating] = useState(false)
   const seq = useRef(0)
   const editing = Boolean(simulationId)
+  const baseKind = types.find((t) => t.id === values.vehicle_type_id)?.base_kind ?? 'carro'
+  const ex = EXAMPLES[baseKind]
+  const fipeCategory = FIPE_CATEGORY_BY_KIND[baseKind]
 
   // Prévia: cálculo oficial no banco, 400 ms depois da última digitação.
   const snapshot = JSON.stringify(values)
@@ -99,17 +111,23 @@ export function SimulationForm({ simulationId, defaults }: Props) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="grid min-w-0 gap-4">
-        <FormSection title="Carro" description="Modelo, ano e valores de compra. O valor FIPE pode ser buscado na internet.">
-          <FormField id="vehicle_model" label="Modelo do carro" required error={err('vehicle_model')} className="sm:col-span-2">
-            <Input maxLength={150} placeholder="Ex.: Toyota Corolla XEi 2.0" {...register('vehicle_model')} />
+        <FormSection title="Veículo" description="Tipo, modelo, ano e valores de compra. O valor FIPE pode ser buscado na internet.">
+          <FormField id="vehicle_type_id" label="Tipo de veículo" required error={err('vehicle_type_id')} className="sm:col-span-2">
+            <NativeSelect {...register('vehicle_type_id')}>
+              <option value="">Selecione</option>
+              {types.map((t) => <option key={t.id} value={t.id}>{t.name}{t.active ? '' : ' (inativo)'}</option>)}
+            </NativeSelect>
+          </FormField>
+          <FormField id="vehicle_model" label="Modelo do veículo" required error={err('vehicle_model')} className="sm:col-span-2">
+            <Input maxLength={150} placeholder={`Ex.: ${ex.model}`} {...register('vehicle_model')} />
           </FormField>
           <FormField id="model_year" label="Ano (modelo)" required error={err('model_year')}>
             <Input inputMode="numeric" maxLength={4} placeholder="Ex.: 2023" {...register('model_year')} />
           </FormField>
-          <FormField id="app_category" label="Categoria no app" required error={err('app_category')} hint="Ex.: Uber Black, Comfort, 99 Pop.">
+          <FormField id="app_category" label="Categoria no app ou uso" required error={err('app_category')} hint={ex.use}>
             <Input maxLength={80} {...register('app_category')} />
           </FormField>
-          <FipeLookup typedModel={values.vehicle_model ?? ''} typedYear={values.model_year ?? ''}
+          <FipeLookup key={fipeCategory} category={fipeCategory} typedModel={values.vehicle_model ?? ''} typedYear={values.model_year ?? ''}
             onApply={(s) => {
               const opts = { shouldDirty: true, shouldValidate: true }
               setValue('vehicle_model', s.vehicle_model, opts)
@@ -186,11 +204,11 @@ export function SimulationForm({ simulationId, defaults }: Props) {
             <MaskedInput mask={maskMoneyInput} inputMode="decimal" placeholder="0,00" {...register('weekly_rent')} />
           </FormField>
           <FormField id="idle_days_month" label="Dias parados por mês" required error={err('idle_days_month')}
-            hint="Margem para os períodos em que o carro fica sem locação.">
+            hint="Margem para os períodos em que o veículo fica sem locação.">
             <Input inputMode="decimal" maxLength={4} {...register('idle_days_month')} />
           </FormField>
           <FormField id="benchmark_rate" label="Aplicação de comparação (% ao mês)" required error={err('benchmark_rate')}
-            hint="Ex.: CDB a 1% ao mês. O resultado mostra se o carro rende mais ou menos que ela.">
+            hint="Ex.: CDB a 1% ao mês. O resultado mostra se o veículo rende mais ou menos que ela.">
             <Input inputMode="decimal" maxLength={5} {...register('benchmark_rate')} />
           </FormField>
           <FormField id="notes" label="Observações" error={err('notes')} className="sm:col-span-2">

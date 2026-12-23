@@ -102,12 +102,12 @@ export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
       <CardHeader>
         <CardTitle className="text-base font-semibold">Logotipo do locador</CardTitle>
         <CardDescription>
-          Opcional. Usado nos e-mails de convite e de redefinição de senha enviados aos usuários. Sem arquivo enviado, vale o logotipo oficial da Vetta. SVG é convertido para PNG, porque os leitores de e-mail não exibem SVG.
+          Opcional. Usado nos e-mails de convite e de redefinição de senha enviados aos usuários. Sem arquivo enviado, vale o logotipo do Rodatrampo. SVG é convertido para PNG, porque os leitores de e-mail não exibem SVG.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="flex h-24 w-full items-center justify-center rounded-lg bg-white p-3 sm:w-56">
-          <img src={preview ?? '/brand/vetta-logo-claro.svg'} alt="Logotipo atual" className="max-h-full max-w-full object-contain" />
+          <img src={preview ?? '/brand/rodatrampo-logo-claro.svg'} alt="Logotipo atual" className="max-h-full max-w-full object-contain" />
         </div>
         <div className="flex flex-wrap gap-2">
           <input

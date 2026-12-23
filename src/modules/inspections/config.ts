@@ -16,7 +16,7 @@ export const INSPECTION_KINDS: Record<InspectionKind, string> = {
   devolucao: 'Devolução',
 }
 
-export const INSPECTION_STATUS: Record<InspectionStatus, { label: string; tone: 'neutral' | 'positive' | 'negative' | 'warning' | 'info' | 'gold' }> = {
+export const INSPECTION_STATUS: Record<InspectionStatus, { label: string; tone: 'neutral' | 'positive' | 'negative' | 'warning' | 'info' | 'signal' }> = {
   rascunho: { label: 'Em andamento', tone: 'warning' },
   concluida: { label: 'Concluída', tone: 'positive' },
   cancelada: { label: 'Cancelada', tone: 'neutral' },

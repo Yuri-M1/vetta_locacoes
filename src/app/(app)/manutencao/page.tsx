@@ -96,7 +96,7 @@ export default async function MaintenancePage({ searchParams }: PageProps<'/manu
 
       {byCategory.length > 0 && (
         <Card className="mb-4"><CardContent>
-          <h2 className="mb-2 text-sm font-semibold text-gold">Custos por categoria no período</h2>
+          <h2 className="mb-2 text-sm font-semibold text-signal">Custos por categoria no período</h2>
           {byCategory.map((c) => (
             <AmountRow key={`${c.category_id}-${c.kind}`} label={`${c.category_name} · ${MAINTENANCE_KINDS[c.kind]} (${c.records})`} value={formatBRL(c.total)} />
           ))}

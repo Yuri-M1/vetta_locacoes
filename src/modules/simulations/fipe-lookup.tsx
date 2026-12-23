@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/forms/native-select'
 import { formatBRL } from '@/lib/br/money'
 import type { FipeOption, FipePrice } from '@/lib/integrations/fipe'
+import { FIPE_CATEGORIES, type FipeCategory } from '@/lib/labels'
 import { fipeBrandsAction, fipeModelsAction, fipePriceAction, fipeYearsAction } from './actions'
 import { matchesAllWords, splitBrandQuery } from './format'
 
@@ -15,8 +16,16 @@ export type FipeSelection = { vehicle_model: string; model_year: string; fipe_va
 
 const MAX_OPTIONS = 300
 
-/** Busca do valor na tabela FIPE: marca → modelo → ano. Parte do modelo e do ano já digitados. */
-export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: string; typedYear: string; onApply: (s: FipeSelection) => void }) {
+/**
+ * Busca do valor na tabela FIPE: marca → modelo → ano. Parte do modelo e do ano já digitados.
+ * A tabela (carros, motos ou caminhões) vem do tipo de veículo; troque a `key` para recomeçar.
+ */
+export function FipeLookup({ category, typedModel, typedYear, onApply }: {
+  category: FipeCategory
+  typedModel: string
+  typedYear: string
+  onApply: (s: FipeSelection) => void
+}) {
   const [open, setOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [brands, setBrands] = useState<FipeOption[]>([])
@@ -52,7 +61,7 @@ export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: str
     setPrice(null)
     setFilter(query)
     if (code) {
-      run(() => fipeModelsAction(code), (list: FipeOption[]) => {
+      run(() => fipeModelsAction(category, code), (list: FipeOption[]) => {
         setModels(list)
         pickSingle(list, query, code)
       })
@@ -72,7 +81,7 @@ export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: str
     setYear('')
     setPrice(null)
     if (code) {
-      run(() => fipeYearsAction(brandCode, code), (list: FipeOption[]) => {
+      run(() => fipeYearsAction(category, brandCode, code), (list: FipeOption[]) => {
         setYears(list)
         const match = typedYear && list.find((y) => y.name.startsWith(typedYear))
         if (match) loadPrice(code, match.code, brandCode)
@@ -83,14 +92,14 @@ export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: str
   function loadPrice(modelCode: string, code: string, brandCode = brand) {
     setYear(code)
     setPrice(null)
-    if (code) run(() => fipePriceAction(brandCode, modelCode, code), setPrice)
+    if (code) run(() => fipePriceAction(category, brandCode, modelCode, code), setPrice)
   }
 
   // Ao abrir: carrega as marcas e reconhece a marca digitada no modelo ("Toyota Corolla" → Toyota).
   function openPanel() {
     setOpen(true)
     if (brands.length) return
-    run(() => fipeBrandsAction(), (list: FipeOption[]) => {
+    run(() => fipeBrandsAction(category), (list: FipeOption[]) => {
       setBrands(list)
       const guess = splitBrandQuery(typedModel, list)
       if (guess.brand) loadModels(guess.brand, guess.query)
@@ -117,7 +126,7 @@ export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: str
         <Button type="button" variant="outline" onClick={openPanel}>
           <Search aria-hidden /> Buscar valor na tabela FIPE
         </Button>
-        <p className="mt-1.5 text-xs text-muted-foreground">Consulta a tabela FIPE na internet a partir do modelo e do ano. Também é possível digitar o valor.</p>
+        <p className="mt-1.5 text-xs text-muted-foreground">Consulta a tabela FIPE de {FIPE_CATEGORIES[category].toLowerCase()} na internet a partir do modelo e do ano. Também é possível digitar o valor.</p>
       </div>
     )
   }
@@ -125,7 +134,7 @@ export function FipeLookup({ typedModel, typedYear, onApply }: { typedModel: str
   return (
     <section aria-label="Busca na tabela FIPE" className="grid gap-3 rounded-xl bg-secondary/40 p-4 ring-1 ring-foreground/10 sm:col-span-2">
       <header className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Tabela FIPE</h3>
+        <h3 className="text-sm font-semibold">Tabela FIPE · {FIPE_CATEGORIES[category]}</h3>
         <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)} aria-label="Fechar a busca na tabela FIPE"><X aria-hidden /></Button>
       </header>
       <div className="grid gap-3 sm:grid-cols-2">

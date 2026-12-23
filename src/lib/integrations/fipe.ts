@@ -1,12 +1,13 @@
 import 'server-only'
 import { parseBRL } from '@/lib/br/money'
+import { FIPE_CATEGORIES, type FipeCategory } from '@/lib/labels'
 
 /**
- * Consulta à tabela FIPE (carros) pela API pública fipe.parallelum.com.br (espelho da tabela oficial
+ * Consulta à tabela FIPE (carros e utilitários, motos ou caminhões) pela API pública fipe.parallelum.com.br (espelho da tabela oficial
  * da Fundação Instituto de Pesquisas Econômicas). Sem chave: 500 consultas por dia por IP; com
  * FIPE_API_TOKEN (gratuito no site) o limite aumenta. Só dados públicos de veículos trafegam aqui.
  */
-const BASE_URL = 'https://fipe.parallelum.com.br/api/v2/cars'
+const BASE_URL = 'https://fipe.parallelum.com.br/api/v2'
 const TIMEOUT_MS = 10_000
 const LIST_TTL_MS = 6 * 60 * 60 * 1000
 const PRICE_TTL_MS = 60 * 60 * 1000
@@ -30,7 +31,7 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
 const BRAND_OR_MODEL = /^\d{1,6}$/
 const YEAR = /^\d{4,5}-\d{1,2}$/
-/** A FIPE usa o ano-modelo 32000 para carros zero quilômetro. */
+/** A FIPE usa o ano-modelo 32000 para veículos zero quilômetro. */
 const ZERO_KM_YEAR = 32000
 
 const cache = new Map<string, { expires: number; value: unknown }>()
@@ -40,9 +41,13 @@ export class FipeClient {
     private readonly token: string | undefined = process.env.FIPE_API_TOKEN || undefined,
     private readonly fetchImpl: FetchLike = fetch,
     private readonly now: () => number = Date.now,
-  ) {}
+    private readonly category: FipeCategory = 'cars',
+  ) {
+    if (!(category in FIPE_CATEGORIES)) throw new FipeError('Tabela FIPE inválida.')
+  }
 
-  private async get<T>(path: string, ttl: number): Promise<T> {
+  private async get<T>(relative: string, ttl: number): Promise<T> {
+    const path = `/${this.category}${relative}`
     const hit = cache.get(path)
     if (hit && hit.expires > this.now()) return hit.value as T
     let res: Response

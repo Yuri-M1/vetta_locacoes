@@ -87,7 +87,7 @@ export function NewInspectionForm({ rentals, initialRental }: { rentals: RentalO
             const allowed = kinds.includes(k)
             return (
               <button key={k} type="button" disabled={!allowed} aria-pressed={effectiveKind === k} onClick={() => setKind(k)}
-                className="min-h-11 rounded-lg px-3 text-sm ring-1 ring-input transition-colors aria-pressed:bg-gold aria-pressed:font-semibold aria-pressed:text-background aria-pressed:ring-gold disabled:opacity-40">
+                className="min-h-11 rounded-lg px-3 text-sm ring-1 ring-input transition-colors aria-pressed:bg-signal aria-pressed:font-semibold aria-pressed:text-background aria-pressed:ring-signal disabled:opacity-40">
                 {k === 'entrega' ? 'Entrega' : 'Devolução'}
               </button>
             )

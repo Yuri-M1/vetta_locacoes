@@ -105,7 +105,7 @@ describe('Cadastro de motorista', () => {
 })
 
 const vehicle: VehicleInput = {
-  brand: 'Chevrolet', model: 'Onix', version: '1.0 Turbo', manufacture_year: '2023', model_year: '2024', color: 'Prata',
+  vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10', brand: 'Chevrolet', model: 'Onix', version: '1.0 Turbo', manufacture_year: '2023', model_year: '2024', color: 'Prata',
   plate: 'bra-2e19', renavam: '01234567897', chassis: '9bwzzz377vt004251', fuel: 'flex', engine: '', odometer_km: '38.500',
   licensing_due_date: '', ipva_due_date: '', has_insurance: false, insurer: '', insurance_policy_number: '',
   insurance_due_date: '', acquisition_date: '', acquisition_value: '85.900,00', acquisition_type: 'financiado',
@@ -120,6 +120,11 @@ describe('Cadastro de veículo', () => {
     expect(r.odometer_km).toBe(38500)
     expect(r.acquisition_value).toBe(85900)
     expect(r.manufacture_year).toBe(2023)
+  })
+  it('exige o tipo de veículo', () => {
+    const r = vehicleSchema.safeParse({ ...vehicle, vehicle_type_id: '' })
+    expect(r.success).toBe(false)
+    expect(r.error?.issues[0]).toMatchObject({ path: ['vehicle_type_id'], message: 'Selecione o tipo de veículo.' })
   })
   it('aceita Renavam e chassi em branco', () => {
     const r = vehicleSchema.parse({ ...vehicle, renavam: '', chassis: '', odometer_km: '' })

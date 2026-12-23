@@ -12,7 +12,7 @@ export function FinanceSnapshot({ s, title, reportHref, scope }: { s: FinanceSum
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card><CardContent>
-        <h3 className="mb-2 text-sm font-semibold text-gold">{title} · competência</h3>
+        <h3 className="mb-2 text-sm font-semibold text-signal">{title} · competência</h3>
         <AmountRow label="Receita de locação" value={formatBRL(c.revenue)} />
         {scope === 'vehicle' && <AmountRow label="Manutenção" value={neg(c.maintenance)} />}
         {scope === 'vehicle' && <AmountRow label="Resultado operacional de locação" value={formatBRL(c.rental_result)} strong />}
@@ -22,7 +22,7 @@ export function FinanceSnapshot({ s, title, reportHref, scope }: { s: FinanceSum
         {scope === 'driver' && <AmountRow label="Inadimplência" value={`${String(s.receivables.default_rate).replace('.', ',')}%`} />}
       </CardContent></Card>
       <Card><CardContent>
-        <h3 className="mb-2 text-sm font-semibold text-gold">Caixa e cobrança</h3>
+        <h3 className="mb-2 text-sm font-semibold text-signal">Caixa e cobrança</h3>
         <AmountRow label="Recebido" value={formatBRL(s.cash.received)} />
         {scope === 'vehicle' && <AmountRow label="Manutenções pagas" value={neg(s.cash.maintenance_paid)} />}
         {scope === 'vehicle' && <AmountRow label="Despesas pagas" value={neg(s.cash.expenses_paid)} />}
@@ -32,7 +32,7 @@ export function FinanceSnapshot({ s, title, reportHref, scope }: { s: FinanceSum
         {(s.deposits.received > 0 || s.deposits.retained > 0) && (
           <AmountRow label="Cauções recebidas (fora do resultado)" value={formatBRL(s.deposits.received)} muted />
         )}
-        {reportHref && <Link href={reportHref} className="mt-3 inline-block text-sm text-gold hover:underline">Abrir relatório detalhado</Link>}
+        {reportHref && <Link href={reportHref} className="mt-3 inline-block text-sm text-signal hover:underline">Abrir relatório detalhado</Link>}
       </CardContent></Card>
     </div>
   )

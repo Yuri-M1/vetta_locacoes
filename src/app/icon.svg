@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 255 255" role="img" aria-label="Vetta">
-  <defs><linearGradient id="vg" x1="0" y1="0" x2="190" y2="195" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#EFC889"/>
-      <stop offset="0.55" stop-color="#C89A58"/>
-      <stop offset="1" stop-color="#A8763A"/>
-    </linearGradient></defs>
-  <rect width="255" height="255" fill="#0A1522"/><g transform="translate(32.5 30)"><path d="M0 17L43 17L86 143L112 64L169 38L111 195L60 195Z" fill="url(#vg)"/><path d="M148 0L190 0L181.3 23.6L130.8 46.6Z" fill="url(#vg)"/></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 148" role="img" aria-label="Rodatrampo"><rect width="148" height="148" rx="28" fill="#0E1217"/><g transform="translate(14 24)"><path d="M34 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0ZM47 50a27 27 0 1 0 54 0a27 27 0 1 0 -54 0Z" fill="#F5B82E" fill-rule="evenodd"/><path d="M71.5 43.5L71.5 21L76.5 21L76.5 43.5ZM79.41 45.61L100.81 38.66L102.35 43.42L80.95 50.37ZM79.84 53.79L93.07 71.99L89.02 74.93L75.8 56.73ZM72.2 56.73L58.98 74.93L54.93 71.99L68.16 53.79ZM67.05 50.37L45.65 43.42L47.19 38.66L68.59 45.61Z" fill="#F5B82E"/><path d="M65.5 50a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0Z" fill="#F5B82E"/><path d="M10 28H24a4 4 0 0 1 0 8H10a4 4 0 0 1 0 -8ZM4 46H24a4 4 0 0 1 0 8H4a4 4 0 0 1 0 -8ZM16 64H24a4 4 0 0 1 0 8H16a4 4 0 0 1 0 -8Z" fill="#F5B82E"/></g></svg>

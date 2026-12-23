@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { LogOut, Menu, UserRound } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { DeveloperCredit } from '@/components/common/developer-credit'
 import { cn } from '@/lib/utils'
 import { isActivePath } from './nav-items'
 import { NAV_ICONS, type ClientNavItem } from './nav-icon'
@@ -20,7 +21,7 @@ export function BottomNav({ items }: { items: ClientNavItem[] }) {
     <>
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-vetta-navy/95 pb-safe backdrop-blur supports-[backdrop-filter]:bg-vetta-navy/85 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-asphalt/95 pb-safe backdrop-blur supports-[backdrop-filter]:bg-asphalt/85 lg:hidden"
       >
         <ul className="mx-auto flex h-(--bottom-nav-height) max-w-xl items-stretch">
           {primary.map((item) => {
@@ -33,7 +34,7 @@ export function BottomNav({ items }: { items: ClientNavItem[] }) {
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'flex h-full flex-col items-center justify-center gap-1 text-[0.68rem] font-medium text-muted-foreground transition-colors',
-                    active && 'text-gold',
+                    active && 'text-signal',
                   )}
                 >
                   <Icon className="size-[1.35rem]" aria-hidden strokeWidth={active ? 2.25 : 1.75} />
@@ -50,7 +51,7 @@ export function BottomNav({ items }: { items: ClientNavItem[] }) {
               aria-expanded={open}
               className={cn(
                 'flex h-full w-full flex-col items-center justify-center gap-1 text-[0.68rem] font-medium text-muted-foreground',
-                moreActive && 'text-gold',
+                moreActive && 'text-signal',
               )}
             >
               <Menu className="size-[1.35rem]" aria-hidden strokeWidth={moreActive ? 2.25 : 1.75} />
@@ -77,10 +78,10 @@ export function BottomNav({ items }: { items: ClientNavItem[] }) {
                     onClick={() => setOpen(false)}
                     className={cn(
                       'flex aspect-square flex-col items-center justify-center gap-2 rounded-xl bg-secondary text-xs font-medium',
-                      active && 'text-gold ring-1 ring-gold/50',
+                      active && 'text-signal ring-1 ring-signal/50',
                     )}
                   >
-                    <Icon className="size-6 text-gold" aria-hidden />
+                    <Icon className="size-6 text-signal" aria-hidden />
                     {item.label}
                   </Link>
                 </li>
@@ -96,6 +97,7 @@ export function BottomNav({ items }: { items: ClientNavItem[] }) {
                 <LogOut className="size-5" aria-hidden /> Sair
               </button>
             </form>
+            <DeveloperCredit className="px-3 pt-3" />
           </div>
         </SheetContent>
       </Sheet>

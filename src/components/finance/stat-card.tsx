@@ -6,7 +6,7 @@ const TONES = {
   positive: 'text-positive',
   negative: 'text-negative',
   warning: 'text-warning',
-  gold: 'text-gold',
+  signal: 'text-signal',
 } as const
 
 /** Indicador numérico (valor já formatado). */

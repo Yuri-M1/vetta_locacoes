@@ -33,9 +33,9 @@ export function DriverProfilePhoto({ driverId, name, photoUrl }: { driverId: str
 
   return (
     <span className="relative shrink-0">
-      <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-secondary ring-1 ring-gold/40">
+      <span className="flex size-16 items-center justify-center overflow-hidden rounded-full bg-secondary ring-1 ring-signal/40">
         {photoUrl ? <img src={photoUrl} alt={`Foto de ${name}`} className="size-full object-cover" /> : (
-          <span className="font-heading text-lg text-gold">{initials(name)}</span>
+          <span className="font-heading text-lg text-signal">{initials(name)}</span>
         )}
       </span>
       <button

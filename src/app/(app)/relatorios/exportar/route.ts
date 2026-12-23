@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     p_context: { format, from: filters.period.from, to: filters.period.to, rows: dataset.rows.length },
   })
 
-  const name = `vetta-${filters.type}-${filters.period.from}-a-${filters.period.to}.${format}`
+  const name = `rodatrampo-${filters.type}-${filters.period.from}-a-${filters.period.to}.${format}`
   return new Response(new Uint8Array(body), {
     headers: {
       'Content-Type': format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',

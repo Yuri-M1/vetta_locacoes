@@ -129,8 +129,8 @@ export function DriverForm({ driverId, defaults }: { driverId?: string; defaults
               <FormField id="cnh_expiry_date" label="Validade" required error={err('cnh_expiry_date')}>
                 <Input type="date" {...register('cnh_expiry_date')} />
               </FormField>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end rounded-lg border border-border px-3 has-checked:border-gold">
-                <input type="checkbox" className="size-5 accent-[var(--vetta-gold)]" {...register('cnh_ear')} />
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 self-end rounded-lg border border-border px-3 has-checked:border-signal">
+                <input type="checkbox" className="size-5 accent-[var(--rt-signal)]" {...register('cnh_ear')} />
                 <span className="text-sm">CNH com EAR (exerce atividade remunerada)</span>
               </label>
             </>
@@ -142,8 +142,8 @@ export function DriverForm({ driverId, defaults }: { driverId?: string; defaults
                 <legend className="mb-1.5 text-sm">Aplicativos utilizados</legend>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {Object.entries(DRIVER_APPS).map(([v, l]) => (
-                    <label key={v} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-gold">
-                      <input type="checkbox" value={v} className="size-5 accent-[var(--vetta-gold)]" {...register('apps')} />
+                    <label key={v} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-signal">
+                      <input type="checkbox" value={v} className="size-5 accent-[var(--rt-signal)]" {...register('apps')} />
                       <span className="text-sm">{l}</span>
                     </label>
                   ))}

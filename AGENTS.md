@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Projeto Vetta Locações
+## Projeto Rodatrampo (desenvolvido pela Vetta Locações)
 
 - Idioma do produto: pt-BR (moeda BRL, datas DD/MM/AAAA, fuso America/Sao_Paulo).
 - Leia `docs/arquitetura.md` e `docs/seguranca-lgpd.md` antes de criar módulos.

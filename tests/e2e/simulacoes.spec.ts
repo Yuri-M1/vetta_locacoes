@@ -21,9 +21,9 @@ test.describe('simulações de locação', () => {
     await expect(page).toHaveURL(/\/simulacoes\/nova$/)
 
     // Exemplo de referência (o mesmo dos testes do banco): lucro de R$ 2.403,57 por mês e payback no 42º mês.
-    await page.getByLabel('Modelo do carro').fill(MODEL)
+    await page.getByLabel('Modelo do veículo').fill(MODEL)
     await page.getByLabel('Ano (modelo)').fill('2023')
-    await page.getByLabel('Categoria no app').fill('Uber Comfort')
+    await page.getByLabel('Categoria no app ou uso').fill('Uber Comfort')
     await fillMoney(page, 'Valor FIPE (R$)', '110.000,00')
     await fillMoney(page, 'Valor real de compra (R$)', '100.000,00')
     await expect(page.getByText('9,1% abaixo da FIPE.')).toBeVisible()
@@ -66,9 +66,9 @@ test.describe('simulações de locação', () => {
     // Duplica com aluguel menor: rende menos que a aplicação a 1% a.m.
     await page.getByRole('link', { name: 'Duplicar' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Nova simulação (cópia)' })).toBeVisible()
-    await expect(page.getByLabel('Modelo do carro')).toHaveValue(MODEL)
+    await expect(page.getByLabel('Modelo do veículo')).toHaveValue(MODEL)
     await expect(page.getByLabel('Percentual (%)')).toHaveValue('10')
-    await page.getByLabel('Modelo do carro').fill(`${MODEL} barato`)
+    await page.getByLabel('Modelo do veículo').fill(`${MODEL} barato`)
     await fillMoney(page, 'Aluguel semanal (R$)', '500,00')
     await page.getByRole('button', { name: 'Salvar simulação' }).click()
     await expect(page).toHaveURL(/\/simulacoes\/[0-9a-f-]{36}$/)
@@ -104,7 +104,7 @@ test.describe('simulações de locação', () => {
     await login(page, USERS.admin)
     await page.goto('/simulacoes/nova')
     await page.getByRole('button', { name: 'Salvar simulação' }).click()
-    await expect(page.getByText('Informe o modelo do carro.')).toBeVisible()
+    await expect(page.getByText('Informe o modelo do veículo.')).toBeVisible()
     await expect(page.getByText('Informe o valor de compra.')).toBeVisible()
     await expect(page.getByText('Informe o aluguel semanal.')).toBeVisible()
     await expect(page).toHaveURL(/\/simulacoes\/nova$/)

@@ -13,6 +13,8 @@ import { formatPlate } from '@/lib/br/vehicle'
 import { VEHICLE_STATUS } from '@/lib/labels'
 import { firstParam } from '@/lib/search'
 import { listVehicles, PAGE_SIZE, VEHICLE_FILTERS } from '@/modules/vehicles/queries'
+import { vehicleTypeOptions } from '@/modules/vehicle-types/queries'
+import { VehicleTypeIcon } from '@/components/common/vehicle-type-icon'
 
 export const metadata: Metadata = { title: 'Veículos' }
 
@@ -23,9 +25,10 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
   const sp = await searchParams
   const q = firstParam(sp.q)
   const filter = firstParam(sp.situacao)
+  const type = firstParam(sp.tipo)
   const page = parsePage(sp.pagina)
-  const { vehicles, total, today, alertDays } = await listVehicles({ q, filter, page })
-  const filtered = Boolean(q || filter)
+  const [{ vehicles, total, today, alertDays }, types] = await Promise.all([listVehicles({ q, filter, type, page }), vehicleTypeOptions()])
+  const filtered = Boolean(q || filter || type)
 
   const docBadges = (v: (typeof vehicles)[number]) => (
     <>
@@ -43,6 +46,11 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
         actions={<Button asChild><Link href="/veiculos/novo"><Plus /> Novo veículo</Link></Button>}
       />
       <ListToolbar placeholder="Buscar por placa, marca ou modelo" filters={[...VEHICLE_FILTERS]} />
+      {types.length > 1 && (
+        <div className="-mt-1">
+          <ListToolbar placeholder="Tipo de veículo" filterParam="tipo" searchable={false} allLabel="Todos os tipos" filters={types.map((t) => ({ value: t.id, label: t.name }))} />
+        </div>
+      )}
 
       {vehicles.length === 0 ? (
         <EmptyState
@@ -57,6 +65,9 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
             {vehicles.map((v) => (
               <li key={v.id}>
                 <Link href={`/veiculos/${v.id}`} className="flex items-center gap-3 rounded-xl bg-card p-4 shadow-card ring-1 ring-foreground/10 active:bg-secondary">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary" title={v.vehicle_types?.name}>
+                    <VehicleTypeIcon kind={v.vehicle_types?.base_kind} className="size-5 text-signal" aria-label={v.vehicle_types?.name ?? 'Veículo'} />
+                  </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <p className="truncate font-semibold">{v.brand} {v.model}</p>
@@ -79,6 +90,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
                 <tr>
                   <th className="px-4 py-3 font-medium">Placa</th>
                   <th className="px-4 py-3 font-medium">Veículo</th>
+                  <th className="px-4 py-3 font-medium">Tipo</th>
                   <th className="px-4 py-3 text-right font-medium">Km</th>
                   <th className="px-4 py-3 font-medium">Documentação</th>
                   <th className="px-4 py-3 font-medium">Situação</th>
@@ -88,11 +100,14 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
                 {vehicles.map((v) => (
                   <tr key={v.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/60">
                     <td className="px-4 py-3 font-mono font-semibold">
-                      <Link href={`/veiculos/${v.id}`} className="hover:text-gold">{formatPlate(v.plate)}</Link>
+                      <Link href={`/veiculos/${v.id}`} className="hover:text-signal">{formatPlate(v.plate)}</Link>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/veiculos/${v.id}`} className="font-semibold hover:text-gold">{v.brand} {v.model}</Link>
+                      <Link href={`/veiculos/${v.id}`} className="font-semibold hover:text-signal">{v.brand} {v.model}</Link>
                       <p className="text-xs text-muted-foreground">{[v.version, v.model_year, v.color].filter(Boolean).join(' · ')}</p>
+                    </td>
+                    <td className="px-4 py-3 text-xs">
+                      <span className="inline-flex items-center gap-1.5"><VehicleTypeIcon kind={v.vehicle_types?.base_kind} className="size-4 text-muted-foreground" aria-hidden />{v.vehicle_types?.name}</span>
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-xs">{km.format(v.odometer_km)}</td>
                     <td className="px-4 py-3"><div className="flex flex-wrap gap-1">{docBadges(v)}</div></td>
@@ -102,7 +117,7 @@ export default async function VehiclesPage({ searchParams }: PageProps<'/veiculo
               </tbody>
             </table>
           </div>
-          <Pagination page={page} pageSize={PAGE_SIZE} total={total} basePath="/veiculos" params={{ q, situacao: filter }} />
+          <Pagination page={page} pageSize={PAGE_SIZE} total={total} basePath="/veiculos" params={{ q, situacao: filter, tipo: type }} />
         </>
       )}
     </>

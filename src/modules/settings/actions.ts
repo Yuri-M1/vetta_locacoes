@@ -41,5 +41,5 @@ export async function setCompanyLogoAction(path: string | null): Promise<ActionR
     await supabase.storage.from('branding').remove([current.logo_path])
   }
   revalidatePath('/configuracoes/empresa')
-  return { ok: true, message: path ? 'Logotipo atualizado.' : 'Logotipo removido. Os documentos usarão o logotipo padrão da Vetta.' }
+  return { ok: true, message: path ? 'Logotipo atualizado.' : 'Logotipo removido. Os documentos usarão o logotipo padrão do Rodatrampo.' }
 }

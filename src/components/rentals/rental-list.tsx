@@ -57,10 +57,10 @@ export function RentalList({ rentals, hide }: { rentals: RentalListItem[]; hide?
             {rentals.map((r) => (
               <tr key={r.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/60">
                 <td className="px-4 py-3 font-mono font-semibold">
-                  <Link href={`/locacoes/${r.id}`} className="hover:text-gold">{formatRentalNumber(r.number)}</Link>
+                  <Link href={`/locacoes/${r.id}`} className="hover:text-signal">{formatRentalNumber(r.number)}</Link>
                 </td>
                 {hide !== 'driver' && (
-                  <td className="px-4 py-3"><Link href={`/locacoes/${r.id}`} className="font-semibold hover:text-gold">{r.driver.full_name}</Link></td>
+                  <td className="px-4 py-3"><Link href={`/locacoes/${r.id}`} className="font-semibold hover:text-signal">{r.driver.full_name}</Link></td>
                 )}
                 {hide !== 'vehicle' && (
                   <td className="px-4 py-3">

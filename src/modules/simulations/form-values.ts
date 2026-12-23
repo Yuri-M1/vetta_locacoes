@@ -7,6 +7,7 @@ import type { Simulation, SimulationOtherCost } from './types'
 export function simulationToInput(s: Simulation & { costs: SimulationOtherCost[] }, copy = false): SimulationInput {
   return {
     ...EMPTY_SIMULATION,
+    vehicle_type_id: s.vehicle_type_id,
     vehicle_model: s.vehicle_model,
     model_year: String(s.model_year),
     app_category: s.app_category,

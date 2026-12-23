@@ -14,14 +14,23 @@ import { StepForm } from '@/components/forms/step-form'
 import { applyFieldErrors } from '@/lib/forms'
 import { maskMoneyInput } from '@/lib/br/money'
 import { maskPlate } from '@/lib/br/vehicle'
-import { ACQUISITION_TYPES, FUEL_TYPES, VEHICLE_STATUS } from '@/lib/labels'
+import { ACQUISITION_TYPES, FUEL_TYPES, VEHICLE_STATUS, type VehicleBaseKind } from '@/lib/labels'
+import type { VehicleTypeOption } from '@/modules/vehicle-types/types'
 import { VEHICLE_STEPS, vehicleSchema, type VehicleData, type VehicleInput } from '@/schemas/vehicles'
 import { createVehicleAction, updateVehicleAction } from './actions'
 
 /** Situações escolhidas à mão. "Locado" é definido apenas pelas locações (Fase 3). */
+/** Exemplos dos campos conforme a categoria base do tipo escolhido. */
+const EXAMPLES: Record<VehicleBaseKind, { brand: string; model: string; version: string; engine: string }> = {
+  carro: { brand: 'Chevrolet', model: 'Onix', version: '1.0 Turbo LT', engine: '1.0 turbo' },
+  moto: { brand: 'Honda', model: 'CG 160', version: 'Fan', engine: '160 cc' },
+  utilitario: { brand: 'Fiat', model: 'Fiorino', version: 'Endurance 1.4', engine: '1.4' },
+  caminhao: { brand: 'Hyundai', model: 'HR', version: '2.5 TCI', engine: '2.5 diesel' },
+}
+
 const MANUAL_STATUS = (Object.keys(VEHICLE_STATUS) as (keyof typeof VEHICLE_STATUS)[]).filter((s) => s !== 'locado')
 
-export function VehicleForm({ vehicleId, defaults }: { vehicleId?: string; defaults: VehicleInput }) {
+export function VehicleForm({ vehicleId, defaults, types }: { vehicleId?: string; defaults: VehicleInput; types: VehicleTypeOption[] }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const form = useForm<VehicleInput, unknown, VehicleData>({ resolver: zodResolver(vehicleSchema), defaultValues: defaults, mode: 'onTouched' })
@@ -29,6 +38,8 @@ export function VehicleForm({ vehicleId, defaults }: { vehicleId?: string; defau
   const err = (k: keyof VehicleInput) => errors[k]?.message as string | undefined
   const hasInsurance = useWatch({ control: form.control, name: 'has_insurance' })
   const isRented = defaults.status === 'locado'
+  const typeId = useWatch({ control: form.control, name: 'vehicle_type_id' })
+  const ex = EXAMPLES[types.find((t) => t.id === typeId)?.base_kind ?? 'carro']
 
   function submit() {
     startTransition(async () => {
@@ -51,14 +62,21 @@ export function VehicleForm({ vehicleId, defaults }: { vehicleId?: string; defau
         <>
           {step === 0 && (
             <>
+              <FormField id="vehicle_type_id" label="Tipo de veículo" required error={err('vehicle_type_id')} className="sm:col-span-2"
+                hint="Os tipos são definidos em Configurações > Tipos de veículo.">
+                <NativeSelect {...register('vehicle_type_id')}>
+                  <option value="">Selecione</option>
+                  {types.map((t) => <option key={t.id} value={t.id}>{t.name}{t.active ? '' : ' (inativo)'}</option>)}
+                </NativeSelect>
+              </FormField>
               <FormField id="brand" label="Marca" required error={err('brand')}>
-                <Input autoCapitalize="words" placeholder="Ex.: Chevrolet" {...register('brand')} />
+                <Input autoCapitalize="words" placeholder={`Ex.: ${ex.brand}`} {...register('brand')} />
               </FormField>
               <FormField id="model" label="Modelo" required error={err('model')}>
-                <Input autoCapitalize="words" placeholder="Ex.: Onix" {...register('model')} />
+                <Input autoCapitalize="words" placeholder={`Ex.: ${ex.model}`} {...register('model')} />
               </FormField>
               <FormField id="version" label="Versão" error={err('version')} className="sm:col-span-2">
-                <Input placeholder="Ex.: 1.0 Turbo LT" {...register('version')} />
+                <Input placeholder={`Ex.: ${ex.version}`} {...register('version')} />
               </FormField>
               <FormField id="manufacture_year" label="Ano de fabricação" required error={err('manufacture_year')}>
                 <Input inputMode="numeric" maxLength={4} {...register('manufacture_year')} />
@@ -84,7 +102,7 @@ export function VehicleForm({ vehicleId, defaults }: { vehicleId?: string; defau
                 </NativeSelect>
               </FormField>
               <FormField id="engine" label="Motorização" error={err('engine')}>
-                <Input placeholder="Ex.: 1.0 turbo" {...register('engine')} />
+                <Input placeholder={`Ex.: ${ex.engine}`} {...register('engine')} />
               </FormField>
               <FormField id="odometer_km" label="Quilometragem atual (km)" error={err('odometer_km')}>
                 <Input inputMode="numeric" placeholder="0" {...register('odometer_km')} />
@@ -100,8 +118,8 @@ export function VehicleForm({ vehicleId, defaults }: { vehicleId?: string; defau
               <FormField id="ipva_due_date" label="Vencimento do IPVA" error={err('ipva_due_date')}>
                 <Input type="date" {...register('ipva_due_date')} />
               </FormField>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-gold sm:col-span-2">
-                <input type="checkbox" className="size-5 accent-[var(--vetta-gold)]" {...register('has_insurance')} />
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 has-checked:border-signal sm:col-span-2">
+                <input type="checkbox" className="size-5 accent-[var(--rt-signal)]" {...register('has_insurance')} />
                 <span className="text-sm">Veículo possui seguro</span>
               </label>
               {hasInsurance && (

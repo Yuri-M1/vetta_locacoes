@@ -6,7 +6,7 @@ test.describe('configurações', () => {
     await login(page, USERS.admin)
     await gotoReady(page, '/configuracoes/empresa')
 
-    await page.getByLabel(/Razão social/).fill('Vetta Global Tecnologia Ltda (DEMO)')
+    await page.getByLabel(/Razão social/).fill('Frota Exemplo Locações Ltda (DEMO)')
     await page.getByLabel(/^CNPJ/).fill('11222333000182')
     await page.getByLabel(/^CNPJ/).blur()
     await expect(page.getByText('CNPJ inválido.')).toBeVisible()
@@ -24,7 +24,7 @@ test.describe('configurações', () => {
     await expect(page.getByText('Dados da empresa salvos.')).toBeVisible()
 
     await page.reload()
-    await expect(page.getByLabel(/Razão social/)).toHaveValue('Vetta Global Tecnologia Ltda (DEMO)')
+    await expect(page.getByLabel(/Razão social/)).toHaveValue('Frota Exemplo Locações Ltda (DEMO)')
     await expect(page.getByLabel(/^CNPJ/)).toHaveValue('12.ABC.345/01DE-35')
     await expect(page.getByLabel('Telefone')).toHaveValue('(11) 98765-4321')
     await expect(page.getByLabel('Multa por atraso (%)')).toHaveValue('2,50')

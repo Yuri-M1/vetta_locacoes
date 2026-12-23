@@ -9,7 +9,7 @@ export async function documentMeta(generatedBy: string) {
   const supabase = await createClient()
   const { data } = await supabase.from('company_settings').select('trade_name, legal_name').eq('id', 1).maybeSingle()
   return {
-    company: data?.trade_name || data?.legal_name || 'Vetta Locações',
+    company: data?.trade_name || data?.legal_name || 'Locadora',
     generatedAt: format(TZDate.tz(TIMEZONE), "dd/MM/yyyy 'às' HH:mm"),
     generatedBy,
   }

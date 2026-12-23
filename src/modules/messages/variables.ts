@@ -6,7 +6,7 @@ export const MESSAGE_VARIABLES = {
   livre: { label: 'Texto livre (escrito em cada disparo)', example: 'texto do disparo' },
   'motorista.nome': { label: 'Nome completo do motorista', example: 'Ana Souza Lima' },
   'motorista.primeiro_nome': { label: 'Primeiro nome do motorista', example: 'Ana' },
-  'empresa.nome': { label: 'Nome da empresa', example: 'Vetta Locações' },
+  'empresa.nome': { label: 'Nome da empresa', example: 'Locadora Exemplo' },
   'locacao.numero': { label: 'Número da locação em andamento', example: 'LOC-000012' },
   'veiculo.placa': { label: 'Placa do veículo locado', example: 'ABC1D23' },
   'parcela.proximo_vencimento': { label: 'Vencimento da próxima parcela', example: '05/01/2027' },

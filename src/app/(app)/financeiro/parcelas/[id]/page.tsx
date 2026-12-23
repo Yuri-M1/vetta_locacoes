@@ -62,7 +62,7 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <Card><CardContent>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-gold">Valores</h2>
+            <h2 className="text-sm font-semibold text-signal">Valores</h2>
             <StatusBadge {...RECEIVABLE_SITUATION[sit]} />
           </div>
           {(Number(r.fee_amount) > 0 || Number(r.discount_amount) > 0) && (
@@ -82,12 +82,12 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
           {r.status === 'cancelado' && <p className="mt-2 text-xs text-muted-foreground">Cancelada{r.canceled_reason ? `: ${r.canceled_reason}` : '.'}</p>}
         </CardContent></Card>
         <Card><CardContent>
-          <h2 className="mb-3 text-sm font-semibold text-gold">Referência</h2>
+          <h2 className="mb-3 text-sm font-semibold text-signal">Referência</h2>
           <DetailList items={[
-            { label: 'Motorista', value: <Link href={`/motoristas/${driver.id}`} className="text-gold hover:underline">{driver.full_name}</Link> },
+            { label: 'Motorista', value: <Link href={`/motoristas/${driver.id}`} className="text-signal hover:underline">{driver.full_name}</Link> },
             { label: 'CPF', value: formatCpf(driver.cpf), mono: true },
             { label: 'Veículo', value: <Link href={`/veiculos/${vehicle.id}`} className="hover:underline"><span className="font-mono">{formatPlate(vehicle.plate)}</span> · {vehicle.brand} {vehicle.model}</Link> },
-            { label: 'Locação', value: <Link href={`/locacoes/${rental.id}?aba=cobrancas`} className="font-mono text-gold hover:underline">{formatRentalNumber(rental.number)}</Link> },
+            { label: 'Locação', value: <Link href={`/locacoes/${rental.id}?aba=cobrancas`} className="font-mono text-signal hover:underline">{formatRentalNumber(rental.number)}</Link> },
             ...(r.period_start && r.period_end ? [{ label: 'Período', value: `${formatDate(r.period_start)} a ${formatDate(r.period_end)}` }] : []),
             ...(r.description ? [{ label: 'Descrição', value: r.description, wide: true }] : []),
             { label: 'Multa por atraso', value: pct(rental.late_fine_percent) },
@@ -121,7 +121,7 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
                     {p.notes && <p className="mt-1 text-xs text-muted-foreground">{p.notes}</p>}
                   </div>
                   <div className="flex items-center gap-1">
-                    <Link href={`/financeiro/recebimentos/${p.id}`} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-gold hover:bg-secondary">
+                    <Link href={`/financeiro/recebimentos/${p.id}`} className="inline-flex h-8 items-center gap-1 rounded-md px-2 text-sm text-signal hover:bg-secondary">
                       <FileText className="size-4" aria-hidden /> Recibo
                     </Link>
                     {canManage && !p.reversed_at && <ReverseButton kind="payment" id={p.id} label={`recebimento nº ${p.receipt_number}`} />}

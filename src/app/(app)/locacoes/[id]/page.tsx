@@ -77,7 +77,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
   const resumo = (
     <div className="grid gap-4">
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Período e valores</h3>
+        <h3 className="text-sm font-semibold text-signal">Período e valores</h3>
         <DetailList items={[
           { label: 'Início', value: formatDate(r.start_date) },
           { label: 'Término previsto', value: formatDate(r.expected_end_date) },
@@ -94,7 +94,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Condições</h3>
+        <h3 className="text-sm font-semibold text-signal">Condições</h3>
         <DetailList items={[
           { label: 'Multa por atraso', value: r.late_fine_percent === null ? 'Não contratada' : `${String(r.late_fine_percent).replace('.', ',')}%` },
           { label: 'Juros de mora', value: r.late_interest_percent === null ? 'Não contratados' : `${String(r.late_interest_percent).replace('.', ',')}% ao mês` },
@@ -178,10 +178,10 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
       {(segments ?? []).map((s) => (
         <li key={s.id} className="rounded-xl bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10">
           <div className="flex items-center justify-between gap-2">
-            <Link href={`/veiculos/${s.vehicle_id}`} className="font-semibold hover:text-gold">
+            <Link href={`/veiculos/${s.vehicle_id}`} className="font-semibold hover:text-signal">
               {s.vehicle?.brand} {s.vehicle?.model} · <span className="font-mono">{formatPlate(s.vehicle?.plate)}</span>
             </Link>
-            {s.end_date === null && <StatusBadge label="Em uso" tone="gold" />}
+            {s.end_date === null && <StatusBadge label="Em uso" tone="signal" />}
           </div>
           <p className="text-xs text-muted-foreground">
             {formatDate(s.start_date)} a {s.end_date ? formatDate(s.end_date) : 'hoje'} · entrega {km(s.odometer_start)}
@@ -234,7 +234,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
           {inspections.map((i) => (
             <li key={i.id}>
               <Link href={`/vistorias/${i.id}`} className={`flex items-center gap-3 rounded-xl bg-card px-4 py-3 shadow-card ring-1 ring-foreground/10 hover:bg-secondary/50 ${i.status === 'cancelada' ? 'opacity-60' : ''}`}>
-                <ClipboardCheck className="size-5 shrink-0 text-gold" aria-hidden />
+                <ClipboardCheck className="size-5 shrink-0 text-signal" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-medium">{INSPECTION_KINDS[i.kind]} · <span className="font-mono">{formatInspectionNumber(i.number)}</span></span>
                   <span className="block truncate text-xs text-muted-foreground">
@@ -257,7 +257,7 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
     <ol className="grid gap-3 border-l border-border pl-4">
       {(events ?? []).map((e) => (
         <li key={e.id} className="relative">
-          <span className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-gold" aria-hidden />
+          <span className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-signal" aria-hidden />
           <p className="text-sm">{e.description}</p>
           <p className="text-xs text-muted-foreground">{formatDateTime(e.occurred_at)} · {e.actor?.full_name ?? 'Sistema'}</p>
         </li>
@@ -270,22 +270,22 @@ export default async function RentalPage({ params, searchParams }: PageProps<'/l
       <Card className="mb-5">
         <CardContent className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">Locação · {formatRentalNumber(r.number)}</p>
+            <p className="font-mono text-[0.68rem] tracking-[0.25em] text-signal uppercase">Locação · {formatRentalNumber(r.number)}</p>
             <h1 className="text-xl leading-tight">{rentLabel(r)}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <StatusBadge {...RENTAL_STATUS[r.status]} />
               {overdue.length > 0 && <StatusBadge label={`${overdue.length} vencida${overdue.length === 1 ? '' : 's'}`} tone="negative" />}
             </div>
             <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-              <Link href={`/motoristas/${r.driver.id}`} className="flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-2 hover:text-gold">
-                <UserRound className="size-4 shrink-0 text-gold" aria-hidden />
+              <Link href={`/motoristas/${r.driver.id}`} className="flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-2 hover:text-signal">
+                <UserRound className="size-4 shrink-0 text-signal" aria-hidden />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{r.driver.full_name}</span>
                   <span className="block font-mono text-xs text-muted-foreground">{formatCpf(r.driver.cpf)}</span>
                 </span>
               </Link>
-              <Link href={`/veiculos/${r.vehicle.id}`} className="flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-2 hover:text-gold">
-                <Car className="size-4 shrink-0 text-gold" aria-hidden />
+              <Link href={`/veiculos/${r.vehicle.id}`} className="flex items-center gap-2 rounded-lg bg-secondary/60 px-3 py-2 hover:text-signal">
+                <Car className="size-4 shrink-0 text-signal" aria-hidden />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{r.vehicle.brand} {r.vehicle.model}</span>
                   <span className="block font-mono text-xs text-muted-foreground">{formatPlate(r.vehicle.plate)} · {VEHICLE_STATUS[r.vehicle.status].label}</span>

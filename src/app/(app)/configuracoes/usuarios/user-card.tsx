@@ -54,7 +54,7 @@ export function UserCard({ user, isSelf }: { user: User; isSelf: boolean }) {
 
         {isSelf ? (
           <p className="text-sm">
-            <span className="font-mono text-xs tracking-widest text-gold uppercase">{ROLE_LABELS[user.role]}</span>
+            <span className="font-mono text-xs tracking-widest text-signal uppercase">{ROLE_LABELS[user.role]}</span>
           </p>
         ) : (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

@@ -20,7 +20,7 @@ const RENTAL_COLUMNS = `id, number, status, contract_kind, start_date, expected_
   driver:drivers(full_name, cpf, rg, rg_issuer, marital_status, email, mobile_phone, whatsapp, cnh_number, cnh_category,
     cnh_expiry_date, address_street, address_number, address_complement, address_district, address_city, address_state, address_zip),
   vehicle:vehicles(brand, model, version, color, fuel, plate, renavam, chassis, manufacture_year, model_year, has_insurance,
-    insurer, insurance_policy_number)`
+    insurer, insurance_policy_number, vehicle_type:vehicle_types(name))`
 
 const COMPANY_COLUMNS = `person_type, legal_name, cnpj, cpf, rg, rg_issuer, nationality, marital_status, profession, phone, whatsapp, email, address_street, address_number, address_complement,
   address_district, address_city, address_state, address_zip, contract_jurisdiction, grace_days, pix_key, pix_key_type,

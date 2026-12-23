@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Acesso restrito' }
 export default function NoPermissionPage() {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
-      <Lock className="size-10 text-gold" aria-hidden />
+      <Lock className="size-10 text-signal" aria-hidden />
       <div>
         <h1 className="text-xl">Acesso restrito</h1>
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">

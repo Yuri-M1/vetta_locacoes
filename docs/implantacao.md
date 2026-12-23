@@ -73,10 +73,21 @@ Cloudflare). O script `scripts/deploy-cloudflare.mjs`:
 Se usar a publicação manual para ativar o WhatsApp ou trocar uma chave, edite `.env.nuvem` e rode
 `pnpm deploy:cloudflare` de novo. Mantenha as variáveis públicas do build automático em sincronia.
 
-### Ao trocar para um domínio próprio
-1. Cloudflare > Workers & Pages > vetta-locacoes > Settings > Domains & Routes > *Add custom domain*.
-2. Atualize `NEXT_PUBLIC_SITE_URL` no Workers Builds e em `.env.nuvem` e faça uma nova publicação.
-3. Atualize Site URL e Redirect URLs no Supabase (seção 1, passo 4).
+### Domínio rodatrampo.com
+O nome do Worker continua `vetta-locacoes` (renomear criaria outro Worker e quebraria a publicação
+automática); o domínio é só um endereço a mais.
+1. Adicione a zona **rodatrampo.com** à conta do Cloudflare (Websites > Add a domain) e troque os
+   nameservers no registro do domínio.
+2. Cloudflare > Workers & Pages > vetta-locacoes > Settings > Domains & Routes > *Add custom domain*:
+   `rodatrampo.com` (e, se quiser, `www.rodatrampo.com`).
+3. Atualize `NEXT_PUBLIC_SITE_URL=https://rodatrampo.com` no Workers Builds e em `.env.nuvem` e
+   faça uma nova publicação (o valor é embutido no build).
+4. Supabase > Authentication > URL Configuration: **Site URL** `https://rodatrampo.com` e
+   **Redirect URLs** `https://rodatrampo.com/**` (mantenha o endereço `workers.dev` até a troca terminar).
+5. WhatsApp: na Meta, troque a URL do webhook para `https://rodatrampo.com/integracoes/whatsapp/webhook`;
+   rode `scripts/configurar-mensageria.mjs` de novo com a URL nova (o agendador do banco chama
+   `/integracoes/mensagens/processar`). O endereço `workers.dev` continua respondendo enquanto não
+   for desligado, então nada para durante a troca.
 
 ### Observações
 - **Plano:** a conta está no Workers Free (10 ms de CPU por requisição, 100 mil requisições/dia).
@@ -102,8 +113,8 @@ equipe registra a entrega manual.
 3. Em *WhatsApp > API Setup*, copie o **Phone number ID** → `WHATSAPP_PHONE_NUMBER_ID`.
 4. Crie e envie para aprovação um **modelo de mensagem** (categoria *Utilidade*, idioma
    Português (BR)) com **cabeçalho do tipo Documento** e corpo com duas variáveis, por exemplo:
-   "Olá, {{1}}! Segue o contrato {{2}} da sua locação com a Vetta. Para assinar, acesse
-   assinador.iti.br com sua conta gov.br (prata ou ouro), assine o PDF e devolva por aqui. A Vetta
+   "Olá, {{1}}! Segue o contrato {{2}} da sua locação com a locadora. Para assinar, acesse
+   assinador.iti.br com sua conta gov.br (prata ou ouro), assine o PDF e devolva por aqui. A locadora
    nunca pede sua senha gov.br." Aprovado, informe o nome em `WHATSAPP_CONTRACT_TEMPLATE`.
    Sem modelo, o sistema envia o documento com legenda, que a Meta só entrega se o motorista
    tiver falado com a empresa nas últimas 24 horas.

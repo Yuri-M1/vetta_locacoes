@@ -45,6 +45,7 @@ const source = (): ContractSource => ({
   vehicle: {
     brand: 'Fiat', model: 'Argo', version: 'Drive 1.0', color: 'Branco', fuel: 'flex', plate: 'ABC1D23', renavam: '01234567890',
     chassis: null, manufacture_year: 2024, model_year: 2025, has_insurance: true, insurer: 'Seguradora X', insurance_policy_number: '987',
+    vehicle_type: { name: 'Veículo de passeio' },
   },
   company: {
     person_type: 'pj', cpf: null, rg: null, rg_issuer: null, nationality: null, marital_status: null, profession: null,
@@ -124,6 +125,7 @@ describe('valores do contrato', () => {
     expect(v['locatario.rg']).toBe('RG nº 123456789 (SSP/SP)')
     expect(v['locatario.email']).toBe('não informado')
     expect(v['veiculo.descricao']).toBe('Fiat Argo Drive 1.0')
+    expect(v['veiculo.tipo']).toBe('veículo de passeio')
     expect(v['veiculo.chassi']).toBe('não informado')
     expect(v['locacao.numero']).toBe('LOC-000012')
     expect(v['locacao.prazo']).toBe('28 (vinte e oito) dias')

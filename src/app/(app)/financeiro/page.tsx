@@ -45,7 +45,7 @@ export default async function FinancePage({ searchParams }: PageProps<'/financei
 
       <div className="mb-5 grid gap-4 lg:grid-cols-2">
         <Card><CardContent>
-          <h2 className="mb-2 text-sm font-semibold text-gold">Competência</h2>
+          <h2 className="mb-2 text-sm font-semibold text-signal">Competência</h2>
           <AmountRow label="Aluguéis devidos" value={formatBRL(c.rent)} />
           {c.km_excess > 0 && <AmountRow label="Km excedente" value={formatBRL(c.km_excess)} />}
           {c.surcharges > 0 && <AmountRow label="Juros e multas" value={formatBRL(c.surcharges)} />}
@@ -56,7 +56,7 @@ export default async function FinancePage({ searchParams }: PageProps<'/financei
           <AmountRow label="Resultado operacional geral" value={formatBRL(c.result)} strong />
         </CardContent></Card>
         <Card><CardContent>
-          <h2 className="mb-2 text-sm font-semibold text-gold">Caixa</h2>
+          <h2 className="mb-2 text-sm font-semibold text-signal">Caixa</h2>
           <AmountRow label="Valores recebidos" value={formatBRL(s.cash.received)} />
           <AmountRow label="Manutenções pagas" value={neg(s.cash.maintenance_paid)} />
           <AmountRow label="Despesas pagas" value={neg(s.cash.expenses_paid)} />
@@ -71,14 +71,14 @@ export default async function FinancePage({ searchParams }: PageProps<'/financei
       <section className="mb-5">
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold">Parcelas vencidas</h2>
-          {overdue.total > 0 && <Link href="/financeiro/receber?situacao=vencidas" className="text-sm text-gold hover:underline">Ver todas ({overdue.total})</Link>}
+          {overdue.total > 0 && <Link href="/financeiro/receber?situacao=vencidas" className="text-sm text-signal hover:underline">Ver todas ({overdue.total})</Link>}
         </div>
         {overdue.items.length ? <ReceivableList items={overdue.items.slice(0, 8)} today={today} /> : <p className="text-sm text-muted-foreground">Nenhuma parcela vencida.</p>}
       </section>
       <section>
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold">A vencer nos próximos 7 dias</h2>
-          {upcoming.total > 0 && <Link href="/financeiro/receber?situacao=a_vencer" className="text-sm text-gold hover:underline">Ver todas ({upcoming.total})</Link>}
+          {upcoming.total > 0 && <Link href="/financeiro/receber?situacao=a_vencer" className="text-sm text-signal hover:underline">Ver todas ({upcoming.total})</Link>}
         </div>
         {upcoming.items.length ? <ReceivableList items={upcoming.items.slice(0, 8)} today={today} /> : <p className="text-sm text-muted-foreground">Nenhuma parcela a vencer nos próximos 7 dias.</p>}
       </section>

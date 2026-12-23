@@ -51,7 +51,7 @@ export function SchedulePreview(params: Params) {
   return (
     <section className="grid gap-3 rounded-xl border border-border p-4 sm:col-span-2" aria-live="polite" aria-label="Prévia das parcelas">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gold">Parcelas previstas</h3>
+        <h3 className="text-sm font-semibold text-signal">Parcelas previstas</h3>
         {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Calculando" />}
       </div>
       {message && <p className="text-sm text-muted-foreground">{message}</p>}
@@ -80,7 +80,7 @@ export function SchedulePreview(params: Params) {
             ))}
           </ul>
           {rows.length > 6 && (
-            <button type="button" className="justify-self-start text-sm text-gold hover:underline" onClick={() => setShowAll((s) => !s)}>
+            <button type="button" className="justify-self-start text-sm text-signal hover:underline" onClick={() => setShowAll((s) => !s)}>
               {showAll ? 'Mostrar resumo' : 'Ver todas as parcelas'}
             </button>
           )}

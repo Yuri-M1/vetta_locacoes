@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('server-only', () => ({}))
 
 import { clearFipeCache, FipeClient, FipeError } from '@/lib/integrations/fipe'
+import { FIPE_CATEGORY_BY_KIND } from '@/lib/labels'
 import { durationLabel, formatPercent, matchesAllWords, paybackLabel, splitBrandQuery, toDecimalInput } from '@/modules/simulations/format'
 import { simulationToInput } from '@/modules/simulations/form-values'
 import type { Simulation } from '@/modules/simulations/types'
@@ -10,6 +11,7 @@ import { EMPTY_SIMULATION, previewPayload, simulationSchema, type SimulationInpu
 
 const valid: SimulationInput = {
   ...EMPTY_SIMULATION,
+  vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10',
   vehicle_model: 'Toyota Corolla XEi',
   model_year: '2023',
   app_category: 'Uber Comfort',
@@ -82,7 +84,7 @@ describe('formulário da simulação de locação', () => {
       id: 'x', number: 3, vehicle_model: 'Onix', model_year: 2022, app_category: 'Uber X', fipe_value: 80000, fipe_code: '001-1',
       fipe_reference: 'dezembro de 2026', purchase_price: 75000, ipva_annual: 3000, licensing_annual: 150, insurance_annual: 0,
       tracker_annual: 0, oil_annual: 0, suspension_annual: 0, tires_annual: 0, other_costs: [], weekly_rent: 700, idle_days_month: 2.5,
-      benchmark_rate: 1, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '',
+      benchmark_rate: 1, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '', vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10',
     } as Simulation
     const input = simulationToInput({ ...saved, costs: [{ label: 'Fundo', amount: 7.5, frequency: 'percentual' }] })
     expect(input).toMatchObject({ model_year: '2022', fipe_value: '80.000,00', idle_days_month: '2,5', benchmark_rate: '1,00', notes: 'nota' })
@@ -149,6 +151,16 @@ describe('tabela FIPE', () => {
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit]
     expect(url).toBe('https://fipe.parallelum.com.br/api/v2/cars/brands/59/models/5940/years/2011-3')
     expect((init.headers as Record<string, string>)['X-Subscription-Token']).toBeUndefined()
+  })
+
+  it('consulta a tabela de motos ou de caminhões conforme o tipo de veículo', async () => {
+    const fetchImpl = vi.fn(async () => json([{ code: '80', name: 'Honda' }]))
+    await new FipeClient(undefined, fetchImpl, undefined, 'motorcycles').brands()
+    await new FipeClient(undefined, fetchImpl, undefined, 'trucks').brands()
+    const urls = fetchImpl.mock.calls.map((c) => (c as unknown as [string])[0])
+    expect(urls).toEqual(['https://fipe.parallelum.com.br/api/v2/motorcycles/brands', 'https://fipe.parallelum.com.br/api/v2/trucks/brands'])
+    expect(FIPE_CATEGORY_BY_KIND).toEqual({ carro: 'cars', utilitario: 'cars', moto: 'motorcycles', caminhao: 'trucks' })
+    expect(() => new FipeClient(undefined, fetchImpl, undefined, 'bikes' as never)).toThrow(FipeError)
   })
 
   it('reconhece zero km', async () => {

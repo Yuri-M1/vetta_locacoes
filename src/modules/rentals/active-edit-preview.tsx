@@ -37,7 +37,7 @@ export function ActiveEditPreview({ rentalId, values }: { rentalId: string; valu
   return (
     <section className="grid gap-3 rounded-xl border border-border p-4 sm:col-span-2" aria-live="polite" aria-label="Efeito da edição">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-gold">O que muda</h3>
+        <h3 className="text-sm font-semibold text-signal">O que muda</h3>
         {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Calculando" />}
       </div>
       {message && <p role="alert" className="text-sm text-negative">{message}</p>}

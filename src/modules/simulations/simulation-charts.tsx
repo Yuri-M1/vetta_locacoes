@@ -14,7 +14,7 @@ const BENCHMARK = SERIES.received
 
 type PaybackRow = ProjectionPoint & { label: string; [key: string]: unknown }
 
-/** Lucro acumulado do carro × rendimento acumulado da aplicação sobre o mesmo valor, com a linha do investimento. */
+/** Lucro acumulado do veículo × rendimento acumulado da aplicação sobre o mesmo valor, com a linha do investimento. */
 export function PaybackChart({ data, payback, rate }: { data: ProjectionPoint[]; payback: number | null; rate: number }) {
   const rows: PaybackRow[] = data.map((d) => ({ ...d, label: d.month === 0 ? 'Compra' : `Mês ${d.month}` }))
   const investment = data[0]?.investment ?? 0
@@ -26,7 +26,7 @@ export function PaybackChart({ data, payback, rate }: { data: ProjectionPoint[];
       <TooltipBox
         title={row.month === 0 ? 'Compra' : `Mês ${row.month} (${durationLabel(row.month)})`}
         items={[
-          { label: 'Lucro acumulado do carro', value: formatBRL(row.vehicle), color: VEHICLE },
+          { label: 'Lucro acumulado do veículo', value: formatBRL(row.vehicle), color: VEHICLE },
           { label: 'Rendimento acumulado da aplicação', value: formatBRL(row.benchmark), color: BENCHMARK },
           { label: 'Falta para o payback', value: formatBRL(Math.max(0, investment - row.vehicle)) },
         ]}
@@ -36,10 +36,10 @@ export function PaybackChart({ data, payback, rate }: { data: ProjectionPoint[];
   return (
     <ChartCard
       title="Payback e comparação com a aplicação"
-      description={`O carro se paga quando o lucro acumulado alcança o valor de compra (${formatBRL(investment)}). Aplicação a ${formatPercent(rate)} ao mês, juros compostos.`}
-      legend={[{ label: 'Lucro acumulado do carro', color: VEHICLE }, { label: 'Rendimento acumulado da aplicação', color: BENCHMARK }]}
+      description={`O veículo se paga quando o lucro acumulado alcança o valor de compra (${formatBRL(investment)}). Aplicação a ${formatPercent(rate)} ao mês, juros compostos.`}
+      legend={[{ label: 'Lucro acumulado do veículo', color: VEHICLE }, { label: 'Rendimento acumulado da aplicação', color: BENCHMARK }]}
       rows={rows}
-      columns={[{ key: 'label', label: 'Mês' }, { key: 'vehicle', label: 'Carro (acumulado)', format: 'money' }, { key: 'benchmark', label: 'Aplicação (acumulado)', format: 'money' }]}
+      columns={[{ key: 'label', label: 'Mês' }, { key: 'vehicle', label: 'Veículo (acumulado)', format: 'money' }, { key: 'benchmark', label: 'Aplicação (acumulado)', format: 'money' }]}
     >
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={rows} margin={{ top: 16, right: 12, bottom: 0, left: 0 }}>
@@ -54,7 +54,7 @@ export function PaybackChart({ data, payback, rate }: { data: ProjectionPoint[];
             <ReferenceLine x={payback} stroke={VEHICLE} strokeDasharray="2 4"
               label={{ value: `Payback: mês ${payback}`, position: 'insideTopRight', fill: INK.muted, fontSize: 11 }} />
           )}
-          <Line type="linear" dataKey="vehicle" name="Carro" stroke={VEHICLE} strokeWidth={2} dot={false}
+          <Line type="linear" dataKey="vehicle" name="Veículo" stroke={VEHICLE} strokeWidth={2} dot={false}
             activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2 }} />
           <Line type="monotone" dataKey="benchmark" name="Aplicação" stroke={BENCHMARK} strokeWidth={2} dot={false}
             activeDot={{ r: 5, stroke: INK.surface, strokeWidth: 2 }} />

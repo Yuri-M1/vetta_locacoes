@@ -35,7 +35,7 @@ export default async function ReceiptPage({ params }: PageProps<'/financeiro/rec
 
       <Card className="mx-auto max-w-3xl print:shadow-none print:ring-0">
         <CardContent className="grid gap-6 p-6 sm:p-10">
-          <header className="border-b-2 border-gold pb-4">
+          <header className="border-b-2 border-signal pb-4">
             <p className="text-lg font-semibold">{r.company.name}</p>
             <div className="text-xs text-muted-foreground">
               {r.company.tradeName && <p>{r.company.tradeName}</p>}

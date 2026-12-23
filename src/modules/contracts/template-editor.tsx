@@ -74,7 +74,7 @@ export function TemplateEditor({ id, layout, initial }: {
         {items.map((c, i) => (
           <Card key={c.key}><CardContent className="grid gap-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-gold">{layout === 'secoes' ? templateHeading(layout, i, c.title) : templateHeading(layout, i, c.title || '…')}</p>
+              <p className="text-xs font-semibold text-signal">{layout === 'secoes' ? templateHeading(layout, i, c.title) : templateHeading(layout, i, c.title || '…')}</p>
               <div className="flex gap-1">
                 <Button type="button" variant="ghost" size="icon" aria-label="Mover para cima" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
                 <Button type="button" variant="ghost" size="icon" aria-label="Mover para baixo" disabled={i === items.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
@@ -112,7 +112,7 @@ export function TemplateEditor({ id, layout, initial }: {
       </div>
 
       <Card className="lg:sticky lg:top-20"><CardContent className="grid gap-2">
-        <h3 className="text-sm font-semibold text-gold">Campos disponíveis</h3>
+        <h3 className="text-sm font-semibold text-signal">Campos disponíveis</h3>
         <p className="text-xs text-muted-foreground">Escreva o campo entre chaves duplas no texto. Ele é trocado pelos dados reais ao gerar o contrato.</p>
         <ul className="grid max-h-[60dvh] gap-1.5 overflow-y-auto pr-1 text-xs">
           {Object.entries(CONTRACT_FIELDS).map(([key, f]) => (

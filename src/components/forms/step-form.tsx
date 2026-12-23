@@ -88,7 +88,7 @@ export function StepForm<T extends FieldValues>({ form, steps, onSubmit, pending
                 aria-current={i === step ? 'step' : undefined}
                 className="grid w-full gap-1.5 text-left disabled:cursor-default"
               >
-                <span className={cn('h-1 rounded-full bg-secondary', i <= step && 'bg-gold', stepHasError(i) && 'bg-negative')} />
+                <span className={cn('h-1 rounded-full bg-secondary', i <= step && 'bg-signal', stepHasError(i) && 'bg-negative')} />
                 <span className={cn('truncate text-[0.7rem] font-medium text-muted-foreground', i === step && 'text-foreground')}>
                   <span className="font-mono">{i + 1}.</span> <span className="hidden sm:inline">{s.title}</span>
                 </span>
@@ -99,12 +99,12 @@ export function StepForm<T extends FieldValues>({ form, steps, onSubmit, pending
       </ol>
 
       <div>
-        <p className="font-mono text-[0.68rem] tracking-[0.2em] text-gold uppercase">Etapa {step + 1} de {steps.length}</p>
+        <p className="font-mono text-[0.68rem] tracking-[0.2em] text-signal uppercase">Etapa {step + 1} de {steps.length}</p>
         <h2 className="mt-1 mb-4 text-lg">{steps[step].title}</h2>
         <div className="grid gap-4 sm:grid-cols-2">{children(step)}</div>
       </div>
 
-      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 -mx-1 grid grid-cols-2 gap-2 rounded-xl bg-vetta-navy/95 p-1 backdrop-blur lg:bottom-4 lg:flex lg:justify-end">
+      <div className="sticky bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+0.5rem)] z-20 -mx-1 grid grid-cols-2 gap-2 rounded-xl bg-asphalt/95 p-1 backdrop-blur lg:bottom-4 lg:flex lg:justify-end">
         <Button type="button" variant="outline" size="lg" onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0 || pending}>
           <ChevronLeft /> Voltar
         </Button>

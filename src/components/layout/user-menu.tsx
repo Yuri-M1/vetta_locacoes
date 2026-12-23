@@ -13,15 +13,15 @@ export function UserMenu({ name, email, roleLabel }: { name: string; email: stri
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50" aria-label="Menu da conta">
-        <Avatar className="size-9 ring-1 ring-gold/40">
-          <AvatarFallback className="bg-secondary text-xs font-semibold text-gold">{initials(name)}</AvatarFallback>
+        <Avatar className="size-9 ring-1 ring-signal/40">
+          <AvatarFallback className="bg-secondary text-xs font-semibold text-signal">{initials(name)}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="grid gap-0.5">
           <span className="truncate text-sm font-semibold text-foreground">{name}</span>
           <span className="truncate text-xs font-normal text-muted-foreground">{email}</span>
-          <span className="mt-1 font-mono text-[0.65rem] tracking-widest text-gold uppercase">{roleLabel}</span>
+          <span className="mt-1 font-mono text-[0.65rem] tracking-widest text-signal uppercase">{roleLabel}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="h-10">

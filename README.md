@@ -1,8 +1,12 @@
-# Vetta Locações de Veículos
+# Rodatrampo — Toda roda no controle.
 
-Plataforma da **Vetta Global** para administrar a locação de veículos a motoristas de aplicativo
-(Uber, 99): frota, motoristas, locações, cobranças, manutenção, contratos e vistorias.
-Mobile first e instalável como PWA.
+Controle de frotas de **carros, motos e utilitários** alugados a motoristas de aplicativo e
+entregadores (Uber, 99, iFood, Lalamove…): frota classificada por tipo de veículo, motoristas,
+locações, cobranças, manutenção, contratos, vistorias, mensagens e simulações de compra.
+Mobile first e instalável como PWA. Domínio: **rodatrampo.com**.
+
+Sistema desenvolvido pela **Vetta Locações** (CNPJ 41.221.432/0001-00), que detém todos os
+direitos autorais. Identidade visual em [docs/marca/README.md](docs/marca/README.md).
 
 > Status: **Fases 1 a 7 concluídas.** Veja o plano em [docs/fases.md](docs/fases.md).
 > Em uso: https://vetta-locacoes.yuri-yca.workers.dev (Cloudflare Workers; ver [docs/implantacao.md](docs/implantacao.md)).

@@ -84,7 +84,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/relatori
                         const right = c.type === 'money' || c.type === 'int' || c.type === 'percent'
                         return (
                           <td key={c.key} className={`px-3 py-2 ${right ? 'text-right font-mono' : ''} ${c.type === 'date' ? 'font-mono' : ''}`}>
-                            {j === 0 && href ? <Link href={href} className="text-gold hover:underline">{text || '—'}</Link> : text}
+                            {j === 0 && href ? <Link href={href} className="text-signal hover:underline">{text || '—'}</Link> : text}
                           </td>
                         )
                       })}

@@ -22,7 +22,7 @@ function DocLinks({ doc, label }: { doc: ContractVersion['documents'][number]; l
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary/60 px-3 py-2">
       <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-sm font-medium"><FileText className="size-4 text-gold" /> {label}</p>
+        <p className="flex items-center gap-1.5 text-sm font-medium"><FileText className="size-4 text-signal" /> {label}</p>
         <p className="truncate font-mono text-[11px] text-muted-foreground" title={doc.sha256}>
           SHA-256 {doc.sha256.slice(0, 16)}… · {fmtSize(doc.size_bytes)}
         </p>
@@ -122,7 +122,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
         <Card><CardContent className="grid gap-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-gold uppercase">{CONTRACT_KINDS[currentKind ?? rentalKind].label}</p>
+              <p className="text-xs font-semibold tracking-wide text-signal uppercase">{CONTRACT_KINDS[currentKind ?? rentalKind].label}</p>
               <h3 className="text-lg font-semibold">{number} · versão {current.version}</h3>
             </div>
             <StatusBadge {...CONTRACT_STATUS[current.status]} />
@@ -130,7 +130,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
 
           {current.template && !current.template.legal_reviewed && (
             <p className="flex items-start gap-2 rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
-              <Scale className="mt-0.5 size-4 shrink-0 text-gold" />
+              <Scale className="mt-0.5 size-4 shrink-0 text-signal" />
               Modelo de contrato ainda não marcado como revisado por advogado. Não é parecer jurídico: submeta o modelo à revisão
               antes do uso comercial.
             </p>
@@ -164,8 +164,8 @@ export function ContractPanel({ rental, data, canCancel, today }: {
               <p className="font-semibold">Assinatura pelo gov.br</p>
               <ol className="list-decimal space-y-1 pl-5 text-muted-foreground">
                 <li>Envie o PDF ao motorista (WhatsApp ou outro meio).</li>
-                <li>O motorista assina em <a href={GOVBR_SIGNER_URL} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">assinador.iti.br</a> com conta gov.br prata ou ouro.</li>
-                <li>Ele devolve o PDF assinado; confira em <a href={GOVBR_VALIDATOR_URL} target="_blank" rel="noopener noreferrer" className="text-gold underline underline-offset-4">validar.iti.gov.br</a>.</li>
+                <li>O motorista assina em <a href={GOVBR_SIGNER_URL} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-4">assinador.iti.br</a> com conta gov.br prata ou ouro.</li>
+                <li>Ele devolve o PDF assinado; confira em <a href={GOVBR_VALIDATOR_URL} target="_blank" rel="noopener noreferrer" className="text-signal underline underline-offset-4">validar.iti.gov.br</a>.</li>
                 <li>Registre o PDF assinado aqui. Só então o contrato passa a Assinado.</li>
               </ol>
               <p className="text-xs text-muted-foreground">Nunca peça a senha gov.br do motorista.</p>
@@ -178,7 +178,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
 
       {older.length > 0 && (
         <Card><CardContent className="grid gap-3">
-          <h3 className="text-sm font-semibold text-gold">Versões anteriores</h3>
+          <h3 className="text-sm font-semibold text-signal">Versões anteriores</h3>
           <ul className="grid gap-3">
             {older.map((v) => (
               <li key={v.id} className="grid gap-2 rounded-lg border border-border p-3">
@@ -196,7 +196,7 @@ export function ContractPanel({ rental, data, canCancel, today }: {
 
       {contract && current && (current.messages?.length ?? 0) > 0 && (
         <Card><CardContent className="grid gap-2">
-          <h3 className="text-sm font-semibold text-gold">Envios pelo WhatsApp (versão atual)</h3>
+          <h3 className="text-sm font-semibold text-signal">Envios pelo WhatsApp (versão atual)</h3>
           <ul className="grid gap-1 text-sm">
             {current.messages.sort((a, b) => b.created_at.localeCompare(a.created_at)).map((m) => (
               <li key={m.id} className="flex flex-wrap justify-between gap-2">

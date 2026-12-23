@@ -42,7 +42,7 @@ export default async function TemplatePage({ params }: PageProps<'/configuracoes
       <div className="grid gap-3">
         {t.clauses.map((c, i) => (
           <Card key={i}><CardContent className="grid gap-2">
-            <h2 className="text-sm font-semibold text-gold">{templateHeading(t.layout, i, c.title)}</h2>
+            <h2 className="text-sm font-semibold text-signal">{templateHeading(t.layout, i, c.title)}</h2>
             <p className="text-sm whitespace-pre-line">{c.text}</p>
           </CardContent></Card>
         ))}

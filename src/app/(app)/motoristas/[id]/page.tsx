@@ -80,7 +80,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
   const dados = (
     <div className="grid gap-4">
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Dados pessoais</h3>
+        <h3 className="text-sm font-semibold text-signal">Dados pessoais</h3>
         <DetailList items={[
           { label: 'CPF', value: formatCpf(driver.cpf), mono: true },
           { label: 'RG', value: [driver.rg, driver.rg_issuer].filter(Boolean).join(' · ') },
@@ -93,7 +93,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">CNH</h3>
+        <h3 className="text-sm font-semibold text-signal">CNH</h3>
         <DetailList items={[
           { label: 'Número', value: driver.cnh_number, mono: true },
           { label: 'Categoria', value: driver.cnh_category },
@@ -102,7 +102,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
         ]} />
       </CardContent></Card>
       <Card><CardContent className="grid gap-4">
-        <h3 className="text-sm font-semibold text-gold">Profissional</h3>
+        <h3 className="text-sm font-semibold text-signal">Profissional</h3>
         <DetailList items={[
           { label: 'Aplicativos', value: driver.apps.map((a) => DRIVER_APPS[a as DriverApp] ?? a).join(', ') },
           { label: 'Experiência', value: driver.experience_years !== null ? `${driver.experience_years} ${driver.experience_years === 1 ? 'ano' : 'anos'}` : null },
@@ -122,7 +122,7 @@ export default async function DriverPage({ params, searchParams }: PageProps<'/m
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <DriverProfilePhoto driverId={driver.id} name={driver.full_name} photoUrl={photoUrl ?? null} />
             <div className="min-w-0">
-              <p className="font-mono text-[0.68rem] tracking-[0.25em] text-gold uppercase">Motorista</p>
+              <p className="font-mono text-[0.68rem] tracking-[0.25em] text-signal uppercase">Motorista</p>
               <h1 className="text-xl leading-tight break-words">{driver.full_name}</h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 <StatusBadge {...DRIVER_STATUS[driver.status]} />

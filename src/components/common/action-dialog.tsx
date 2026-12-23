@@ -15,7 +15,7 @@ import type { ActionResult } from '@/lib/actions'
 export function DialogField({ name, label, required, hint, children }: { name: string; label: string; required?: boolean; hint?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={name}>{label}{required && <span className="text-gold" aria-hidden> *</span>}</Label>
+      <Label htmlFor={name}>{label}{required && <span className="text-signal" aria-hidden> *</span>}</Label>
       {children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>

@@ -157,9 +157,9 @@ export default async function ComparePage({ searchParams }: PageProps<'/vistoria
       </section>
 
       <p className="mt-5 text-sm">
-        <Link href={`/vistorias/${d.id}`} className="text-gold hover:underline">Abrir vistoria de entrega</Link>
+        <Link href={`/vistorias/${d.id}`} className="text-signal hover:underline">Abrir vistoria de entrega</Link>
         <span className="text-muted-foreground" aria-hidden> · </span>
-        <Link href={`/vistorias/${r.id}`} className="text-gold hover:underline">Abrir vistoria de devolução</Link>
+        <Link href={`/vistorias/${r.id}`} className="text-signal hover:underline">Abrir vistoria de devolução</Link>
       </p>
     </>
   )

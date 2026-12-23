@@ -101,7 +101,7 @@ export default async function ContractsPage({ searchParams }: PageProps<'/contra
                 {rows.map((c) => (
                   <tr key={c.id} className="border-b border-border/60 last:border-0 hover:bg-secondary/60">
                     <td className="px-4 py-3 font-mono font-semibold">
-                      <Link href={`/locacoes/${c.rental_id}?aba=contrato`} className="hover:text-gold">
+                      <Link href={`/locacoes/${c.rental_id}?aba=contrato`} className="hover:text-signal">
                         {formatContractNumber(c.number)}{c.current && <span className="font-normal text-muted-foreground"> v{c.current.version}</span>}
                       </Link>
                     </td>

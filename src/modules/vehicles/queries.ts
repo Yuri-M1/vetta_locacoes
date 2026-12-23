@@ -19,7 +19,7 @@ export const VEHICLE_FILTERS = [
 export const PAGE_SIZE = 20
 const DATE_COLUMNS = ['licensing_due_date', 'ipva_due_date', 'insurance_due_date'] as const
 
-export async function listVehicles({ q, filter, page }: { q?: string; filter?: string; page: number }) {
+export async function listVehicles({ q, filter, type, page }: { q?: string; filter?: string; type?: string; page: number }) {
   const supabase = await createClient()
   const today = todayISO()
   const alertDays = await getAlertDays()
@@ -27,7 +27,7 @@ export async function listVehicles({ q, filter, page }: { q?: string; filter?: s
 
   let query = supabase
     .from('vehicles')
-    .select('id, brand, model, version, model_year, color, plate, status, odometer_km, licensing_due_date, ipva_due_date, insurance_due_date', { count: 'exact' })
+    .select('id, brand, model, version, model_year, color, plate, status, odometer_km, licensing_due_date, ipva_due_date, insurance_due_date, vehicle_types(name, base_kind)', { count: 'exact' })
     .is('deleted_at', null)
 
   const term = q?.trim()
@@ -54,6 +54,7 @@ export async function listVehicles({ q, filter, page }: { q?: string; filter?: s
       query = query.or(DATE_COLUMNS.map((c) => `and(${c}.gte.${today},${c}.lte.${limit})`).join(','))
       break
   }
+  if (type && /^[0-9a-f-]{36}$/i.test(type)) query = query.eq('vehicle_type_id', type)
   // Vendidos só aparecem no filtro próprio.
   if (filter !== 'vendido') query = query.neq('status', 'vendido')
 

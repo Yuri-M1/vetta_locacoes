@@ -215,7 +215,7 @@ function CloseDialog({ rental, today, segment, inspections, onClose }: RentalAct
       })}
       extra={
         <div className="grid gap-1 rounded-lg border border-border p-3 text-sm" aria-live="polite">
-          <p className="font-semibold text-gold">Efeito nas cobranças</p>
+          <p className="font-semibold text-signal">Efeito nas cobranças</p>
           {previewError && <p className="text-muted-foreground">{previewError}</p>}
           {preview && (
             <>

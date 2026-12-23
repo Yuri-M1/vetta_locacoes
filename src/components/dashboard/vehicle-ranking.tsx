@@ -62,7 +62,7 @@ export function VehicleRanking({ vehicles, hrefFor }: { vehicles: VehicleResult[
       </ol>
       {rest.length > 0 && (
         <details className="mt-1">
-          <summary className="flex min-h-11 cursor-pointer items-center px-2 text-sm text-gold hover:underline">Mostrar todos ({vehicles.length})</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center px-2 text-sm text-signal hover:underline">Mostrar todos ({vehicles.length})</summary>
           <ol className="grid gap-0.5">
             {rest.map((v, i) => <Row key={v.vehicle_id} v={v} href={hrefFor(v.vehicle_id)} rank={VISIBLE + i + 1} />)}
           </ol>
