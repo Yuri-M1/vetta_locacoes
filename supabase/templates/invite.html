@@ -3,30 +3,58 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
-    <title>Seu acesso ao sistema</title>
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <title>Seu acesso ao Rodatrampo</title>
   </head>
-  <!-- Logomarca e nome do locador: a imagem vem de {{ .SiteURL }}/marca/logo (logotipo atual em
-       Configurações > Empresa) e o nome, dos metadados da conta (gravados pelo sistema). -->
-  <body style="margin:0;padding:0;background:#F2F4F7;font-family:Arial,Helvetica,sans-serif;color:#1B2533">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F4F7;padding:32px 16px">
+  <!-- Rodatrampo — mesmo visual das telas do app (asfalto #0E1217, painel #161B22, sinal #F5B82E).
+       Logo do Rodatrampo em {{ .SiteURL }}/brand/rodatrampo-logo-email.png; logotipo do locador em
+       {{ .SiteURL }}/marca/logo (Configurações > Empresa) e nome nos metadados da conta.
+       O link usa token_hash na rota /auth/confirm do app: funciona em qualquer navegador. -->
+  <body style="margin:0;padding:0;background:#0E1217;font-family:Arial,Helvetica,sans-serif;color:#F3F5F7" bgcolor="#0E1217">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0E1217" style="background:#0E1217;padding:32px 16px">
       <tr><td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border-radius:12px;border:1px solid #E2E6EC">
-          <tr><td align="center" style="padding:32px 32px 8px">
-            <img src="{{ .SiteURL }}/marca/logo" alt="{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}Logomarca{{ end }}" height="64"
-                 style="display:block;height:64px;max-width:240px;width:auto;border:0;outline:none;text-decoration:none">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+          <tr><td align="center" style="padding:0 0 8px">
+            <img src="{{ .SiteURL }}/brand/rodatrampo-logo-email.png" alt="Rodatrampo" width="220" height="35"
+                 style="display:block;width:220px;height:35px;border:0;outline:none;text-decoration:none">
           </td></tr>
-          <tr><td style="padding:16px 32px 0;font-size:20px;line-height:28px;font-weight:bold;color:#0A1522">Seu acesso ao sistema</td></tr>
-          <tr><td style="padding:12px 32px 0;font-size:15px;line-height:23px;color:#1B2533">{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}a locadora{{ end }} criou um acesso para você no sistema de gestão de locações. Clique no botão para criar sua senha.</td></tr>
-          <tr><td style="padding:24px 32px">
-            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/redefinir-senha"
-               style="display:inline-block;background:#0A1522;color:#FFFFFF;text-decoration:none;font-weight:bold;font-size:15px;padding:14px 24px;border-radius:8px">Criar minha senha</a>
+          <tr><td align="center" style="padding:0 0 24px;font-size:14px;line-height:20px;font-weight:bold;color:#F5B82E">Toda roda no controle.</td></tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#161B22" style="max-width:480px;background:#161B22;border:1px solid #2A333E;border-radius:16px">
+          <tr><td style="padding:28px 28px 0">
+            <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+              <td bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:8px;padding:6px 10px">
+                <img src="{{ .SiteURL }}/marca/logo" alt="{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}" height="28"
+                     style="display:block;height:28px;max-width:140px;width:auto;border:0;outline:none;text-decoration:none">
+              </td>
+              <td style="padding-left:12px;font-size:13px;line-height:18px;color:#939EAC">Conta de acesso de<br><strong style="color:#F3F5F7">{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}</strong></td>
+            </tr></table>
           </td></tr>
-          <tr><td style="padding:0 32px 28px;font-size:13px;line-height:20px;color:#5B6878">O link expira em 1 hora. Se você não esperava este convite, ignore este e-mail.</td></tr>
+          <tr><td style="padding:24px 28px 0;font-size:22px;line-height:30px;font-weight:bold;color:#F3F5F7">Seu acesso ao Rodatrampo</td></tr>
+          <tr><td style="padding:10px 28px 0;font-size:15px;line-height:23px;color:#C9D1DB">{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}Sua locadora{{ end }} criou um acesso para você no Rodatrampo, o sistema de controle da frota. Toque no botão para criar sua senha e entrar.</td></tr>
+          <tr><td style="padding:24px 28px 8px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+              <td align="center" bgcolor="#F5B82E" style="background:#F5B82E;border-radius:10px">
+                <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/redefinir-senha"
+                   style="display:block;padding:15px 24px;font-size:16px;line-height:20px;font-weight:bold;color:#0E1217;text-decoration:none;border-radius:10px">Criar minha senha</a>
+              </td>
+            </tr></table>
+          </td></tr>
+          <tr><td style="padding:12px 28px 0;font-size:13px;line-height:20px;color:#939EAC">O link vale por 1 hora e só pode ser usado uma vez. Se ele expirar, peça um novo convite ao administrador ou use "Esqueci minha senha" na tela de acesso. Se você não esperava este convite, ignore este e-mail.</td></tr>
+          <tr><td style="padding:20px 28px 28px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #2A333E;padding-top:16px;font-size:12px;line-height:18px;color:#939EAC">
+              Se o botão não funcionar, copie e cole este endereço no navegador:<br>
+              <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/redefinir-senha" style="color:#F5B82E;text-decoration:underline;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/redefinir-senha</a>
+            </td></tr></table>
+          </td></tr>
         </table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
-          <tr><td style="padding:16px 8px 0;font-size:12px;line-height:18px;color:#8592A3;text-align:center">
-            Mensagem automática do sistema de gestão de locações de {{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}. Não responda este e-mail.
+          <tr><td style="padding:20px 8px 0;font-size:12px;line-height:18px;color:#939EAC;text-align:center">
+            Mensagem automática do Rodatrampo para a conta de acesso de {{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}. Não responda este e-mail.
+          </td></tr>
+          <tr><td style="padding:8px 8px 0;font-size:11px;line-height:16px;color:#6B7684;text-align:center">
+            Rodatrampo é um sistema desenvolvido pela Vetta Locações (CNPJ 41.221.432/0001-00), que detém todos os direitos autorais.
           </td></tr>
         </table>
       </td></tr>

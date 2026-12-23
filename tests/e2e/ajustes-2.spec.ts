@@ -94,7 +94,7 @@ test.describe('ajustes 2', () => {
     expect(user?.user_metadata?.company_name).toBe(companyName)
     if (user) created.users.push(user.id)
 
-    const html = await waitForEmail(email, 'Seu acesso ao sistema', since)
+    const html = await waitForEmail(email, 'Seu acesso ao Rodatrampo', since)
     expect(html).toContain('/marca/logo')
     expect(html).toContain(companyName)
     expect(html).toMatch(/href="[^"]*\/auth\/confirm\?token_hash=/)

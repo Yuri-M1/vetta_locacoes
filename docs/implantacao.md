@@ -13,10 +13,19 @@
    Projetos novos vêm com o cadastro público **ligado** (o `config.jsonc` só vale para o ambiente
    local, a menos que se use `supabase config push`). Mesmo que fique ligado por engano, contas
    criadas sem papel definido pelo servidor nascem inativas (migration `20261221000200`).
-4. **Authentication > URL Configuration**: Site URL = URL de produção; Redirect URLs =
-   `https://<dominio>/**`.
-5. **Authentication > Emails**: copie os templates de `supabase/templates/` (recuperação e
-   convite) e configure um SMTP próprio (o SMTP padrão do Supabase tem limite baixo).
+4. **Authentication > URL Configuration**: Site URL = `https://rodatrampo.com`; Redirect URLs =
+   `https://rodatrampo.com/**` e `https://www.rodatrampo.com/**`. **A Site URL é a base dos links
+   dos e-mails**: se ficar `http://localhost:3000`, o link de redefinição de senha abre o localhost.
+5. **Authentication > Emails**: modelos *Reset password* e *Invite user* com o HTML de
+   `supabase/templates/recovery.html` e `invite.html` (assuntos em `supabase/config.jsonc`). Eles
+   usam o visual do app e o link `{{ .SiteURL }}/auth/confirm?token_hash=…`, que funciona em
+   qualquer navegador. Em projetos novos do plano Free o Supabase só deixa editar os modelos com
+   **SMTP próprio** (*SMTP Settings*; o SMTP padrão também tem limite baixo de envios).
+
+   Atalho para os passos 4 e 5 (muda só esses itens): crie um token em
+   https://supabase.com/dashboard/account/tokens, ponha `SUPABASE_ACCESS_TOKEN=` no `.env.nuvem` e rode
+   `node --env-file=.env.nuvem scripts/configurar-auth-nuvem.mjs` (mostra o que muda) e depois com
+   `--aplicar`. Apague o token em seguida.
 6. **Policies de senha**: mínimo 8, com maiúsculas, minúsculas e números.
 7. Crie o primeiro administrador:
    ```bash

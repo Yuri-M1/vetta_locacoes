@@ -34,6 +34,17 @@ export async function updateSession(request: NextRequest) {
   const isAuthenticated = Boolean(data?.claims?.sub)
   const { pathname, search } = request.nextUrl
 
+  // Link de e-mail recusado pelo Supabase (expirado ou já usado): ele volta para a Site URL com
+  // ?error_code=…; em vez do painel ou do login, mostra a tela para pedir um novo link.
+  const authError = request.nextUrl.searchParams.get('error_code')
+  if (authError && (pathname === '/' || pathname === '/login')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/recuperar-senha'
+    url.search = ''
+    url.searchParams.set('erro', authError === 'otp_expired' ? 'link-expirado' : 'link-invalido')
+    return redirectWithCookies(url, response)
+  }
+
   if (!isAuthenticated && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'

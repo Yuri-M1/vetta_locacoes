@@ -174,6 +174,9 @@ await sharp(Buffer.from(light.svg), { density: 300 }).resize({ width: 1180 }).pn
   await fs.writeFile(file, `${before}const LOGO_PNG_BASE64 = [\n${lines},\n].join('')${after}`)
 }
 
+// Logo dos e-mails do Supabase Auth (fundo asfalto): PNG, porque os leitores de e-mail não exibem SVG.
+await sharp(Buffer.from(dark.svg), { density: 300 }).resize({ width: 560 }).png().toFile(path.join(OUT, 'rodatrampo-logo-email.png'))
+
 // Prévia para conferência visual
 const previewPath = process.argv[2]
 if (previewPath) {

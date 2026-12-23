@@ -50,6 +50,14 @@ test.describe('autenticação', () => {
     await expect(page).toHaveURL(/\/dashboard/)
   })
 
+  test('link de e-mail expirado volta para pedir um novo', async ({ page }) => {
+    await page.goto('/?error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired')
+    await expect(page).toHaveURL(/\/recuperar-senha\?erro=link-expirado/)
+    await expect(page.getByText(/O link expirou ou já foi usado/)).toBeVisible()
+    await page.goto('/login?error=access_denied&error_code=otp_disabled')
+    await expect(page).toHaveURL(/\/recuperar-senha\?erro=link-invalido/)
+  })
+
   test('recuperação de senha por e-mail (fluxo completo)', async ({ page }, testInfo) => {
     const admin = adminClient()
     const email = `recuperacao-${testInfo.project.name}-${Date.now()}@vetta.demo`
@@ -72,6 +80,11 @@ test.describe('autenticação', () => {
       const html = await waitForEmail(email, 'redefinição de senha', since)
       const link = html.match(/href="([^"]*\/auth\/confirm[^"]*)"/)?.[1]?.replaceAll('&amp;', '&')
       expect(link, 'link de redefinição presente no e-mail').toBeTruthy()
+      // Visual do Rodatrampo e link também em texto (para copiar se o botão não abrir)
+      expect(html).toContain('/brand/rodatrampo-logo-email.png')
+      expect(html).toContain('Toda roda no controle.')
+      expect(html).toContain('Vetta Locações (CNPJ 41.221.432/0001-00)')
+      expect(html).toContain('Se o botão não funcionar')
 
       await page.goto(link!)
       await expect(page).toHaveURL(/\/redefinir-senha/)

@@ -15,6 +15,13 @@ export default async function RecoverPage({ searchParams }: PageProps<'/recupera
           <AlertDescription>O link é inválido ou expirou. Solicite um novo abaixo.</AlertDescription>
         </Alert>
       )}
+      {erro === 'link-expirado' && (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>
+            O link expirou ou já foi usado. Cada link vale por 1 hora e só uma vez, e pedir outro invalida os anteriores. Solicite um novo abaixo e use o e-mail mais recente.
+          </AlertDescription>
+        </Alert>
+      )}
       <RecoveryForm />
     </section>
   )

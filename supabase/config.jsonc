@@ -286,11 +286,11 @@
       // e-mail for aberto em outro dispositivo/navegador.
       "template": {
         "recovery": {
-          "subject": "Redefinição de senha do sistema de locações",
+          "subject": "Redefinição de senha · Rodatrampo",
           "content_path": "./supabase/templates/recovery.html"
         },
         "invite": {
-          "subject": "Seu acesso ao sistema de locações",
+          "subject": "Seu acesso ao Rodatrampo",
           "content_path": "./supabase/templates/invite.html"
         }
       },

@@ -784,3 +784,32 @@ Verificação: pgTAP 532 (novo `15_tipos_veiculo.test.sql`, 26 testes), unitári
 `marca.test.ts`), E2E `tipos-veiculo.spec.ts` (marca e crédito, tipo novo pelo gerente, moto pelo
 operador com filtro, simulações por tipo e FIPE de motos, celular e computador).
 
+
+## E-mail de redefinição de senha em produção — 23/12/2026
+
+Problema relatado: o link do e-mail de "Esqueci minha senha" levava a
+`http://localhost:3000/?error=access_denied&error_code=otp_expired…`. A causa está na configuração do
+Auth do Supabase da nuvem: o **Site URL** continua `http://localhost:3000` e `https://rodatrampo.com`
+não está nas **Redirect URLs**. Quando o `redirectTo` pedido pelo app não está na lista, o Supabase usa
+o Site URL. O link também tinha expirado: vale 1 hora, só uma vez, e um pedido novo invalida os anteriores.
+
+O que mudou no código:
+
+- **Modelos de e-mail** `supabase/templates/recovery.html` e `invite.html` no visual do Rodatrampo:
+  fundo asfalto, cartão escuro, logotipo (`public/brand/rodatrampo-logo-email.png`), slogan, botão
+  âmbar, nome e logotipo da locadora, aviso de validade, link alternativo e crédito da Vetta.
+  Assuntos: "Redefinição de senha · Rodatrampo" e "Seu acesso ao Rodatrampo".
+- **Link expirado ou inválido**: quando o Supabase devolve `error_code` em `/` ou `/login`, o proxy
+  leva para `/recuperar-senha?erro=link-expirado` (ou `link-invalido`), e a tela explica o ocorrido e
+  permite pedir um link novo.
+- **`scripts/configurar-auth-nuvem.mjs`**: ajusta só o necessário no Auth da nuvem pela Management API
+  (Site URL, Redirect URLs sem apagar as existentes, assuntos e os dois modelos). Sem `--aplicar` ele
+  apenas mostra a diferença. Requer `SUPABASE_ACCESS_TOKEN` no `.env.nuvem`.
+- `docs/implantacao.md`, passos 4 e 5, reescritos.
+
+Pendências para o usuário: configurar o Auth da nuvem (painel ou script) e publicar o código. No plano
+Free, trocar os modelos exige SMTP próprio. Depois disso, pedir um link novo em
+https://rodatrampo.com/recuperar-senha.
+
+Verificação: E2E `auth.spec.ts` (inclui o teste novo de link expirado e os conferidos no HTML do e-mail)
+e `ajustes-2.spec.ts` (convite) — 19 passaram, 1 pulado. Unitários 163, lint e typecheck sem erros.
