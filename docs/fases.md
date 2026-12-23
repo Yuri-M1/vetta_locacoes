@@ -807,7 +807,7 @@ O que mudou no código:
   apenas mostra a diferença. Requer `SUPABASE_ACCESS_TOKEN` no `.env.nuvem`.
 - `docs/implantacao.md`, passos 4 e 5, reescritos.
 
-Pendências para o usuário: configurar o Auth da nuvem (painel ou script) e publicar o código. No plano
+Código publicado (commit 511aa0a). Pendência para o usuário: configurar o Auth da nuvem (painel ou script). No plano
 Free, trocar os modelos exige SMTP próprio. Depois disso, pedir um link novo em
 https://rodatrampo.com/recuperar-senha.
 
