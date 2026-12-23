@@ -36,7 +36,23 @@ Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporá
 com o adaptador [OpenNext para Cloudflare](https://opennext.js.org/cloudflare). Configuração em
 `wrangler.jsonc` e `open-next.config.ts`.
 
-### Publicar uma nova versão
+### Publicação automática pelo GitHub
+
+Cada push na `main` de `Yuri-M1/vetta_locacoes` (inclusive um merge) dispara o **Workers Builds**.
+Confira em Cloudflare > Workers & Pages > **vetta-locacoes** > Settings > Builds > Production:
+
+- **Diretório raiz:** `/`; **Include paths:** `*`; **Disable builds:** desativado.
+- **Build command:** `pnpm exec opennextjs-cloudflare build`
+- **Deploy command:** `pnpm exec opennextjs-cloudflare deploy -- --keep-vars`
+- **Variables and secrets do build:** `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `NEXT_PUBLIC_SITE_URL`. O Next.js embute esses valores
+  públicos no build. O Cloudflare não lê o arquivo local `.env.nuvem`.
+
+Mantenha os segredos de execução, como `SUPABASE_SERVICE_ROLE_KEY` e os tokens do WhatsApp, em
+**Settings > Variables and secrets** do Worker, não no build. Aplique as migrations antes do push
+que depende delas. Acompanhe o resultado em **Deployments** e confira o commit publicado.
+
+### Publicação manual pelo Docker
 
 ```bash
 pnpm deploy:cloudflare
@@ -54,12 +70,12 @@ Cloudflare). O script `scripts/deploy-cloudflare.mjs`:
 3. lê de `.env.nuvem` as variáveis públicas (`NEXT_PUBLIC_*`, embutidas no build) e envia
    `SUPABASE_SERVICE_ROLE_KEY` e as `WHATSAPP_*` (se houver) como **segredos do Worker**.
 
-Para ativar o WhatsApp ou trocar uma chave: edite `.env.nuvem` e rode `pnpm deploy:cloudflare` de
-novo. Migrations novas vão para a nuvem **antes** da publicação do código que depende delas.
+Se usar a publicação manual para ativar o WhatsApp ou trocar uma chave, edite `.env.nuvem` e rode
+`pnpm deploy:cloudflare` de novo. Mantenha as variáveis públicas do build automático em sincronia.
 
 ### Ao trocar para um domínio próprio
 1. Cloudflare > Workers & Pages > vetta-locacoes > Settings > Domains & Routes > *Add custom domain*.
-2. Atualize `NEXT_PUBLIC_SITE_URL` em `.env.nuvem` e rode `pnpm deploy:cloudflare` (a URL entra no build).
+2. Atualize `NEXT_PUBLIC_SITE_URL` no Workers Builds e em `.env.nuvem` e faça uma nova publicação.
 3. Atualize Site URL e Redirect URLs no Supabase (seção 1, passo 4).
 
 ### Observações
