@@ -1,4 +1,5 @@
 import 'server-only'
+import { whatsappNumber } from './phone'
 import {
   WhatsappError,
   type WhatsappDocumentMessage,
@@ -75,7 +76,7 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
   }
 
   async sendTemplate(m: WhatsappTemplateMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
     return this.postMessage({
       to,
       type: 'template',
@@ -90,14 +91,14 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
   }
 
   async sendText(m: WhatsappTextMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
     const body = m.body.trim()
     if (!body) throw new WhatsappError('A mensagem está vazia.')
     return this.postMessage({ to, type: 'text', text: { preview_url: false, body } })
   }
 
   async sendDocument(m: WhatsappDocumentMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
 
     const form = new FormData()
     form.append('messaging_product', 'whatsapp')
@@ -155,12 +156,6 @@ function friendlyMessage(code: number | undefined, status: number): string {
   }
 }
 
-/** Número só com dígitos (a Cloud API aceita sem "+"). */
-function recipient(value: string): string {
-  const to = value.replace(/\D/g, '')
-  if (to.length < 10) throw new WhatsappError('Número de WhatsApp do motorista inválido.')
-  return to
-}
 
 /**
  * A Meta recusa parâmetros de modelo com quebra de linha, tabulação ou mais de 4 espaços seguidos (erro 132018)

@@ -864,3 +864,15 @@ e modelos salvos de novo para aprovação na WABA da Vonage.
 Verificação: unitários 181 (novo `vonage.test.ts`, 15 testes: JWT, envio, erros, modelos, webhook,
 configuração), lint, typecheck, build; webhook testado em servidor local (sem assinatura 401,
 assinado 204 e gravado no banco, repetição ignorada).
+
+### Ajustes de 24/12/2026
+- Número do motorista no envio: `src/lib/integrations/whatsapp/phone.ts` normaliza para DDI + DDD +
+  número só com dígitos, nos dois provedores (Meta e Vonage). Número brasileiro sem DDI (fixo com 10
+  dígitos, ou celular com 11 e 9 depois do DDD) recebe 55; com "+"/"00" ou 12 a 15 dígitos fica como está.
+  O cadastro já grava no padrão internacional (+55…) e o banco só aceita esse formato, então isto é
+  uma proteção extra.
+- Vonage: número de WhatsApp vinculado a uma aplicação recusa API key + secret (401). A produção usa o
+  JWT da aplicação (`VONAGE_PRIVATE_KEY`). Mensagem de erro e documentação explicam o caso;
+  `private.key` e `*.key` estão no `.gitignore`.
+- O primeiro envio pela Vonage foi aceito, mas voltou com o erro 1022 (modelo inexistente ou não
+  aprovado na conta do WhatsApp da Vonage): é preciso aprovar `lembrete_pagamento_semanal` nessa conta.

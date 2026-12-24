@@ -1,4 +1,5 @@
 import 'server-only'
+import { whatsappNumber } from './phone'
 import { templateText } from './meta-cloud'
 import {
   WhatsappError,
@@ -71,19 +72,19 @@ export class VonageWhatsapp implements WhatsappProvider {
   }
 
   async sendTemplate(m: WhatsappTemplateMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
     return this.post(to, this.template(m.name, m.language, bodyComponents(m.params)))
   }
 
   async sendText(m: WhatsappTextMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
     const text = m.body.trim()
     if (!text) throw new WhatsappError('A mensagem está vazia.')
     return this.post(to, { message_type: 'text', text: text.slice(0, 4096) })
   }
 
   async sendDocument(m: WhatsappDocumentMessage): Promise<WhatsappSendResult> {
-    const to = recipient(m.to)
+    const to = whatsappNumber(m.to)
     if (!m.fileUrl) throw new WhatsappError('O envio de documentos pela Vonage precisa de um link temporário do arquivo.')
     if (this.config.templateName) {
       return this.post(
@@ -130,9 +131,3 @@ function friendlyMessage(code: string | null, status: number, jwt: boolean): str
   return status >= 500 ? 'A Vonage está indisponível no momento. Tente novamente.' : 'A Vonage recusou o envio.'
 }
 
-/** Número só com dígitos e DDI (formato E.164 sem "+", como a Vonage espera). */
-function recipient(value: string): string {
-  const to = value.replace(/\D/g, '')
-  if (to.length < 10 || to.length > 15) throw new WhatsappError('Número de WhatsApp do motorista inválido.')
-  return to
-}

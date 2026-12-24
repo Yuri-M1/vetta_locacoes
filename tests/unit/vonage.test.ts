@@ -234,3 +234,25 @@ describe('Vonage: configuração pelo ambiente', () => {
     expect(vonageWebhookConfig()).toEqual({ signatureSecret: 'assinatura-secreta-da-conta-123', number: '15550001234' })
   })
 })
+
+describe('número de WhatsApp para envio', async () => {
+  const { whatsappNumber } = await import('@/lib/integrations/whatsapp/phone')
+
+  it('acrescenta o DDI 55 a números só com DDD + número', () => {
+    expect(whatsappNumber('(11) 98765-4321')).toBe('5511987654321')
+    expect(whatsappNumber('11 3333-4444')).toBe('551133334444')
+    expect(whatsappNumber('(55) 99123-4567')).toBe('5555991234567') // DDD 55 (RS)
+  })
+
+  it('mantém quem já tem DDI (inclusive estrangeiros) e tira o prefixo 00', () => {
+    expect(whatsappNumber('+55 11 98765-4321')).toBe('5511987654321')
+    expect(whatsappNumber('5511987654321')).toBe('5511987654321')
+    expect(whatsappNumber('0055 11 98765 4321')).toBe('5511987654321')
+    expect(whatsappNumber('+1 262 555 0100')).toBe('12625550100')
+    expect(whatsappNumber('1 262 555 0100')).toBe('12625550100') // 11 dígitos sem 9 depois do "DDD": não é celular brasileiro
+  })
+
+  it('recusa números incompletos ou com DDD inexistente', () => {
+    for (const v of ['', '123', '98765-4321', '5501987654321', '+55 11 1234']) expect(() => whatsappNumber(v)).toThrow(WhatsappError)
+  })
+})
