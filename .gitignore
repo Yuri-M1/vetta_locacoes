@@ -54,3 +54,7 @@ next-env.d.ts
 /.open-next/
 /.wrangler/
 .dev.vars*
+
+# Chaves privadas (ex.: private.key da Vonage) nunca vão para o repositório
+private.key
+*.key

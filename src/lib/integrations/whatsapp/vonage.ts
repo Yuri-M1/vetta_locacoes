@@ -57,7 +57,7 @@ export class VonageWhatsapp implements WhatsappProvider {
     const body = (await res.json().catch(() => ({}))) as { message_uuid?: string }
     if (!res.ok) {
       const p = vonageProblem(body, res.status)
-      throw new WhatsappError(friendlyMessage(p.code, res.status), p.detail)
+      throw new WhatsappError(friendlyMessage(p.code, res.status, this.config.auth.supportsJwt), p.detail)
     }
     if (!body.message_uuid) throw new WhatsappError('A Vonage não retornou a identificação da mensagem.')
     return { messageId: body.message_uuid }
@@ -102,7 +102,7 @@ function bodyComponents(params: string[]) {
   return params.length ? [{ type: 'body', parameters: params.map((text) => ({ type: 'text', text: templateText(text) })) }] : []
 }
 
-function friendlyMessage(code: string | null, status: number): string {
+function friendlyMessage(code: string | null, status: number, jwt: boolean): string {
   switch (code) {
     case '1340':
       return 'Fora da janela de 24 horas: só um modelo aprovado pode iniciar a conversa com o motorista.'
@@ -121,7 +121,10 @@ function friendlyMessage(code: string | null, status: number): string {
     case '1000':
       return 'Limite de envios da Vonage atingido. Tente novamente mais tarde.'
   }
-  if (status === 401 || status === 403) return 'A Vonage recusou as credenciais. Confira VONAGE_APPLICATION_ID e VONAGE_PRIVATE_KEY (ou a API key e o secret).'
+  if ((status === 401 || status === 403) && !jwt) {
+    return 'A Vonage recusou o envio com API key e secret. Número de WhatsApp vinculado a uma aplicação exige o JWT da aplicação: configure VONAGE_APPLICATION_ID e VONAGE_PRIVATE_KEY.'
+  }
+  if (status === 401 || status === 403) return 'A Vonage recusou as credenciais. Confira VONAGE_APPLICATION_ID e VONAGE_PRIVATE_KEY (a chave precisa ser a do par gerado por último na aplicação).'
   if (status === 402) return 'Saldo insuficiente na conta da Vonage.'
   if (status === 429) return 'Limite de envios da Vonage atingido. Tente novamente mais tarde.'
   return status >= 500 ? 'A Vonage está indisponível no momento. Tente novamente.' : 'A Vonage recusou o envio.'

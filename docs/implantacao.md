@@ -182,8 +182,9 @@ O restante (filas, agendador, histórico, opt-out por SAIR) funciona igual. Vari
    mostra só a chave **pública**, que não serve para assinar). Cole o conteúdo inteiro, de
    `-----BEGIN PRIVATE KEY-----` a `-----END PRIVATE KEY-----`, em `VONAGE_PRIVATE_KEY`. Se o arquivo
    se perdeu, gere um novo par na aplicação (o anterior deixa de valer).
-   Alternativa só para envio: `VONAGE_API_KEY` + `VONAGE_API_SECRET` (Dashboard > Settings). Sem o
-   JWT, a consulta e a criação de modelos ficam desligadas.
+   API key + secret (`VONAGE_API_KEY` + `VONAGE_API_SECRET`) **não servem** quando o número de WhatsApp
+   está vinculado a uma aplicação (o caso normal): a Vonage responde 401 "You did not provide correct
+   credentials". Só funcionam para número sem aplicação, e sem consulta ou criação de modelos.
 3. **Número** → `VONAGE_WHATSAPP_NUMBER` (DDI + número, só dígitos). **Endereço**:
    `VONAGE_MESSAGES_API_URL=https://api.nexmo.com/v1/messages` (produção). O sandbox
    (`https://messages-sandbox.nexmo.com/v1/messages`) só envia do número do sandbox para quem entrou nele.

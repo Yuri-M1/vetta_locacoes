@@ -103,7 +103,10 @@ describe('Vonage: envio pelo WhatsApp', () => {
     const window = fakeFetch(422, { type: 'https://developer.vonage.com/api-errors/messages#1340', title: 'Outside of the allowed window', instance: 'i' })
     await expect(provider(window).sendText({ to: '5511987654321', body: 'oi' })).rejects.toThrow(/janela de 24 horas/)
     await expect(provider(fakeFetch(401, { type: 'x', title: 'Unauthorized', instance: 'i' })).sendText({ to: '5511987654321', body: 'oi' }))
-      .rejects.toThrow(/credenciais/)
+      .rejects.toThrow(/exige o JWT da aplicação/)
+    const jwtProvider = new VonageWhatsapp({ auth: new VonageAuth({ kind: 'jwt', applicationId: 'app-1', privateKey }), from: '15550001234', messagesUrl: 'https://api.nexmo.com/v1/messages', templateName: null, templateLanguage: 'pt_BR' },
+      fakeFetch(401, { type: 'x', title: 'Unauthorized', instance: 'i' }))
+    await expect(jwtProvider.sendText({ to: '5511987654321', body: 'oi' })).rejects.toThrow(/par gerado por último/)
     const none = fakeFetch(202, {})
     await expect(provider(none).sendText({ to: '123', body: 'oi' })).rejects.toThrow(/inválido/)
     expect(none).not.toHaveBeenCalled()
