@@ -1,0 +1,21 @@
+# Roda Trampo — landing page comercial
+
+Site estático independente do aplicativo Next.js. A página usa painel ilustrativo com dados fictícios.
+
+## Deploy automático no Cloudflare Workers
+
+Crie um novo Worker `rodatrampo-landing` conectado ao repositório `Yuri-M1/vetta_locacoes`, branch `main`; não altere o Worker existente `vetta-locacoes`.
+
+- Root directory: `/` (reutiliza Wrangler já instalado no monorepositório).
+- Build command: vazio (HTML/CSS/JS estáticos).
+- Deploy command: `pnpm exec wrangler deploy --config landing/wrangler.jsonc`.
+- Build watch paths: inclua `landing/**` para evitar deploy da landing em alterações do sistema.
+- Domínio personalizado: `landing.rodatrampo.com` (o Wrangler declara o domínio; Cloudflare configura DNS quando vincula o hostname ao Worker).
+
+Não configure CNAME para outro provedor. Não altere rodatrampo.com nem seus registros atuais.
+
+## Configuração
+
+Edite `public/config.js`: preço provisório, URL de cadastro e WhatsApp comercial. O login aponta para o sistema. Conforme docs/implantacao.md, cadastro público está desativado; antes de ativar, implemente provisionamento e autorização apropriados. CTAs sem URL apresentam mensagem de indisponibilidade.
+
+Teste local da raiz do repositório: `pnpm exec wrangler dev --config landing/wrangler.jsonc`.
