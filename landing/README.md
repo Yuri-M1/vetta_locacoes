@@ -8,7 +8,7 @@ Crie um novo Worker `rodatrampo-landing` conectado ao repositório `Yuri-M1/vett
 
 - Root directory: `landing` (o Wrangler da landing tem o nome correto do segundo Worker).
 - Build command: vazio (HTML/CSS/JS estáticos).
-- Deploy command: `npx --yes wrangler@4.176.0 deploy` (executa o Wrangler na pasta landing, com a versão fixada).
+- Deploy command: `node deploy.mjs` (copia exclusivamente a configuração e os arquivos estáticos para uma pasta temporária, fora do monorepositório; evita que o Wrangler delegue ao OpenNext).
 - Build watch paths: inclua `landing/**` para evitar deploy da landing em alterações do sistema.
 - Domínio personalizado: `landing.rodatrampo.com` (o Wrangler declara o domínio; Cloudflare configura DNS quando vincula o hostname ao Worker).
 
@@ -18,4 +18,4 @@ Não configure CNAME para outro provedor. Não altere rodatrampo.com nem seus re
 
 Edite `public/config.js`: preço provisório, URL de cadastro e WhatsApp comercial. O login aponta para o sistema. Conforme docs/implantacao.md, cadastro público está desativado; antes de ativar, implemente provisionamento e autorização apropriados. CTAs sem URL apresentam mensagem de indisponibilidade.
 
-Teste local da raiz do repositório: `pnpm exec wrangler dev --config landing/wrangler.jsonc`.
+Validação sem publicar: `node landing/deploy.mjs --dry-run` na raiz do repositório. Deploy manual autenticado: `node landing/deploy.mjs`. Não execute o Wrangler diretamente da raiz para publicar a landing.
