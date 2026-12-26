@@ -1,6 +1,6 @@
-// Quando o cadastro direto estiver disponível, preencha signupUrl. Até lá, o teste é solicitado pelo WhatsApp.
+// URL de entrada para novos usuários. O WhatsApp permanece como canal de suporte.
 window.RODA_CONFIG = {
-  signupUrl: "",
+  signupUrl: "https://rodatrampo.com",
   loginUrl: "https://rodatrampo.com/login",
   whatsappUrl: "https://wa.me/5561996366666?text=Ol%C3%A1%21%20Gostaria%20de%20saber%20mais%20sobre%20a%20Roda%20Trampo.",
   pricePerVehicle: 29.90,

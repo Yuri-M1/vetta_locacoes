@@ -16,6 +16,6 @@ Não configure CNAME para outro provedor. Não altere rodatrampo.com nem seus re
 
 ## Configuração
 
-Edite `public/config.js`: preço provisório, URL de cadastro e WhatsApp comercial. O login aponta para o sistema. Conforme docs/implantacao.md, cadastro público está desativado; antes de ativar, implemente provisionamento e autorização apropriados. CTAs sem URL apresentam mensagem de indisponibilidade.
+Edite `public/config.js`: preço provisório, URL de cadastro e WhatsApp comercial. O login aponta para o sistema. A entrada de novos usuários e o teste gratuito direcionam para `https://rodatrampo.com`. O WhatsApp permanece disponível para suporte. Se `signupUrl` estiver vazia, o CTA de teste utiliza o WhatsApp quando configurado.
 
 Validação sem publicar: `node landing/deploy.mjs --dry-run` na raiz do repositório. Deploy manual autenticado: `node landing/deploy.mjs`. Não execute o Wrangler diretamente da raiz para publicar a landing.
