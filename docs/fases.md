@@ -876,3 +876,11 @@ assinado 204 e gravado no banco, repetição ignorada).
   `private.key` e `*.key` estão no `.gitignore`.
 - O primeiro envio pela Vonage foi aceito, mas voltou com o erro 1022 (modelo inexistente ou não
   aprovado na conta do WhatsApp da Vonage): é preciso aprovar `lembrete_pagamento_semanal` nessa conta.
+- Payback do veículo (aba Financeiro do veículo, só admin/gerente): `public.vehicle_payback(veículo)`
+  (migration `20270105000100_veiculo_payback.sql`, teste pgTAP 17) calcula, no banco, valor de
+  aquisição − parcelas de aluguel recebidas (pagamentos não estornados, juros e multa inclusos; caução,
+  km excedente e despesas ficam fora). Mostra o percentual recuperado, quanto falta e a previsão da
+  data: primeiro as parcelas em aberto por vencimento (as atrasadas contam como hoje), depois o ritmo do
+  aluguel atual (semanal × 365/7/12); sem locação ativa, a média recebida nos últimos 90 dias. Quando já
+  alcançado, mostra a data em que os recebimentos empataram com a aquisição. Sem valor de aquisição,
+  pede para preencher o cadastro. E2E em `tests/e2e/veiculo-payback.spec.ts`.

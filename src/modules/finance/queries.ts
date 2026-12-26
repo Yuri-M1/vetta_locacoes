@@ -472,3 +472,33 @@ export async function getRentalDeposit(rentalId: string) {
   if (movements.error) throw movements.error
   return { summary: summary.data, movements: movements.data ?? [] }
 }
+
+/** Payback do veículo (cálculo oficial em public.vehicle_payback). */
+export type VehiclePayback = {
+  status: 'sem_valor' | 'em_andamento' | 'alcancado'
+  acquisition_value: number | null
+  acquisition_date: string | null
+  received: number
+  remaining?: number
+  progress_pct?: number
+  open_scheduled: number
+  overdue: number
+  active_rental: number | null
+  reached_on?: string | null
+  months_to_reach?: number | null
+  monthly_pace?: number | null
+  method?: 'parcelas' | 'parcelas_e_aluguel' | 'aluguel_atual' | 'media_recebimentos' | 'sem_previsao'
+  forecast_date?: string | null
+  months_to_forecast?: number | null
+  months_since_acquisition?: number | null
+}
+
+export async function getVehiclePayback(vehicleId: string): Promise<VehiclePayback | null> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('vehicle_payback', { p_vehicle: vehicleId })
+  if (error) {
+    console.error('[payback] vehicle_payback', error)
+    return null
+  }
+  return data as unknown as VehiclePayback
+}

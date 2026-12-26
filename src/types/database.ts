@@ -1478,6 +1478,9 @@ isOneToOne: false
                            },
 "rental_suspend":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"vehicle_payback":
+{ Args: { "p_vehicle": string }; Returns: Json
                            }
           }
           Enums: {

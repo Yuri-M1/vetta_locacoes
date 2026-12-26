@@ -35,7 +35,8 @@ import { MaintenanceList } from '@/components/maintenance/maintenance-list'
 import { PlannedList } from '@/components/maintenance/planned-list'
 import { ExpenseMiniList } from '@/components/finance/expense-mini-list'
 import { RecurrenceList } from '@/components/finance/recurrence-list'
-import { getFinancePeriods, getFinanceSummary, listRecurrences, listVehicleExpenses } from '@/modules/finance/queries'
+import { getFinancePeriods, getFinanceSummary, getVehiclePayback, listRecurrences, listVehicleExpenses } from '@/modules/finance/queries'
+import { VehiclePaybackCard } from '@/components/finance/vehicle-payback'
 import { getMaintenanceAlerts, listMaintenance, listPlannedMaintenance } from '@/modules/maintenance/records-queries'
 import { CalendarPlus, Plus, Repeat } from 'lucide-react'
 
@@ -63,7 +64,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
   // Fluxo previsto × realizado: semana a semana ou mês a mês (?fluxo=semana).
   const grain: FlowGrain = firstParam(sp.fluxo) === 'semana' ? 'semana' : 'mes'
   const flowRange = flowWindow(grain, todayISO())
-  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance, planned, expenses, recurrences, flow] = await Promise.all([
+  const [alertDays, { data: photo }, { data: history }, rentals, maintAlerts, maint, finance, planned, expenses, recurrences, flow, payback] = await Promise.all([
     getAlertDays(),
     supabase.from('vehicle_photos').select('thumb_path, storage_path').eq('vehicle_id', id).eq('kind', 'frontal')
       .order('created_at', { ascending: false }).limit(1).maybeSingle(),
@@ -77,6 +78,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
     canExpenses ? listVehicleExpenses(id) : Promise.resolve(null),
     canExpenses ? listRecurrences({ vehicleId: id }) : Promise.resolve([]),
     canFinance ? getFinancePeriods(flowRange, grain, id) : Promise.resolve([]),
+    canFinance ? getVehiclePayback(id) : Promise.resolve(null),
   ])
   const hasExpenses = Boolean(expenses && (recurrences.length || expenses.upcoming.length || expenses.recent.length))
   const reserved = v.status === 'disponivel' && rentals.some((r) => isOpenRental(r.status))
@@ -285,6 +287,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
           ) },
           ...(finance ? [{ value: 'financeiro', label: 'Financeiro', content: (
             <div className="grid gap-3">
+              {payback && <VehiclePaybackCard payback={payback} editHref={`/veiculos/${id}/editar`} />}
               <section className="grid gap-3" aria-labelledby="fluxo-titulo">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
