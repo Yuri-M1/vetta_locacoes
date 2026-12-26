@@ -6,9 +6,9 @@ Site estático independente do aplicativo Next.js. A página usa painel ilustrat
 
 Crie um novo Worker `rodatrampo-landing` conectado ao repositório `Yuri-M1/vetta_locacoes`, branch `main`; não altere o Worker existente `vetta-locacoes`.
 
-- Root directory: `/` (reutiliza Wrangler já instalado no monorepositório).
+- Root directory: `landing` (o Wrangler da landing tem o nome correto do segundo Worker).
 - Build command: vazio (HTML/CSS/JS estáticos).
-- Deploy command: `pnpm exec wrangler deploy --config landing/wrangler.jsonc`.
+- Deploy command: `npx --yes wrangler@4.176.0 deploy` (executa o Wrangler na pasta landing, com a versão fixada).
 - Build watch paths: inclua `landing/**` para evitar deploy da landing em alterações do sistema.
 - Domínio personalizado: `landing.rodatrampo.com` (o Wrangler declara o domínio; Cloudflare configura DNS quando vincula o hostname ao Worker).
 
