@@ -28,3 +28,10 @@ const menu=document.querySelector('.menu'), links=document.getElementById('navli
 function closeMenu(){links.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir menu')}
 menu.onclick=()=>{if(links.classList.contains('open'))closeMenu();else{links.classList.add('open');menu.setAttribute('aria-expanded','true');menu.setAttribute('aria-label','Fechar menu')}};
 links.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+
+// External manual links use the configurable URLs, with the HTML links as a fallback.
+document.querySelectorAll("[data-config-link]").forEach(link=>{
+  const value=config[link.dataset.configLink];
+  if(!value)return;
+  try{const url=new URL(value);if(url.protocol==="https:")link.href=url.href;}catch{}
+});

@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Roda Trampo | Rentabilidade e gestão de locação de veículos</title>
-<meta name="description" content="Simule a rentabilidade de carros e motos, estime o payback, compare investimentos e gerencie sua frota de locação. Teste a Roda Trampo por 7 dias grátis.">
+<meta name="description" content="Simule a rentabilidade de carros e motos, estime o payback, compare investimentos e gerencie sua frota de locação. Teste a Roda Trampo por 7 dias grátis e ganhe o Manual do Pequeno Locador.">
 <meta name="theme-color" content="#101319">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script src="config.js?v=20261226" defer></script><script src="app.js" defer></script>
+<link rel="stylesheet" href="manual.css?v=20261227">
+<script src="config.js?v=20261227" defer></script><script src="app.js?v=20261227" defer></script>
 </head>
 <body>
 <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -15,7 +16,7 @@
  <div class="wrap nav">
  <a href="#inicio" class="brand" aria-label="Roda Trampo — início"><img src="assets/logo.svg" alt="Roda Trampo"></a>
  <button class="menu" aria-expanded="false" aria-controls="navlinks" aria-label="Abrir menu"><span></span><span></span><span></span></button>
- <nav id="navlinks" class="navlinks" aria-label="Principal"><a href="#rentabilidade">Rentabilidade</a><a href="#funcionalidades">Funcionalidades</a><a href="#precos">Preços</a><a href="#faq">FAQ</a></nav>
+ <nav id="navlinks" class="navlinks" aria-label="Principal"><a href="#rentabilidade">Rentabilidade</a><a href="#funcionalidades">Funcionalidades</a><a href="#manual">Manual</a><a href="#precos">Preços</a><a href="#faq">FAQ</a></nav>
  <div class="nav-actions"><button class="link login" data-action="login">Entrar</button><button class="btn primary small" data-action="signup">Começar teste grátis</button></div>
  </div>
 </header>
@@ -27,7 +28,7 @@
     <h1>Planeje seu investimento. <em>Gerencie sua locação.</em></h1>
     <p>Descubra o potencial de rentabilidade de carros e motos antes de investir. Compare cenários, estime o retorno do capital e, quando começar, gerencie toda a sua operação em um só lugar.</p>
     <div class="hero-actions"><button class="btn primary" data-action="signup">Comece seus <span data-trial>7</span> dias grátis</button><a class="btn secondary" href="#rentabilidade">Conhecer o simulador</a></div>
-    <div class="hero-note"><span><svg><use href="#check"/></svg> <span data-direct-copy="Cadastro online">Atendimento para ativação</span></span><span><svg><use href="#check"/></svg> Suporte via WhatsApp</span></div>
+    <div class="hero-note"><span><svg><use href="#check"/></svg> <span data-direct-copy="Cadastro online">Atendimento para ativação</span></span><span><svg><use href="#check"/></svg> Suporte via WhatsApp</span><a class="hero-manual-link" href="#manual"><svg aria-hidden="true"><use href="#file"/></svg> Manual gratuito com o teste</a></div>
   </div>
   <div class="product">
     <div class="product-top"><span class="dots"><i></i><i></i><i></i></span><span>Roda Trampo · Painel de gestão</span><span class="product-indicator"></span></div>
@@ -50,6 +51,34 @@
   </div>
   <p class="lead" style="max-width:100%;margin:22px 0 18px">As projeções dependem das premissas informadas e não garantem retorno. Considere também os custos, a depreciação, os riscos e a liquidez de cada alternativa.</p>
   <div class="hero-actions"><button class="btn primary" data-action="signup">Teste o simulador por 7 dias grátis</button><a class="btn secondary" href="#funcionalidades">Conhecer as ferramentas de gestão</a></div>
+ </div>
+</section>
+<section class="section manual-section" id="manual" aria-labelledby="manual-title">
+ <div class="wrap manual-grid">
+  <div class="manual-visual">
+   <div class="manual-cover-stage">
+    <img class="manual-cover" src="assets/manual-cover.webp" width="893" height="1263" loading="lazy" alt="Capa do Manual do Pequeno Locador — Roda Trampo">
+   </div>
+   <p class="manual-caption">Guia digital em PDF · 36 páginas · 16 capítulos</p>
+  </div>
+  <div class="manual-copy">
+   <p class="overline">APRENDA A LOCAR COM MAIS CONFIANÇA</p>
+   <h2 id="manual-title">Manual do<br>Pequeno Locador.</h2>
+   <p class="manual-intro">Quer começar alugando seu próprio carro ou investir em uma pequena frota? Conheça os primeiros passos para estruturar seu negócio, calcular a rentabilidade e organizar a operação.</p>
+   <ul class="manual-topics">
+    <li><svg aria-hidden="true"><use href="#check"/></svg><span>Escolha do veículo e preços de locação e caução: UberX, Comfort, Black e elétricos</span></li>
+    <li><svg aria-hidden="true"><use href="#check"/></svg><span>Rentabilidade, payback e comparação com outros investimentos</span></li>
+    <li><svg aria-hidden="true"><use href="#check"/></svg><span>Alavancagem com consórcio, Pronampe e financiamento</span></li>
+    <li><svg aria-hidden="true"><use href="#check"/></svg><span>Seleção de motoristas, contratos de locação e aquisição em 48 meses</span></li>
+   </ul>
+   <div class="manual-offer">
+    <div class="manual-offer-heading"><span class="manual-offer-icon"><svg aria-hidden="true"><use href="#file"/></svg></span><div><h3>Ganhe o manual ao iniciar seu teste.</h3><p>Comece os 7 dias grátis na Roda Trampo e receba o guia sem custo adicional.</p></div></div>
+    <button class="btn primary full" data-action="signup">Quero testar grátis e ganhar o manual</button>
+    <p class="manual-claim">Após ativar seu teste, <a data-config-link="manualClaimUrl" href="https://wa.me/5561996366666?text=Ol%C3%A1%21%20Iniciei%20meu%20teste%20da%20Roda%20Trampo%20e%20gostaria%20de%20resgatar%20o%20Manual%20do%20Pequeno%20Locador.">solicite seu manual pelo WhatsApp</a> e informe o e-mail do cadastro para confirmação.</p>
+   </div>
+   <div class="manual-purchase"><div><h3>Prefere apenas o manual?</h3><p>Compre a versão digital separadamente pela Hotmart.</p></div><a class="btn secondary manual-buy" data-config-link="manualPurchaseUrl" href="https://pay.hotmart.com/D109225981J">Ver preço e comprar</a></div>
+   <p class="manual-disclaimer">Material educativo. Simulações não garantem retorno; modelos contratuais precisam de revisão profissional.</p>
+  </div>
  </div>
 </section>
 <section class="audiences section light">
@@ -80,7 +109,7 @@
 </section>
 <section class="section price-section" id="precos">
  <div class="wrap price-grid">
-  <div><p class="overline">ASSINATURA MENSAL</p><h2>Pague pelo tamanho<br>da sua frota.</h2><p class="lead">Comece com apenas um veículo e acompanhe o crescimento da sua operação. Calcule quanto ficaria sua assinatura.</p><ul class="price-benefits"><li><svg><use href="#check"/></svg> 7 dias de teste gratuito</li><li><svg><use href="#check"/></svg> Cobrança por quantidade de veículos</li><li><svg><use href="#check"/></svg> Suporte via WhatsApp</li><li><svg><use href="#check"/></svg> <span data-direct-copy="Cadastro direto pela internet">Solicitação de acesso pelo WhatsApp</span></li></ul></div>
+  <div><p class="overline">ASSINATURA MENSAL</p><h2>Pague pelo tamanho<br>da sua frota.</h2><p class="lead">Comece com apenas um veículo e acompanhe o crescimento da sua operação. Calcule quanto ficaria sua assinatura.</p><ul class="price-benefits"><li><svg><use href="#check"/></svg> 7 dias de teste gratuito</li><li><svg><use href="#check"/></svg> Manual do Pequeno Locador grátis com o teste</li><li><svg><use href="#check"/></svg> Cobrança por quantidade de veículos</li><li><svg><use href="#check"/></svg> Suporte via WhatsApp</li><li><svg><use href="#check"/></svg> <span data-direct-copy="Cadastro direto pela internet">Solicitação de acesso pelo WhatsApp</span></li></ul></div>
   <div class="calculator">
    <div class="calc-head"><span>Simulador de mensalidade</span><span class="plan-tag">SaaS mensal</span></div>
    <div class="quantity-line"><label for="quantity">Veículos na sua frota</label><div class="number-control"><button id="minus" aria-label="Diminuir quantidade">−</button><input id="quantity" type="number" value="3" min="1" max="100" step="1" aria-label="Quantidade de veículos"><button id="plus" aria-label="Aumentar quantidade">+</button></div></div>
@@ -99,14 +128,16 @@
   <details><summary>Posso comparar locação com outros investimentos?</summary><p>Sim. Compare cenários de locação entre diferentes categorias de veículos, como Uber X, Comfort e Black, e com alternativas tradicionais de investimento. As projeções não garantem ganhos: custos, riscos e liquidez também devem ser avaliados.</p></details>
   <details><summary>Posso usar a plataforma com apenas um veículo?</summary><p>Sim. A Roda Trampo foi pensada para quem está começando com um carro e para quem já administra uma pequena frota.</p></details>
   <details><summary>Como funciona o teste gratuito?</summary><p data-direct-copy="Crie sua conta e conheça a plataforma durante 7 dias de teste gratuito.">Solicite seu acesso pelo WhatsApp. Após a ativação da conta, você poderá conhecer a plataforma durante 7 dias de teste gratuito.</p></details>
+  <details><summary>Como recebo o Manual do Pequeno Locador gratuitamente?</summary><p>Inicie o teste de 7 dias da Roda Trampo. Após a ativação, <a class="inline-link" href="https://wa.me/5561996366666?text=Ol%C3%A1%21%20Iniciei%20meu%20teste%20da%20Roda%20Trampo%20e%20gostaria%20de%20resgatar%20o%20Manual%20do%20Pequeno%20Locador." data-config-link="manualClaimUrl">solicite o manual pelo WhatsApp</a> e informe o e-mail usado no cadastro. O suporte verificará o acesso ao teste e enviará o PDF sem custo adicional.</p></details>
+  <details><summary>Posso comprar apenas o manual, sem testar a plataforma?</summary><p>Sim. Você pode adquirir o guia digital separadamente <a class="inline-link" href="https://pay.hotmart.com/D109225981J" data-config-link="manualPurchaseUrl">pelo checkout da Hotmart</a>, onde poderá conferir o preço e as condições de compra.</p></details>
   <details><summary>Como funciona a mensalidade?</summary><p>A assinatura é mensal e calculada com base na quantidade de veículos. O valor exibido no simulador é provisório até a confirmação comercial.</p></details>
   <details><summary>Preciso instalar algum programa?</summary><p>A plataforma é acessada online pelo navegador.</p></details>
   <details><summary>Como entro em contato com o suporte?</summary><p>Entre em contato com o suporte da Roda Trampo pelo WhatsApp.</p></details>
  </div></div>
 </section>
-<section class="final-cta"><div class="wrap final-row"><div><h2>Seu próximo passo começa com informação.</h2><p>Simule a rentabilidade, compare alternativas e organize sua locação. Experimente por 7 dias grátis.</p></div><button class="btn inverse" data-action="signup">Comece seus 7 dias grátis</button></div></section>
+<section class="final-cta"><div class="wrap final-row"><div><h2>Seu próximo passo começa com informação.</h2><p>Simule a rentabilidade, compare alternativas e organize sua locação. Experimente por 7 dias grátis e ganhe o Manual do Pequeno Locador.</p></div><button class="btn inverse" data-action="signup">Comece seus 7 dias grátis</button></div></section>
 </main>
-<footer><div class="wrap footer-main"><div><a href="#inicio" class="brand"><img src="assets/logo.svg" alt="Roda Trampo"></a><p>Seu negócio de locação, sob controle.</p></div><div class="footer-links"><a href="#rentabilidade">Rentabilidade</a><a href="#funcionalidades">Funcionalidades</a><a href="#precos">Preços</a><a href="#faq">FAQ</a><button class="link" data-action="whatsapp">Contato</button></div></div><div class="wrap footer-bottom"><span>© 2026 Vetta Locações. Todos os direitos reservados.</span><span>Plataforma Roda Trampo · CNPJ: 41.221.432/0001-00</span></div></footer>
+<footer><div class="wrap footer-main"><div><a href="#inicio" class="brand"><img src="assets/logo.svg" alt="Roda Trampo"></a><p>Seu negócio de locação, sob controle.</p></div><div class="footer-links"><a href="#rentabilidade">Rentabilidade</a><a href="#funcionalidades">Funcionalidades</a><a href="#manual">Manual</a><a href="#precos">Preços</a><a href="#faq">FAQ</a><button class="link" data-action="whatsapp">Contato</button></div></div><div class="wrap footer-bottom"><span>© 2026 Vetta Locações. Todos os direitos reservados.</span><span>Plataforma Roda Trampo · CNPJ: 41.221.432/0001-00</span></div></footer>
 <dialog id="modal"><div class="modal-content"><button class="close" aria-label="Fechar">×</button><h2 id="modal-title"></h2><p id="modal-text"></p><button class="btn primary" id="modal-ok">Entendi</button></div></dialog>
 <dialog class="image-dialog" id="image-dialog"><button class="close" aria-label="Fechar painel">×</button><div class="dashboard-demo" role="img" aria-label="Painel ilustrativo com dados fictícios"><aside><img src="assets/logo.svg" alt="Roda Trampo"><span>OPERAÇÃO</span><span>Painel</span><span>Motoristas</span><span>Veículos</span><span>Locações</span><span>GESTÃO</span><span>Financeiro</span><span>Manutenção</span><span>Contratos</span><span>Vistorias</span><span>Mensagens</span><span>Relatórios</span><span>Simulações</span></aside><div class="demo-main"><small>DEMONSTRAÇÃO</small><h3>Visão geral da operação</h3><div class="demo-filters">Este mês　 ·　 Toda a frota　 ·　 Todos os motoristas</div><div class="demo-cards"><div>Frota<strong>5</strong>veículos</div><div>Disponíveis<strong>1</strong>pronto para locar</div><div>Locados<strong>4</strong>80% de ocupação</div><div>Manutenção<strong>0</strong>fora de operação</div></div><h4>Indicadores financeiros</h4><div class="demo-cards"><div>Receita contratada<strong>R$ 4.800</strong>aluguéis devidos</div><div>Receita recebida<strong>R$ 3.600</strong>pagamentos</div><div>Contas a receber<strong>R$ 1.200</strong>em aberto</div><div>Inadimplência<strong>0%</strong>parcelas vencidas</div></div><div class="demo-charts"><div><h4>Competência</h4><p>Receita de locação <b>R$ 4.800</b></p><p>Despesas <b>R$ 800</b></p><p>Resultado operacional <b>R$ 4.000</b></p></div><div><h4>Caixa</h4><p>Valores recebidos <b>R$ 3.600</b></p><p>Despesas pagas <b>R$ 800</b></p><p>Resultado <b>R$ 2.800</b></p></div></div></div></div></dialog>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbol-defs" aria-hidden="true"><defs>
