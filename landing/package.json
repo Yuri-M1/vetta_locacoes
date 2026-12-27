@@ -1,9 +1,0 @@
-{
-  "name": "rodatrampo-landing",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "deploy": "node deploy.mjs",
-    "deploy:check": "node deploy.mjs --dry-run"
-  }
-}
