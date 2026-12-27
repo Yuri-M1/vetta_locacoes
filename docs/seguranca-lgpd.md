@@ -107,6 +107,7 @@ permitidos são restringidos no próprio bucket.
   corpo assinado com `WHATSAPP_APP_SECRET` (HMAC-SHA256 em X-Hub-Signature-256). As duas rotas são
   públicas no proxy, mas sem segredo respondem 401/503. As funções `messaging_*` são executáveis só
   pela service role. A URL e o segredo do processador ficam no Supabase Vault, não em tabela.
+- Manual do teste: endereço de e-mail do responsável enviado ao Resend apenas para entregar o material prometido. O PDF fica no bucket privado `trial-materials`, inacessível a clientes anônimos/autenticados; a fila `private.trial_manual_deliveries` só é operada por RPCs da service role. Chave do Resend fica no Worker; logs não incluem destinatário nem resposta bruta do provedor. O registro é excluído junto à locadora.
 - Senhas: apenas no Supabase Auth (mín. 8 caracteres, maiúsculas, minúsculas e números).
 - Cabeçalhos de segurança em `next.config.ts` (HSTS, nosniff, frame DENY, Permissions-Policy).
 

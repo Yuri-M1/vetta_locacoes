@@ -56,6 +56,7 @@ locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta
   `public.tenant_signup` (cria a locadora e copia os padrões: tipos de veículo, categorias de
   manutenção, modelos de contrato publicados) e cria o usuário administrador já confirmado. Limite de
   5 por hora por hash do IP; campo isca contra robôs.
+- **Manual do teste**: a ativação da nova locadora enfileira uma entrega privada, tentada imediatamente após a criação do usuário; o agendador tenta novamente quando necessário. O servidor valida o SHA-256 do PDF do bucket privado `trial-materials` e envia o anexo via Resend. Veja `docs/manual-teste.md`.
 - **Painel da plataforma** (`/admin`, usuários em `platform_admins`, marcados por
   `app_metadata.platform_admin`): visão geral (MRR, inadimplência, recebido, previsão de receita,
   testes terminando, mensalidades vencendo), locadoras com contagens (veículos, motoristas, locações,

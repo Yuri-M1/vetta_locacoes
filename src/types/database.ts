@@ -1720,6 +1720,15 @@ isOneToOne: false
 "platform_payment_reverse":
 { Args: { "p_payment": string,"p_reason": string }; Returns: undefined
                            },
+"platform_manual_claim":
+{ Args: { "p_limit"?: number,"p_tenant"?: string }; Returns: Json[]
+                           },
+"platform_manual_enqueue":
+{ Args: { "p_tenant": string }; Returns: undefined
+                           },
+"platform_manual_finish":
+{ Args: { "p_claim": string,"p_error": string,"p_provider_id": string,"p_retry": boolean,"p_tenant": string }; Returns: boolean
+                           },
 "platform_public_info":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

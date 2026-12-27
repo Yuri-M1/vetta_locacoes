@@ -27,6 +27,7 @@ export default function PrivacyPage() {
       <h2>3. Para que usamos</h2>
       <ul>
         <li>Prestar o serviço contratado, autenticar usuários e manter cada locadora isolada das demais (execução de contrato).</li>
+        <li>Entregar por e-mail o material educativo incluído no teste gratuito e registrar o resultado do envio.</li>
         <li>Prevenir fraudes e abusos e manter a segurança do sistema (legítimo interesse).</li>
         <li>Cumprir obrigações legais e fiscais.</li>
       </ul>
@@ -35,7 +36,7 @@ export default function PrivacyPage() {
       <h2>4. Compartilhamento</h2>
       <p>
         Usamos fornecedores para operar o serviço: banco de dados e armazenamento de arquivos (Supabase), hospedagem (Cloudflare),
-        envio de e-mails de acesso e, quando a locadora ativa a mensageria, o provedor de WhatsApp. Alguns servidores podem ficar
+        envio de e-mails de acesso e entrega do manual (Resend), e, quando a locadora ativa a mensageria, o provedor de WhatsApp. Alguns servidores podem ficar
         fora do Brasil; nesses casos a transferência segue o art. 33 da LGPD.
       </p>
 
