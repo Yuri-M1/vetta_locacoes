@@ -1,12 +1,13 @@
 -- Edição de locação em andamento: parcelas pagas mantidas, em aberto refeitas, motivo e histórico.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(35);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-00000000e0a1', 'admin14@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Edição"}'),
-  ('00000000-0000-0000-0000-00000000e0a2', 'gerente14@teste.local',  '{"role":"gerente"}',  '{"full_name":"Gerente Edição"}'),
-  ('00000000-0000-0000-0000-00000000e0a3', 'operador14@teste.local', '{"role":"operador"}', '{"full_name":"Operador Edição"}');
+  ('00000000-0000-0000-0000-00000000e0a1', 'admin14@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Edição"}'),
+  ('00000000-0000-0000-0000-00000000e0a2', 'gerente14@teste.local',  '{"role":"gerente","tenant_id":"00000000-0000-4000-a000-000000000001"}',  '{"full_name":"Gerente Edição"}'),
+  ('00000000-0000-0000-0000-00000000e0a3', 'operador14@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Edição"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin

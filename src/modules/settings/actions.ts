@@ -18,19 +18,20 @@ export async function updateCompanySettingsAction(input: unknown): Promise<Actio
   if (error) return dbError(error)
   // Nome usado nos e-mails de acesso (metadados das contas): falha aqui não desfaz o cadastro.
   const after = await companyDisplayName(supabase)
-  if (after !== before) await syncCompanyNameToUsers(after).catch(() => undefined)
+  if (after !== before) await syncCompanyNameToUsers(supabase, after).catch(() => undefined)
 
   revalidatePath('/configuracoes', 'layout')
   revalidatePath('/dashboard')
   return { ok: true, message: 'Dados da empresa salvos.' }
 }
 
-const LOGO_PATH = /^logo\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp|svg)$/
+// Cada locadora grava o logotipo sob o próprio id (a política do Storage confere).
+const LOGO_PATH = /^([0-9a-f-]{36})\/logo\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp|svg)$/
 
 /** Registra o logotipo já enviado ao bucket `branding` (upload feito pelo navegador, protegido por RLS). */
 export async function setCompanyLogoAction(path: string | null): Promise<ActionResult> {
-  await requirePermission('settings.company')
-  if (path !== null && !LOGO_PATH.test(path)) return { ok: false, error: 'Arquivo de logotipo inválido.' }
+  const me = await requirePermission('settings.company')
+  if (path !== null && LOGO_PATH.exec(path)?.[1] !== me.tenant_id) return { ok: false, error: 'Arquivo de logotipo inválido.' }
 
   const supabase = await createClient()
   const { data: current } = await supabase.from('company_settings').select('logo_path').eq('id', 1).single()

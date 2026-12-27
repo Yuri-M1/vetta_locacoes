@@ -14,7 +14,10 @@ import { companyDisplayName } from '@/modules/users/brand'
 const uuid = z.uuid()
 
 export async function createUserAction(input: unknown): Promise<ActionResult> {
-  await requirePermission('settings.users')
+  const me = await requirePermission('settings.users')
+  // O novo usuário pertence sempre à locadora de quem o cria.
+  const tenantId = me.tenant_id
+  if (!tenantId) return { ok: false, error: 'Sua conta não pertence a uma locadora.' }
   const parsed = createUserSchema.safeParse(input)
   if (!parsed.success) return validationError(parsed.error)
   const data = parsed.data
@@ -29,23 +32,23 @@ export async function createUserAction(input: unknown): Promise<ActionResult> {
       email: data.email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.full_name, company_name: companyName },
-      app_metadata: { role: data.role },
+      user_metadata: { full_name: data.full_name, company_name: companyName, tenant_id: tenantId },
+      app_metadata: { role: data.role, tenant_id: tenantId },
     })
     if (error) return authAdminError(error)
     userId = created.user?.id
   } else {
     const origin = (await headers()).get('origin') ?? publicEnv.NEXT_PUBLIC_SITE_URL
     const { data: invited, error } = await admin.auth.admin.inviteUserByEmail(data.email, {
-      data: { full_name: data.full_name, company_name: companyName },
+      data: { full_name: data.full_name, company_name: companyName, tenant_id: tenantId },
       redirectTo: `${origin}/auth/confirm?next=/redefinir-senha`,
     })
     if (error) return authAdminError(error)
     userId = invited.user?.id
-    // O convite não aceita app_metadata: papel e ativação são aplicados diretamente no perfil
-    // (contas sem papel definido pelo servidor nascem inativas).
+    // O convite não aceita app_metadata: papel, locadora e ativação são aplicados no perfil
+    // (contas sem papel definido pelo servidor nascem inativas e sem locadora).
     if (userId) {
-      const { error: roleError } = await admin.from('profiles').update({ role: data.role, active: true }).eq('id', userId)
+      const { error: roleError } = await admin.from('profiles').update({ role: data.role, active: true, tenant_id: tenantId }).eq('id', userId)
       if (roleError) return dbError(roleError, 'Usuário convidado, mas não foi possível definir o papel.')
     }
   }
@@ -87,8 +90,10 @@ export async function setUserActiveAction(userId: string, active: boolean): Prom
   if (id.data === me.id) return { ok: false, error: 'Você não pode desativar o seu próprio acesso.' }
 
   const supabase = await createClient()
-  const { error } = await supabase.from('profiles').update({ active }).eq('id', id.data)
+  // A RLS só deixa alterar usuários da própria locadora; sem linha alterada, nada de mexer no Auth.
+  const { data: changed, error } = await supabase.from('profiles').update({ active }).eq('id', id.data).select('id')
   if (error) return dbError(error)
+  if (!changed?.length) return { ok: false, error: 'Usuário não encontrado.' }
 
   // Bloqueia (ou libera) o login no Auth, encerrando o acesso também na renovação do token.
   const admin = createAdminClient()

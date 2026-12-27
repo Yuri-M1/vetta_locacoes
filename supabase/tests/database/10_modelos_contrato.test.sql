@@ -2,11 +2,12 @@
 -- um modelo vigente por tipo, tipo de contrato na locação e representante legal da locadora.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(24);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-00000000a0a1', 'admin10@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Modelos"}'),
-  ('00000000-0000-0000-0000-00000000a0a3', 'operador10@teste.local', '{"role":"operador"}', '{"full_name":"Operador Modelos"}');
+  ('00000000-0000-0000-0000-00000000a0a1', 'admin10@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Modelos"}'),
+  ('00000000-0000-0000-0000-00000000a0a3', 'operador10@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Modelos"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin

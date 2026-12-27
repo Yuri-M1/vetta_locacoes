@@ -6,19 +6,26 @@ export const USERS = {
   admin: 'admin@vetta.demo',
   gerente: 'gerente@vetta.demo',
   operador: 'operador@vetta.demo',
+  plataforma: 'plataforma@vetta.demo',
 } as const
 
 /** Segredos fictícios do webhook da Meta, só para os testes (passados ao servidor em playwright.config.ts). */
 export const E2E_WHATSAPP_APP_SECRET = 'e2e-app-secret-somente-teste'
 export const E2E_WHATSAPP_VERIFY_TOKEN = 'e2e-verify-token-somente-teste'
 
+export const DEMO_TENANT = '00000000-0000-4000-a000-000000000001'
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://127.0.0.1:54321'
 export const MAILPIT_URL = 'http://127.0.0.1:54324'
 
 export function adminClient() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY ausente (rode com --env-file ou exporte a variável).')
-  return createClient(SUPABASE_URL, key, { auth: { autoRefreshToken: false, persistSession: false } })
+  // Registros criados pelos testes pertencem à locadora de demonstração (Vetta Locações): o banco usa
+  // este cabeçalho como locadora padrão só quando a chamada vem da service role.
+  return createClient(SUPABASE_URL, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { headers: { 'x-rodatrampo-tenant': DEMO_TENANT } },
+  })
 }
 
 export async function login(page: Page, email: string, password = DEMO_PASSWORD) {

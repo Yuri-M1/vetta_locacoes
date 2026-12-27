@@ -2,7 +2,7 @@ import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import {
-  adminClient, dayBR, DEMO_PASSWORD, expectNoHorizontalOverflow, gotoReady, login, randomCpf, randomDigits, randomPlate, SUPABASE_URL,
+  adminClient, dayBR, DEMO_TENANT, DEMO_PASSWORD, expectNoHorizontalOverflow, gotoReady, login, randomCpf, randomDigits, randomPlate, SUPABASE_URL,
   trackConsoleErrors, USERS,
 } from './helpers'
 
@@ -118,7 +118,7 @@ test.describe('ajustes', () => {
 
   test('locador pessoa física: CPF e qualificação no cadastro da empresa', async ({ page }) => {
     const admin = adminClient()
-    const { data: before, error } = await admin.from('company_settings').select('*').eq('id', 1).single()
+    const { data: before, error } = await admin.from('company_settings').select('*').eq('tenant_id', DEMO_TENANT).single()
     if (error) throw error
     try {
       await login(page, USERS.admin)
@@ -136,7 +136,7 @@ test.describe('ajustes', () => {
       await page.getByLabel('Profissão').fill('empresária')
       await page.getByRole('button', { name: 'Salvar alterações' }).click()
       await expect(page.getByText('Dados da empresa salvos.')).toBeVisible()
-      const { data: after } = await admin.from('company_settings').select('person_type, cpf, legal_name, marital_status').eq('id', 1).single()
+      const { data: after } = await admin.from('company_settings').select('person_type, cpf, legal_name, marital_status').eq('tenant_id', DEMO_TENANT).single()
       expect(after).toEqual({ person_type: 'pf', cpf, legal_name: 'Maria Teste da Silva (DEMO)', marital_status: 'casado' })
 
       await page.reload()
@@ -145,7 +145,7 @@ test.describe('ajustes', () => {
     } finally {
       const { id: _id, created_at: _c, updated_at: _u, ...restore } = before
       void _id; void _c; void _u
-      await admin.from('company_settings').update(restore).eq('id', 1)
+      await admin.from('company_settings').update(restore).eq('tenant_id', DEMO_TENANT)
     }
   })
 
@@ -229,7 +229,7 @@ test.describe('ajustes', () => {
     test.setTimeout(90_000)
     const errors = trackConsoleErrors(page)
     const vehicle = await createVehicle()
-    const { data: category } = await adminClient().from('maintenance_categories').select('id, name').eq('active', true).limit(1).single()
+    const { data: category } = await adminClient().from('maintenance_categories').select('id, name').eq('tenant_id', DEMO_TENANT).eq('active', true).limit(1).single()
 
     await login(page, USERS.gerente)
     await gotoReady(page, `/manutencao/previstas/nova?veiculo=${vehicle.id}`)

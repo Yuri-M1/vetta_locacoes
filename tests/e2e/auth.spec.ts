@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { adminClient, expectNoHorizontalOverflow, login, trackConsoleErrors, USERS, waitForEmail } from './helpers'
+import { adminClient, DEMO_TENANT, expectNoHorizontalOverflow, login, trackConsoleErrors, USERS, waitForEmail } from './helpers'
 
 test.describe('autenticação', () => {
   test('rota interna sem sessão redireciona para o login preservando o destino', async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe('autenticação', () => {
       password: 'Inicial123',
       email_confirm: true,
       user_metadata: { full_name: 'Teste Recuperação (DEMO)' },
-      app_metadata: { role: 'operador' },
+      app_metadata: { role: 'operador', tenant_id: DEMO_TENANT },
     })
     expect(error).toBeNull()
 

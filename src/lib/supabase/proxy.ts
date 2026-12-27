@@ -53,7 +53,8 @@ export async function updateSession(request: NextRequest) {
     return redirectWithCookies(url, response)
   }
 
-  if (isAuthenticated && pathname === '/login') {
+  // Quem já entrou vai direto ao sistema (o painel decide: locadora, assinatura ou plataforma).
+  if (isAuthenticated && (pathname === '/login' || pathname === '/cadastro')) {
     const url = request.nextUrl.clone()
     url.pathname = '/dashboard'
     url.search = ''

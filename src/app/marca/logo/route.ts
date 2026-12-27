@@ -4,8 +4,9 @@ import { pdfLogo } from '@/lib/pdf-logo'
 import type { Database } from '@/types/database'
 
 // Logomarca do locador para os e-mails do Supabase Auth (convite e redefinição de senha):
-// os modelos apontam para {{ .SiteURL }}/marca/logo, então trocar o logotipo em
-// Configurações > Empresa muda os próximos e-mails sem mexer no painel do Supabase.
+// os modelos apontam para {{ .SiteURL }}/marca/logo?t={{ .Data.tenant_id }} (a locadora do usuário), então
+// trocar o logotipo em Configurações > Empresa muda os próximos e-mails sem mexer no painel do Supabase.
+// Sem locadora (ou locadora sem logotipo), entrega o logotipo do Rodatrampo.
 // Rota pública: só entrega a imagem do bucket público `branding` (ou o logotipo padrão).
 export const dynamic = 'force-dynamic'
 
@@ -16,13 +17,19 @@ function fallback() {
   return new Response(new Uint8Array(pdfLogo()), { headers: { 'Content-Type': 'image/png', 'Cache-Control': CACHE } })
 }
 
-export async function GET() {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+// Caminhos aceitos: "<locadora>/logo/<uuid>.<ext>" (atual) e "logo/<uuid>.<ext>" (anterior ao multi-tenant).
+const LOGO_PATH = /^(?:[0-9a-f-]{36}\/)?logo\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp|svg)$/
+
+export async function GET(request: Request) {
+  const tenant = new URL(request.url).searchParams.get('t') ?? ''
+  if (!UUID.test(tenant)) return fallback()
   try {
     const supabase = createClient<Database>(publicEnv.NEXT_PUBLIC_SUPABASE_URL, publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
     })
-    const { data: path } = await supabase.rpc('brand_logo_path')
-    const ext = typeof path === 'string' ? /^logo\/[0-9a-f-]{36}\.(png|jpg|jpeg|webp|svg)$/.exec(path)?.[1] : undefined
+    const { data: path } = await supabase.rpc('brand_logo_path', { p_tenant: tenant })
+    const ext = typeof path === 'string' ? LOGO_PATH.exec(path)?.[1] : undefined
     if (!path || !ext) return fallback()
     const image = await fetch(supabase.storage.from('branding').getPublicUrl(path).data.publicUrl)
     if (!image.ok) return fallback()

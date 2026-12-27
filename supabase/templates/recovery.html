@@ -9,7 +9,7 @@
   </head>
   <!-- Rodatrampo — mesmo visual das telas do app (asfalto #0E1217, painel #161B22, sinal #F5B82E).
        Logo do Rodatrampo em {{ .SiteURL }}/brand/rodatrampo-logo-email.png; logotipo do locador em
-       {{ .SiteURL }}/marca/logo (Configurações > Empresa) e nome nos metadados da conta.
+       {{ .SiteURL }}/marca/logo?t=<locadora> (Configurações > Empresa) e nome nos metadados da conta.
        O link usa token_hash na rota /auth/confirm do app: funciona em qualquer navegador. -->
   <body style="margin:0;padding:0;background:#0E1217;font-family:Arial,Helvetica,sans-serif;color:#F3F5F7" bgcolor="#0E1217">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0E1217" style="background:#0E1217;padding:32px 16px">
@@ -25,7 +25,7 @@
           <tr><td style="padding:28px 28px 0">
             <table role="presentation" cellpadding="0" cellspacing="0"><tr>
               <td bgcolor="#FFFFFF" style="background:#FFFFFF;border-radius:8px;padding:6px 10px">
-                <img src="{{ .SiteURL }}/marca/logo" alt="{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}" height="28"
+                <img src="{{ .SiteURL }}/marca/logo?t={{ .Data.tenant_id }}" alt="{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}" height="28"
                      style="display:block;height:28px;max-width:140px;width:auto;border:0;outline:none;text-decoration:none">
               </td>
               <td style="padding-left:12px;font-size:13px;line-height:18px;color:#939EAC">Conta de acesso de<br><strong style="color:#F3F5F7">{{ if .Data.company_name }}{{ .Data.company_name }}{{ else }}sua locadora{{ end }}</strong></td>

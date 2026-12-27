@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { adminClient, dayBR, gotoReady, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS } from './helpers'
+import { adminClient, DEMO_TENANT, dayBR, gotoReady, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS } from './helpers'
 
 const created = { rentals: [] as string[], drivers: [] as string[], vehicles: [] as string[] }
 
@@ -207,7 +207,7 @@ test.describe('contratos', () => {
   test('administrador: modelos de contrato, rascunho com validação de campos e prévia', async ({ page }, testInfo) => {
     // Um rascunho por tipo de contrato: roda em um único projeto para não concorrer.
     test.skip(testInfo.project.name !== 'desktop', 'somente desktop')
-    await adminClient().from('contract_templates').delete().is('published_at', null)
+    await adminClient().from('contract_templates').delete().eq('tenant_id', DEMO_TENANT).is('published_at', null)
     await login(page, USERS.admin)
     await gotoReady(page, '/configuracoes/contratos')
     const locacao = page.getByRole('region', { name: 'Contrato de locação', exact: true })

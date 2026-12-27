@@ -22,6 +22,48 @@ PostgreSQL = fonte oficial dos dados. Cálculos financeiros em SQL (funções/vi
   desligado — praticamente nada é compartilhável entre usuários e os dados financeiros precisam
   estar sempre atuais. `experimental.useOffline` também não é usado (reenvia Server Actions).
 
+## Multi-locadora (SaaS)
+
+Cada locadora cliente é um **tenant** (`public.tenants`). Os dados existentes pertencem à
+locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta de cobrança).
+
+- **Isolamento no banco**: 35 tabelas de negócio têm `tenant_id` (padrão
+  `private.insert_tenant_id()`) e a política RESTRICTIVE `tenant_isolation`
+  (`tenant_id = private.current_tenant_id()`), somada às políticas por papel. O Storage tem a
+  política RESTRICTIVE `storage_tenant_isolation` (o 1º segmento do caminho precisa ser um registro
+  visível ao usuário; logotipo em `<tenant>/logo/<uuid>.ext`).
+- **`private.current_tenant_id()`**: com usuário, a locadora do perfil, só se o perfil estiver ativo
+  e a locadora com acesso liberado; sem usuário (pg_cron, service role), o GUC `app.tenant_id` ou o
+  cabeçalho `x-rodatrampo-tenant` enviado com a chave service_role. Locadora bloqueada não enxerga
+  nada além do próprio perfil.
+- **Funções `security definer`** pertencem ao papel `rt_definer` (NOLOGIN), que está sujeito às
+  mesmas políticas de locadora: uma função esquecida não vaza dados de outra locadora. Exceções
+  (funções da plataforma, autenticação, rotinas que percorrem todas as locadoras) ficam em
+  `private.definer_owner_exempt`. **Toda migration que cria função `security definer` termina com
+  `select private.assign_definer_owner();`** (o teste pgTAP 18 exige que reste 0 para mover).
+- **Numeração por locadora** (LOC, despesas, recibos, vistorias…): `private.tenant_counters` +
+  triggers `a00_<tabela>_number`. Índices únicos (CPF, placa, nomes, números) também por locadora.
+- **Mensalidade por veículo**: `private.tenant_monthly_price` = preço por veículo (padrão em
+  `platform_settings.price_per_vehicle`, negociável em `tenants.price_per_vehicle`) × veículos cadastrados
+  (sem excluídos e vendidos), mínimo 1. Usada na assinatura, no MRR, na inadimplência e na previsão.
+- **Landing**: site estático em `landing/` (Worker próprio, landing.rodatrampo.com); `/` do sistema
+  redireciona o visitante para ela (`NEXT_PUBLIC_LANDING_URL`) e quem está logado para o painel.
+- **Assinatura** (`private.tenant_state`): `teste` (7 dias desde o cadastro) → `teste_expirado`;
+  pago: `em_dia` → `atrasada` (carência configurável, padrão 5 dias) → `bloqueada`; também
+  `isenta` e `suspensa`. Acesso liberado em teste, em dia, atrasada e isenta.
+  `public.my_subscription()` alimenta o aviso no topo e a tela `/assinatura`.
+- **Cadastro público** (`/cadastro`): Server Action com a service role chama
+  `public.tenant_signup` (cria a locadora e copia os padrões: tipos de veículo, categorias de
+  manutenção, modelos de contrato publicados) e cria o usuário administrador já confirmado. Limite de
+  5 por hora por hash do IP; campo isca contra robôs.
+- **Painel da plataforma** (`/admin`, usuários em `platform_admins`, marcados por
+  `app_metadata.platform_admin`): visão geral (MRR, inadimplência, recebido, previsão de receita,
+  testes terminando, mensalidades vencendo), locadoras com contagens (veículos, motoristas, locações,
+  usuários) e registro manual de pagamentos, estornos, ajustes e suspensão — tudo por funções
+  `platform_*` que exigem administrador da plataforma.
+- Rotinas do sistema (mensageria, despesas recorrentes) percorrem as locadoras com o GUC de cada
+  uma; locadora sem acesso não recebe envios.
+
 ## Estrutura
 
 ```
@@ -75,7 +117,7 @@ scripts/               criação de admin, usuários demo, geração da marca, c
 | --- | --- |
 | Paleta do quadro oficial de identidade (`#0A1522`, `#C89A58`…) em vez da "paleta sugerida" da especificação | O quadro é a fonte oficial da marca; cores centralizadas em `globals.css` |
 | Tema escuro (marinho) como padrão | Regra da marca: "marinho é o fundo padrão" |
-| Cadastro público desativado no Auth | Sistema interno: só o administrador cria usuários |
+| Cadastro público desativado no Auth | Sistema interno: só o administrador cria usuários || Cadastro público desativado no Auth; novas locadoras só por `/cadastro` (Server Action + service role) | O cadastro cria locadora e administrador juntos, com limite por IP; ninguém cria conta solta pelo endpoint do Auth |
 | Papel vem de `app_metadata` (só service role) e é mantido em `profiles.role` | `user_metadata` é editável pelo próprio usuário |
 | Links de e-mail com `token_hash` (`/auth/confirm`) | Funciona mesmo abrindo o e-mail em outro dispositivo |
 | `<select>` nativo nos formulários | Seletor do sistema no celular; melhor acessibilidade |
@@ -136,4 +178,7 @@ scripts/               criação de admin, usuários demo, geração da marca, c
 | E-mails do Auth com a marca do locador: imagem em `{{ .SiteURL }}/marca/logo` (rota pública que lê só o caminho do logotipo por `brand_logo_path`) e nome em `{{ .Data.company_name }}` (metadados das contas, reaplicados quando a empresa muda de nome) | Os modelos do Supabase são estáticos; assim trocar o logotipo ou o nome no sistema muda os próximos e-mails sem mexer no painel. Nenhum outro dado da empresa fica público |
 | Logotipo SVG convertido para PNG no navegador antes do envio | Gmail e Outlook não exibem SVG em e-mail |
 | Dois tipos de contrato (`contract_kind`: locação, locação + compra), cada um com seu modelo vigente; tipo escolhido na locação e confirmado ao gerar | Operações diferentes (devolução × transferência do veículo) precisam de textos diferentes; a versão gerada guarda o tipo, e o banco recusa modelo de outro tipo |
+| Multi-locadora com isolamento por RLS RESTRICTIVE e funções definer de dono `rt_definer` | A barreira continua no banco, inclusive para funções `security definer` antigas, sem reescrever cada uma |
+| Pagamentos das locadoras registrados manualmente no painel da plataforma | Sem gateway por enquanto; o vencimento continua do fim do período anterior se pago dentro da carência |
+| Locadoras compartilham o número de WhatsApp da plataforma | Uma WABA só; a resposta é associada à locadora da última mensagem enviada ao número |
 | Layout de modelo `secoes` (numeração no próprio texto + Ficha de Descrição dos Veículos Locados gerada pelo sistema) ao lado do layout `clausulas` | Preserva o texto e a numeração do locador; a ficha usa os dados reais da locação |

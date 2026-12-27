@@ -51,6 +51,16 @@ describe('rotas públicas do proxy', () => {
     expect(isPublicPath('/authority')).toBe(false)
     expect(isPublicPath('/redefinir-senha')).toBe(false)
   })
+
+  it('apresentação, cadastro e textos legais são públicos; painel da plataforma e assinatura não', () => {
+    expect(isPublicPath('/')).toBe(true)
+    expect(isPublicPath('/cadastro')).toBe(true)
+    expect(isPublicPath('/termos')).toBe(true)
+    expect(isPublicPath('/privacidade')).toBe(true)
+    expect(isPublicPath('/admin')).toBe(false)
+    expect(isPublicPath('/assinatura')).toBe(false)
+    expect(isPublicPath('/cadastros')).toBe(false)
+  })
 })
 
 describe('schemas de autenticação', () => {

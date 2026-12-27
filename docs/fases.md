@@ -884,3 +884,44 @@ assinado 204 e gravado no banco, repetição ignorada).
   aluguel atual (semanal × 365/7/12); sem locação ativa, a média recebida nos últimos 90 dias. Quando já
   alcançado, mostra a data em que os recebimentos empataram com a aquisição. Sem valor de aquisição,
   pede para preencher o cadastro. E2E em `tests/e2e/veiculo-payback.spec.ts`.
+
+## Multi-locadora (SaaS) — 26/12/2026
+
+Pedido: landing page, cadastro com 7 dias grátis, isolamento entre clientes, bloqueio após o teste
+sem pagamento e painel administrativo da plataforma (adm@rodatrampo.com). Detalhes em
+`docs/arquitetura.md` (seção Multi-locadora).
+
+### Implementado
+- Migration `20270106000100_multi_tenant.sql`: `tenants`, `platform_settings` (R$ 29,90 por veículo/mês,
+  7 dias de teste, 5 de carência), `platform_admins`, `tenant_payments`; `tenant_id` + RLS RESTRICTIVE em 35
+  tabelas e no Storage; dono `rt_definer` nas funções definer (84 movidas); numeração e índices
+  únicos por locadora; padrões copiados para cada locadora nova; mensageria e despesas recorrentes
+  por locadora; funções `tenant_signup`, `my_subscription`, `platform_*`.
+- Dados atuais → locadora legada Vetta Locações (yuri.yca@gmail.com), isenta de cobrança.
+- Landing comercial = site estático do usuário (`landing/`, landing.rodatrampo.com), com o botão de teste
+  apontando para `/cadastro`; `/` leva o visitante para a landing e quem está logado para o painel.
+- Mensalidade por veículo (decisão do usuário em 27/12): preço por veículo (padrão R$ 29,90, negociável por
+  locadora) × veículos cadastrados, sem excluídos e vendidos, mínimo 1 (`private.tenant_monthly_price`).
+- Páginas: `/cadastro`, `/termos` e `/privacidade` (minutas, revisão jurídica
+  pendente), `/assinatura` (bloqueio e instruções de pagamento), aviso de teste/atraso no topo.
+- Painel `/admin`: visão geral (por situação, MRR, em atraso, recebido 6 meses, previsão de receita
+  com renovações e testes, testes terminando, mensalidades vencendo), locadoras com filtros e
+  contagens, detalhe com registrar/estornar pagamento, ajustar (nome, preço, fim do teste, isenção) e
+  suspender/reativar; configurações da plataforma.
+- Scripts: `criar-admin-plataforma.mjs` (`pnpm admin:plataforma`), `criar-admin.mjs --locadora`.
+
+### Decisões tomadas sem consulta
+- Pagamento registrado manualmente pelo administrador (sem gateway ainda).
+- Carência de 5 dias só para mensalidade vencida; o fim do teste bloqueia no mesmo instante.
+- Cadastro sem confirmação de e-mail; um número de WhatsApp para todas as locadoras.
+
+### Verificação
+- pgTAP: 18 arquivos (novo `18_multi_tenant.test.sql`, 44 testes: cadastro, limites, isolamento de
+  tabelas e Storage, numeração, bloqueio/pagamento/carência/suspensão, funções definer).
+- E2E `tests/e2e/multi-tenant.spec.ts`: `/` → landing; cadastro → painel; isolamento; teste vencido →
+  /assinatura; pagamento pela plataforma libera; locadora não abre /admin.
+- Correção encontrada nos testes: excluir uma locadora falhava porque a auditoria tentava registrar as
+  linhas apagadas em cascata com o tenant já excluído (`private.tenant_exists` na auditoria; pgTAP 18).
+- Pré-existente, não corrigido: excluir uma conta do Auth que cadastrou registros falha
+  (`stamp_and_guard_soft_delete` devolve `created_by` após o `on delete set null`). O sistema desativa
+  usuários em vez de excluir, então não afeta o uso.

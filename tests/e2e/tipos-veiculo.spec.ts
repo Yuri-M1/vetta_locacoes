@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { adminClient, gotoReady, login, randomDigits, randomPlate, trackConsoleErrors, USERS, expectNoHorizontalOverflow } from './helpers'
+import { adminClient, DEMO_TENANT, gotoReady, login, randomDigits, randomPlate, trackConsoleErrors, USERS, expectNoHorizontalOverflow } from './helpers'
 
 /* Rodatrampo (23/12/2026): tipos de veículo configuráveis, moto no cadastro, simulações por tipo e marca. */
 
 const created = { types: [] as string[], vehicles: [] as string[], simulations: [] as string[] }
 
 async function typeId(name: string) {
-  const { data, error } = await adminClient().from('vehicle_types').select('id').eq('name', name).single()
+  const { data, error } = await adminClient().from('vehicle_types').select('id').eq('tenant_id', DEMO_TENANT).eq('name', name).single()
   if (error) throw error
   return data.id
 }

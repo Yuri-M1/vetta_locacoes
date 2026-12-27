@@ -87,7 +87,7 @@ describe('formulário da simulação de locação', () => {
       id: 'x', number: 3, vehicle_model: 'Onix', model_year: 2022, app_category: 'Uber X', fipe_value: 80000, fipe_code: '001-1',
       fipe_reference: 'dezembro de 2026', purchase_price: 75000, ipva_annual: 3000, licensing_annual: 150, insurance_annual: 0,
       tracker_annual: 0, oil_annual: 0, suspension_annual: 0, tires_annual: 0, other_costs: [], weekly_rent: 700, idle_days_month: 2.5,
-      benchmark_rate: 1, depreciation_annual_pct: 12, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '', vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10',
+      benchmark_rate: 1, depreciation_annual_pct: 12, notes: 'nota', created_by: null, updated_by: null, created_at: '', updated_at: '', vehicle_type_id: '7f1d3b52-2c55-4f0e-9a43-5c1d8e2b6a10', tenant_id: '00000000-0000-4000-a000-000000000001',
     } as Simulation
     const input = simulationToInput({ ...saved, costs: [{ label: 'Fundo', amount: 7.5, frequency: 'percentual' }] })
     expect(input).toMatchObject({ model_year: '2022', fipe_value: '80.000,00', idle_days_month: '2,5', benchmark_rate: '1,00', depreciation_annual_pct: '12,00', notes: 'nota' })

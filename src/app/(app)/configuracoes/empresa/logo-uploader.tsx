@@ -40,7 +40,7 @@ async function svgToPng(file: File): Promise<Blob> {
   }
 }
 
-export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
+export function LogoUploader({ logoUrl, tenantId }: { logoUrl: string | null; tenantId: string }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [pending, startTransition] = useTransition()
   const [preview, setPreview] = useState(logoUrl)
@@ -67,7 +67,7 @@ export function LogoUploader({ logoUrl }: { logoUrl: string | null }) {
           return
         }
       }
-      const path = `logo/${crypto.randomUUID()}.${finalExt}`
+      const path = `${tenantId}/logo/${crypto.randomUUID()}.${finalExt}`
       const supabase = createClient()
       const { error } = await supabase.storage.from('branding').upload(path, body, { contentType: finalExt === 'png' && ext === 'svg' ? 'image/png' : file.type, upsert: false })
       if (error) {

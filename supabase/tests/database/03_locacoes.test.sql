@@ -2,13 +2,14 @@
 -- aditamento, encerramento, cancelamento e segurança.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(46);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000000c1', 'admin3@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Locações"}'),
-  ('00000000-0000-0000-0000-0000000000c2', 'gerente3@teste.local',  '{"role":"gerente"}',  '{"full_name":"Gerente Locações"}'),
-  ('00000000-0000-0000-0000-0000000000c3', 'operador3@teste.local', '{"role":"operador"}', '{"full_name":"Operador Locações"}'),
-  ('00000000-0000-0000-0000-0000000000c4', 'inativo3@teste.local',  '{"role":"operador"}', '{"full_name":"Inativo Locações"}');
+  ('00000000-0000-0000-0000-0000000000c1', 'admin3@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Locações"}'),
+  ('00000000-0000-0000-0000-0000000000c2', 'gerente3@teste.local',  '{"role":"gerente","tenant_id":"00000000-0000-4000-a000-000000000001"}',  '{"full_name":"Gerente Locações"}'),
+  ('00000000-0000-0000-0000-0000000000c3', 'operador3@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Locações"}'),
+  ('00000000-0000-0000-0000-0000000000c4', 'inativo3@teste.local',  '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Inativo Locações"}');
 update public.profiles set active = false where id = '00000000-0000-0000-0000-0000000000c4';
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$

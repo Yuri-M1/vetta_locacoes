@@ -2,12 +2,13 @@
 -- caução, manutenção, despesas, resumos e segurança.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(62);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000004a1', 'admin4@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Financeiro"}'),
-  ('00000000-0000-0000-0000-0000000004a2', 'gerente4@teste.local',  '{"role":"gerente"}',  '{"full_name":"Gerente Financeiro"}'),
-  ('00000000-0000-0000-0000-0000000004a3', 'operador4@teste.local', '{"role":"operador"}', '{"full_name":"Operador Financeiro"}');
+  ('00000000-0000-0000-0000-0000000004a1', 'admin4@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Financeiro"}'),
+  ('00000000-0000-0000-0000-0000000004a2', 'gerente4@teste.local',  '{"role":"gerente","tenant_id":"00000000-0000-4000-a000-000000000001"}',  '{"full_name":"Gerente Financeiro"}'),
+  ('00000000-0000-0000-0000-0000000004a3', 'operador4@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Financeiro"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin
@@ -242,12 +243,13 @@ select throws_ok($$insert into public.expenses (category, description, competenc
 select throws_ok($$insert into storage.objects (bucket_id, name) values ('financial-documents', 'expenses/x/comprovante/a.pdf')$$,
   '42501', null, 'operador não envia comprovantes financeiros');
 select pg_temp.login('00000000-0000-0000-0000-0000000004a2');
-select lives_ok($$insert into storage.objects (bucket_id, name) values ('financial-documents', 'expenses/x/comprovante/b.pdf')$$,
-  'gerente envia comprovantes financeiros');
 select throws_ok($$insert into public.expenses (category, description, competence_date, amount, status) values ('seguro', 'Seguro frota', private.today_br(), 1200, 'pago')$$,
   '23514', null, 'despesa paga exige data de pagamento');
 insert into public.expenses (category, description, competence_date, amount, status, paid_on, payment_method)
 values ('seguro', 'Seguro da frota (geral)', private.today_br(), 1200, 'pago', private.today_br(), 'boleto');
+select lives_ok($$insert into storage.objects (bucket_id, name)
+  select 'financial-documents', 'expenses/' || id || '/comprovante/b.pdf' from public.expenses where description = 'Seguro da frota (geral)'$$,
+  'gerente envia comprovantes financeiros da despesa');
 
 -- -----------------------------------------------------------------------------
 -- Resumos (competência × caixa)

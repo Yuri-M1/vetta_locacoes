@@ -1,11 +1,12 @@
 -- Payback do veículo: aquisição − aluguel recebido, quanto falta e previsão.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(14);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000017a1', 'admin17@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Payback"}'),
-  ('00000000-0000-0000-0000-0000000017a3', 'operador17@teste.local', '{"role":"operador"}', '{"full_name":"Operador Payback"}');
+  ('00000000-0000-0000-0000-0000000017a1', 'admin17@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Payback"}'),
+  ('00000000-0000-0000-0000-0000000017a3', 'operador17@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Payback"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin

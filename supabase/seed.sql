@@ -4,6 +4,9 @@
 -- Usuários de demonstração: `pnpm db:usuarios-demo`.
 -- =============================================================================
 
+-- Tudo pertence à locadora legada (Vetta Locações) da arquitetura multi-tenant.
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
+
 update public.company_settings set
   legal_name = 'Frota Exemplo Locações Ltda (DEMO)',
   trade_name = 'Frota Exemplo (DEMO)',

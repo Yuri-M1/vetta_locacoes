@@ -5,10 +5,14 @@
 import { createClient } from '@supabase/supabase-js'
 
 export const DEMO_PASSWORD = 'Vetta@Demo2026'
+/** Locadora legada (Vetta Locações) da arquitetura multi-tenant: os dados de demonstração ficam nela. */
+export const DEMO_TENANT = '00000000-0000-4000-a000-000000000001'
 export const DEMO_USERS = [
   { email: 'admin@vetta.demo', full_name: 'Ana Administradora (DEMO)', role: 'admin' },
   { email: 'gerente@vetta.demo', full_name: 'Gustavo Gerente (DEMO)', role: 'gerente' },
   { email: 'operador@vetta.demo', full_name: 'Olívia Operadora (DEMO)', role: 'operador' },
+  // Administração do Rodatrampo (painel da plataforma): não pertence a nenhuma locadora.
+  { email: 'plataforma@vetta.demo', full_name: 'Paula Plataforma (DEMO)', role: null, platform: true },
 ]
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
@@ -26,8 +30,8 @@ for (const user of DEMO_USERS) {
   const found = existing.users.find((u) => u.email === user.email)
   if (found) {
     await supabase.auth.admin.updateUserById(found.id, { password: DEMO_PASSWORD, ban_duration: 'none' })
-    await supabase.from('profiles').update({ role: user.role, active: true, full_name: user.full_name }).eq('id', found.id)
-    console.log(`atualizado: ${user.email} (${user.role})`)
+    await supabase.from('profiles').update(user.platform ? { active: true, full_name: user.full_name } : { role: user.role, active: true, full_name: user.full_name }).eq('id', found.id)
+    console.log(`atualizado: ${user.email} (${user.role ?? 'plataforma'})`)
     continue
   }
   const { error } = await supabase.auth.admin.createUser({
@@ -35,9 +39,9 @@ for (const user of DEMO_USERS) {
     password: DEMO_PASSWORD,
     email_confirm: true,
     user_metadata: { full_name: user.full_name },
-    app_metadata: { role: user.role },
+    app_metadata: user.platform ? { platform_admin: true } : { role: user.role, tenant_id: DEMO_TENANT },
   })
   if (error) throw error
-  console.log(`criado: ${user.email} (${user.role})`)
+  console.log(`criado: ${user.email} (${user.role ?? 'plataforma'})`)
 }
 console.log(`Senha de todos os usuários de demonstração: ${DEMO_PASSWORD}`)

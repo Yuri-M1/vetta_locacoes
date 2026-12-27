@@ -1,11 +1,12 @@
 -- Mensageria: modelos, disparos (agora, agendado, recorrente), fila, webhook, opt-out e segurança.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(47);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-00000000b0a1', 'admin11@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Mensagens"}'),
-  ('00000000-0000-0000-0000-00000000b0a3', 'operador11@teste.local', '{"role":"operador"}', '{"full_name":"Operador Mensagens"}');
+  ('00000000-0000-0000-0000-00000000b0a1', 'admin11@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Mensagens"}'),
+  ('00000000-0000-0000-0000-00000000b0a3', 'operador11@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Mensagens"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin

@@ -1,0 +1,116 @@
+
+> rodatrampo@0.1.0 build C:\dev\vetta_locacoes
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 352ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 14.6s
+  Running TypeScript ...
+  Finished TypeScript in 59s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/59) ...
+  Generating static pages using 7 workers (14/59) 
+  Generating static pages using 7 workers (29/59) 
+  Generating static pages using 7 workers (44/59) 
+✓ Generating static pages using 7 workers (59/59) in 2.4s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/configuracoes
+├ ƒ /admin/locadoras
+├ ƒ /admin/locadoras/[id]
+├ ○ /apple-icon.png
+├ ƒ /assinatura
+├ ƒ /auth/confirm
+├ ○ /auth/conta-inativa
+├ ƒ /auth/sair
+├ ƒ /cadastro
+├ ƒ /configuracoes
+├ ƒ /configuracoes/categorias-manutencao
+├ ƒ /configuracoes/contratos
+├ ƒ /configuracoes/contratos/[id]
+├ ƒ /configuracoes/contratos/[id]/previa
+├ ƒ /configuracoes/empresa
+├ ƒ /configuracoes/tipos-veiculo
+├ ƒ /configuracoes/usuarios
+├ ƒ /contratos
+├ ƒ /contratos/documentos/[id]
+├ ƒ /dashboard
+├ ƒ /financeiro
+├ ƒ /financeiro/caucoes
+├ ƒ /financeiro/despesas
+├ ƒ /financeiro/despesas/[id]
+├ ƒ /financeiro/despesas/[id]/editar
+├ ƒ /financeiro/despesas/nova
+├ ƒ /financeiro/despesas/recorrentes
+├ ƒ /financeiro/despesas/recorrentes/[id]
+├ ƒ /financeiro/despesas/recorrentes/[id]/editar
+├ ƒ /financeiro/parcelas/[id]
+├ ƒ /financeiro/previsao
+├ ƒ /financeiro/receber
+├ ƒ /financeiro/recebimentos
+├ ƒ /financeiro/recebimentos/[id]
+├ ƒ /financeiro/recebimentos/[id]/pdf
+├ ○ /icon.svg
+├ ƒ /integracoes/mensagens/processar
+├ ƒ /integracoes/whatsapp/vonage
+├ ƒ /integracoes/whatsapp/webhook
+├ ƒ /locacoes
+├ ƒ /locacoes/[id]
+├ ƒ /locacoes/[id]/editar
+├ ƒ /locacoes/nova
+├ ƒ /login
+├ ○ /manifest.webmanifest
+├ ƒ /manutencao
+├ ƒ /manutencao/[id]
+├ ƒ /manutencao/[id]/editar
+├ ƒ /manutencao/nova
+├ ƒ /manutencao/previstas/[id]
+├ ƒ /manutencao/previstas/[id]/editar
+├ ƒ /manutencao/previstas/nova
+├ ƒ /marca/logo
+├ ƒ /mensagens
+├ ƒ /mensagens/historico
+├ ƒ /mensagens/modelos
+├ ƒ /mensagens/modelos/[id]
+├ ƒ /mensagens/modelos/novo
+├ ƒ /mensagens/programadas
+├ ƒ /motoristas
+├ ƒ /motoristas/[id]
+├ ƒ /motoristas/[id]/editar
+├ ƒ /motoristas/novo
+├ ○ /offline
+├ ƒ /perfil
+├ ○ /privacidade
+├ ƒ /recuperar-senha
+├ ƒ /redefinir-senha
+├ ƒ /relatorios
+├ ƒ /relatorios/exportar
+├ ƒ /sem-permissao
+├ ƒ /simulacoes
+├ ƒ /simulacoes/[id]
+├ ƒ /simulacoes/[id]/editar
+├ ƒ /simulacoes/nova
+├ ○ /termos
+├ ƒ /veiculos
+├ ƒ /veiculos/[id]
+├ ƒ /veiculos/[id]/editar
+├ ƒ /veiculos/novo
+├ ƒ /vistorias
+├ ƒ /vistorias/[id]
+├ ƒ /vistorias/[id]/pdf
+├ ƒ /vistorias/comparar
+└ ƒ /vistorias/nova
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

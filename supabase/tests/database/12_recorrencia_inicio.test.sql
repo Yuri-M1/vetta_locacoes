@@ -1,10 +1,11 @@
 -- Despesa recorrente: alteração do primeiro lançamento depois de criada.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(16);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-000000000ca2', 'gerente12@teste.local', '{"role":"gerente"}', '{"full_name":"Gerente Recorrência"}');
+  ('00000000-0000-0000-0000-000000000ca2', 'gerente12@teste.local', '{"role":"gerente","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Gerente Recorrência"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin

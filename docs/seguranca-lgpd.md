@@ -63,6 +63,18 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   respeita a RLS de quem consulta) e pela prévia `rental_simulation_preview` (recusa outros papéis).
   A busca FIPE envia ao serviço externo apenas códigos de marca, modelo e ano (nenhum dado pessoal).
 
+## Isolamento entre locadoras
+
+- Uma locadora nunca vê dados de outra: política RESTRICTIVE `tenant_isolation` em todas as
+  tabelas de negócio e `storage_tenant_isolation` no Storage, inclusive para funções
+  `security definer` (dono `rt_definer`, sujeito às políticas).
+- O mesmo CPF/placa pode existir em locadoras diferentes; cada uma tem sua própria numeração.
+- `tenant_id` e `platform_admin` só em `app_metadata` (service role); o perfil não troca de locadora.
+- Locadora com teste vencido, mensalidade além da carência ou suspensa fica sem acesso aos dados
+  (só a tela de assinatura), e a mensageria deixa de enviar por ela. Nada é apagado.
+- O painel da plataforma vê contagens e dados de cobrança das locadoras, não os cadastros de
+  motoristas. O cadastro grava só o hash do IP (limite de tentativas), nunca o IP.
+
 ## Storage
 
 | Bucket | Público | Leitura | Envio | Alteração/remoção |

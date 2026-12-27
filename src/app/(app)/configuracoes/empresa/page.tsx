@@ -8,7 +8,7 @@ import { LogoUploader } from './logo-uploader'
 export const metadata: Metadata = { title: 'Dados da empresa' }
 
 export default async function CompanySettingsPage() {
-  await requirePermission('settings.company')
+  const me = await requirePermission('settings.company')
   const supabase = await createClient()
   const { data: settings, error } = await supabase.from('company_settings').select('*').eq('id', 1).single()
   if (error || !settings) throw new Error('Configurações da empresa não encontradas.')
@@ -23,7 +23,7 @@ export default async function CompanySettingsPage() {
         description="Usados automaticamente em contratos, recibos e documentos gerados pelo sistema."
       />
       <div className="grid gap-4">
-        <LogoUploader logoUrl={logoUrl} />
+        <LogoUploader logoUrl={logoUrl} tenantId={me.tenant_id ?? ''} />
         <CompanyForm settings={settings} />
       </div>
     </>

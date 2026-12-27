@@ -13,16 +13,17 @@ export async function companyDisplayName(supabase: SupabaseClient<Database>): Pr
   return data?.trade_name?.trim() || data?.legal_name?.trim() || null
 }
 
-/** Reaplica o nome do locador nos metadados de todas as contas (poucas: só a equipe interna). */
-export async function syncCompanyNameToUsers(name: string | null): Promise<void> {
+/**
+ * Reaplica o nome do locador nos metadados das contas da PRÓPRIA locadora. A lista de
+ * usuários vem da sessão (RLS por locadora); a service role só grava nesses ids.
+ */
+export async function syncCompanyNameToUsers(supabase: SupabaseClient<Database>, name: string | null): Promise<void> {
+  const { data: team } = await supabase.from('profiles').select('id')
   const admin = createAdminClient()
-  for (let page = 1; page <= 20; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 })
-    if (error || !data.users.length) return
-    for (const u of data.users) {
-      if ((u.user_metadata?.company_name ?? null) === name) continue
-      await admin.auth.admin.updateUserById(u.id, { user_metadata: { ...u.user_metadata, company_name: name } })
-    }
-    if (data.users.length < 200) return
+  for (const { id } of team ?? []) {
+    const { data } = await admin.auth.admin.getUserById(id)
+    const u = data?.user
+    if (!u || (u.user_metadata?.company_name ?? null) === name) continue
+    await admin.auth.admin.updateUserById(u.id, { user_metadata: { ...u.user_metadata, company_name: name } })
   }
 }

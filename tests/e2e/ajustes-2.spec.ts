@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import {
-  adminClient, dayBR, DEMO_PASSWORD, SUPABASE_URL, expectNoHorizontalOverflow, gotoReady, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS,
+  adminClient, dayBR, DEMO_TENANT, DEMO_PASSWORD, SUPABASE_URL, expectNoHorizontalOverflow, gotoReady, login, randomCpf, randomDigits, randomPlate, trackConsoleErrors, USERS,
   waitForEmail,
 } from './helpers'
 
@@ -70,7 +70,7 @@ test.describe('ajustes 2', () => {
   test('convite: e-mail com a logomarca e o nome do locador', async ({ page, request }, testInfo) => {
     test.skip(testInfo.project.name !== 'desktop', 'um envio de e-mail basta')
     const admin = adminClient()
-    const { data: company } = await admin.from('company_settings').select('trade_name, legal_name').eq('id', 1).single()
+    const { data: company } = await admin.from('company_settings').select('trade_name, legal_name').eq('tenant_id', DEMO_TENANT).single()
     const companyName = company?.trade_name || company?.legal_name || ''
     expect(companyName).not.toBe('')
 
@@ -103,8 +103,11 @@ test.describe('ajustes 2', () => {
   test('nova locação: primeiro vencimento padrão no fim do primeiro período', async ({ page }) => {
     await login(page, USERS.gerente)
     await gotoReady(page, '/locacoes/nova')
-    await page.getByLabel(/^Motorista/).selectOption({ index: 1 })
-    await page.getByLabel(/^Veículo/).selectOption({ index: 1 })
+    // Motoristas com locação em aberto aparecem desabilitados: escolhe o primeiro disponível.
+    const driver = await page.getByLabel(/^Motorista/).locator('option:not([disabled]):not([value=""])').first().getAttribute('value')
+    await page.getByLabel(/^Motorista/).selectOption(driver!)
+    const vehicle = await page.getByLabel(/^Veículo/).locator('option:not([disabled]):not([value=""])').first().getAttribute('value')
+    await page.getByLabel(/^Veículo/).selectOption(vehicle!)
     await page.getByRole('button', { name: 'Continuar' }).click()
     await expect(page.getByRole('heading', { name: 'Período e valores' })).toBeVisible()
     await expect(page.getByLabel(/^Início/)).toHaveValue(dayBR(0))

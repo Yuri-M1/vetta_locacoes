@@ -19,6 +19,7 @@
     "db:demo": "node --env-file=.env.local --conditions=react-server --import tsx scripts/dados-demo.ts",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
     "admin:criar": "node --env-file=.env.local scripts/criar-admin.mjs",
+    "admin:plataforma": "node --env-file=.env.local scripts/criar-admin-plataforma.mjs",
     "marca:gerar": "node scripts/gerar-marca.mjs"
   },
   "dependencies": {

@@ -2,13 +2,14 @@
 -- Executar: pnpm test:db   (supabase test db)
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(32);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000000b1', 'admin2@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Cadastros"}'),
-  ('00000000-0000-0000-0000-0000000000b2', 'gerente2@teste.local',  '{"role":"gerente"}',  '{"full_name":"Gerente Cadastros"}'),
-  ('00000000-0000-0000-0000-0000000000b3', 'operador2@teste.local', '{"role":"operador"}', '{"full_name":"Operador Cadastros"}'),
-  ('00000000-0000-0000-0000-0000000000b4', 'inativo2@teste.local',  '{"role":"operador"}', '{"full_name":"Inativo Cadastros"}');
+  ('00000000-0000-0000-0000-0000000000b1', 'admin2@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Cadastros"}'),
+  ('00000000-0000-0000-0000-0000000000b2', 'gerente2@teste.local',  '{"role":"gerente","tenant_id":"00000000-0000-4000-a000-000000000001"}',  '{"full_name":"Gerente Cadastros"}'),
+  ('00000000-0000-0000-0000-0000000000b3', 'operador2@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Cadastros"}'),
+  ('00000000-0000-0000-0000-0000000000b4', 'inativo2@teste.local',  '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Inativo Cadastros"}');
 update public.profiles set active = false where id = '00000000-0000-0000-0000-0000000000b4';
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$

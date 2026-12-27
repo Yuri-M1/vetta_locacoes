@@ -25,31 +25,43 @@ export type Database = {
           Tables: {
             "audit_logs": {
                   Row: {
-                    "action": string,"actor_email": string | null,"actor_id": string | null,"changed_fields": (string)[] | null,"context": Json | null,"id": string,"new_data": Json | null,"occurred_at": string,"old_data": Json | null,"record_id": string | null,"table_name": string | null
+                    "action": string,"actor_email": string | null,"actor_id": string | null,"changed_fields": (string)[] | null,"context": Json | null,"id": string,"new_data": Json | null,"occurred_at": string,"old_data": Json | null,"record_id": string | null,"table_name": string | null,"tenant_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_email"?: string | null,"actor_id"?: string | null,"changed_fields"?: (string)[] | null,"context"?: Json | null,"id"?: string,"new_data"?: Json | null,"occurred_at"?: string,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null
+                    "action": string,"actor_email"?: string | null,"actor_id"?: string | null,"changed_fields"?: (string)[] | null,"context"?: Json | null,"id"?: string,"new_data"?: Json | null,"occurred_at"?: string,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null,"tenant_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_email"?: string | null,"actor_id"?: string | null,"changed_fields"?: (string)[] | null,"context"?: Json | null,"id"?: string,"new_data"?: Json | null,"occurred_at"?: string,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null
-                  }
-                  Relationships: [
-                    
-                  ]
-                },"company_settings": {
-                  Row: {
-                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"bank_account": string | null,"bank_account_type": string | null,"bank_agency": string | null,"bank_code": string | null,"bank_holder_document": string | null,"bank_holder_name": string | null,"bank_name": string | null,"cnpj": string | null,"contract_jurisdiction": string | null,"cpf": string | null,"created_at": string,"email": string | null,"expiry_alert_days": number,"grace_days": number,"id": number,"late_fee_percent": number,"legal_name": string | null,"legal_rep_cpf": string | null,"legal_rep_name": string | null,"logo_path": string | null,"marital_status": Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent": number,"municipal_registration": string | null,"nationality": string | null,"person_type": string,"phone": string | null,"pix_key": string | null,"pix_key_type": string | null,"profession": string | null,"require_signed_contract": boolean,"rg": string | null,"rg_issuer": string | null,"state_registration": string | null,"trade_name": string | null,"updated_at": string,"updated_by": string | null,"website": string | null,"whatsapp": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"legal_rep_cpf"?: string | null,"legal_rep_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
-                  }
-                  Update: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"legal_rep_cpf"?: string | null,"legal_rep_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
+                    "action"?: string,"actor_email"?: string | null,"actor_id"?: string | null,"changed_fields"?: (string)[] | null,"context"?: Json | null,"id"?: string,"new_data"?: Json | null,"occurred_at"?: string,"old_data"?: Json | null,"record_id"?: string | null,"table_name"?: string | null,"tenant_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "audit_logs_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"company_settings": {
+                  Row: {
+                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"bank_account": string | null,"bank_account_type": string | null,"bank_agency": string | null,"bank_code": string | null,"bank_holder_document": string | null,"bank_holder_name": string | null,"bank_name": string | null,"cnpj": string | null,"contract_jurisdiction": string | null,"cpf": string | null,"created_at": string,"email": string | null,"expiry_alert_days": number,"grace_days": number,"id": number,"late_fee_percent": number,"legal_name": string | null,"legal_rep_cpf": string | null,"legal_rep_name": string | null,"logo_path": string | null,"marital_status": Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent": number,"municipal_registration": string | null,"nationality": string | null,"person_type": string,"phone": string | null,"pix_key": string | null,"pix_key_type": string | null,"profession": string | null,"require_signed_contract": boolean,"rg": string | null,"rg_issuer": string | null,"state_registration": string | null,"tenant_id": string,"trade_name": string | null,"updated_at": string,"updated_by": string | null,"website": string | null,"whatsapp": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"legal_rep_cpf"?: string | null,"legal_rep_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"tenant_id"?: string,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
+                  }
+                  Update: {
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"bank_account"?: string | null,"bank_account_type"?: string | null,"bank_agency"?: string | null,"bank_code"?: string | null,"bank_holder_document"?: string | null,"bank_holder_name"?: string | null,"bank_name"?: string | null,"cnpj"?: string | null,"contract_jurisdiction"?: string | null,"cpf"?: string | null,"created_at"?: string,"email"?: string | null,"expiry_alert_days"?: number,"grace_days"?: number,"id"?: number,"late_fee_percent"?: number,"legal_name"?: string | null,"legal_rep_cpf"?: string | null,"legal_rep_name"?: string | null,"logo_path"?: string | null,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"monthly_interest_percent"?: number,"municipal_registration"?: string | null,"nationality"?: string | null,"person_type"?: string,"phone"?: string | null,"pix_key"?: string | null,"pix_key_type"?: string | null,"profession"?: string | null,"require_signed_contract"?: boolean,"rg"?: string | null,"rg_issuer"?: string | null,"state_registration"?: string | null,"tenant_id"?: string,"trade_name"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"website"?: string | null,"whatsapp"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "company_settings_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "company_settings_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -59,17 +71,23 @@ isOneToOne: false
                   ]
                 },"contract_documents": {
                   Row: {
-                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["contract_document_kind"],"sha256": string,"size_bytes": number,"storage_path": string,"uploaded_by": string | null,"version_id": string
+                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["contract_document_kind"],"sha256": string,"size_bytes": number,"storage_path": string,"tenant_id": string,"uploaded_by": string | null,"version_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["contract_document_kind"],"sha256": string,"size_bytes": number,"storage_path": string,"uploaded_by"?: string | null,"version_id": string
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["contract_document_kind"],"sha256": string,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"uploaded_by"?: string | null,"version_id": string
                   }
                   Update: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["contract_document_kind"],"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"uploaded_by"?: string | null,"version_id"?: string
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["contract_document_kind"],"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"uploaded_by"?: string | null,"version_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "contract_documents_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "contract_documents_uploaded_by_fkey"
       columns: ["uploaded_by"]
 isOneToOne: false
@@ -85,14 +103,14 @@ isOneToOne: false
                   ]
                 },"contract_templates": {
                   Row: {
-                    "clauses": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"is_current": boolean,"kind": Database["public"]['Enums']["contract_kind"],"layout": string,"legal_reviewed": boolean,"name": string,"notes": string | null,"published_at": string | null,"published_by": string | null,"updated_at": string,"updated_by": string | null,"version": number
+                    "clauses": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"is_current": boolean,"kind": Database["public"]['Enums']["contract_kind"],"layout": string,"legal_reviewed": boolean,"name": string,"notes": string | null,"published_at": string | null,"published_by": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "clauses": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_current"?: boolean,"kind"?: Database["public"]['Enums']["contract_kind"],"layout"?: string,"legal_reviewed"?: boolean,"name": string,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version": number
+                    "clauses": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_current"?: boolean,"kind"?: Database["public"]['Enums']["contract_kind"],"layout"?: string,"legal_reviewed"?: boolean,"name": string,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"version": number
                   }
                   Update: {
-                    "clauses"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_current"?: boolean,"kind"?: Database["public"]['Enums']["contract_kind"],"layout"?: string,"legal_reviewed"?: boolean,"name"?: string,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "clauses"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_current"?: boolean,"kind"?: Database["public"]['Enums']["contract_kind"],"layout"?: string,"legal_reviewed"?: boolean,"name"?: string,"notes"?: string | null,"published_at"?: string | null,"published_by"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -108,6 +126,12 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "contract_templates_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "contract_templates_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -117,14 +141,14 @@ isOneToOne: false
                   ]
                 },"contract_versions": {
                   Row: {
-                    "cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"contract_id": string,"data": NonNullable<Json>,"generated_at": string,"generated_by": string | null,"id": string,"sent_at": string | null,"sent_by": string | null,"sent_channel": Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to": string | null,"signature_detected": boolean | null,"signed_at": string | null,"signed_on": string | null,"signed_registered_by": string | null,"status": Database["public"]['Enums']["contract_status"],"superseded_at": string | null,"superseded_by": string | null,"template_id": string,"updated_at": string,"version": number
+                    "cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"contract_id": string,"data": NonNullable<Json>,"generated_at": string,"generated_by": string | null,"id": string,"sent_at": string | null,"sent_by": string | null,"sent_channel": Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to": string | null,"signature_detected": boolean | null,"signed_at": string | null,"signed_on": string | null,"signed_registered_by": string | null,"status": Database["public"]['Enums']["contract_status"],"superseded_at": string | null,"superseded_by": string | null,"template_id": string,"tenant_id": string,"updated_at": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"contract_id": string,"data": NonNullable<Json>,"generated_at"?: string,"generated_by"?: string | null,"id": string,"sent_at"?: string | null,"sent_by"?: string | null,"sent_channel"?: Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to"?: string | null,"signature_detected"?: boolean | null,"signed_at"?: string | null,"signed_on"?: string | null,"signed_registered_by"?: string | null,"status"?: Database["public"]['Enums']["contract_status"],"superseded_at"?: string | null,"superseded_by"?: string | null,"template_id": string,"updated_at"?: string,"version": number
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"contract_id": string,"data": NonNullable<Json>,"generated_at"?: string,"generated_by"?: string | null,"id": string,"sent_at"?: string | null,"sent_by"?: string | null,"sent_channel"?: Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to"?: string | null,"signature_detected"?: boolean | null,"signed_at"?: string | null,"signed_on"?: string | null,"signed_registered_by"?: string | null,"status"?: Database["public"]['Enums']["contract_status"],"superseded_at"?: string | null,"superseded_by"?: string | null,"template_id": string,"tenant_id"?: string,"updated_at"?: string,"version": number
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"contract_id"?: string,"data"?: NonNullable<Json>,"generated_at"?: string,"generated_by"?: string | null,"id"?: string,"sent_at"?: string | null,"sent_by"?: string | null,"sent_channel"?: Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to"?: string | null,"signature_detected"?: boolean | null,"signed_at"?: string | null,"signed_on"?: string | null,"signed_registered_by"?: string | null,"status"?: Database["public"]['Enums']["contract_status"],"superseded_at"?: string | null,"superseded_by"?: string | null,"template_id"?: string,"updated_at"?: string,"version"?: number
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"contract_id"?: string,"data"?: NonNullable<Json>,"generated_at"?: string,"generated_by"?: string | null,"id"?: string,"sent_at"?: string | null,"sent_by"?: string | null,"sent_channel"?: Database["public"]['Enums']["contract_delivery_channel"] | null,"sent_to"?: string | null,"signature_detected"?: boolean | null,"signed_at"?: string | null,"signed_on"?: string | null,"signed_registered_by"?: string | null,"status"?: Database["public"]['Enums']["contract_status"],"superseded_at"?: string | null,"superseded_by"?: string | null,"template_id"?: string,"tenant_id"?: string,"updated_at"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -169,18 +193,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "contract_templates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contract_versions_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"contracts": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"current_version_id": string | null,"driver_id": string,"id": string,"number": number,"rental_id": string,"status": Database["public"]['Enums']["contract_status"],"updated_at": string,"vehicle_id": string
+                    "created_at": string,"created_by": string | null,"current_version_id": string | null,"driver_id": string,"id": string,"number": number,"rental_id": string,"status": Database["public"]['Enums']["contract_status"],"tenant_id": string,"updated_at": string,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"driver_id": string,"id"?: string,"number": number,"rental_id": string,"status"?: Database["public"]['Enums']["contract_status"],"updated_at"?: string,"vehicle_id": string
+                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"driver_id": string,"id"?: string,"number": number,"rental_id": string,"status"?: Database["public"]['Enums']["contract_status"],"tenant_id"?: string,"updated_at"?: string,"vehicle_id": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"driver_id"?: string,"id"?: string,"number"?: number,"rental_id"?: string,"status"?: Database["public"]['Enums']["contract_status"],"updated_at"?: string,"vehicle_id"?: string
+                    "created_at"?: string,"created_by"?: string | null,"current_version_id"?: string | null,"driver_id"?: string,"id"?: string,"number"?: number,"rental_id"?: string,"status"?: Database["public"]['Enums']["contract_status"],"tenant_id"?: string,"updated_at"?: string,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -214,6 +244,12 @@ isOneToOne: true
       referencedRelation: "rentals"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "contracts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "contracts_vehicle_id_fkey"
       columns: ["vehicle_id"]
 isOneToOne: false
@@ -223,14 +259,14 @@ isOneToOne: false
                   ]
                 },"deposit_movements": {
                   Row: {
-                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["deposit_movement_kind"],"method": Database["public"]['Enums']["payment_method"] | null,"moved_on": string,"reason": string | null,"rental_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"updated_at": string
+                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["deposit_movement_kind"],"method": Database["public"]['Enums']["payment_method"] | null,"moved_on": string,"reason": string | null,"rental_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["deposit_movement_kind"],"method"?: Database["public"]['Enums']["payment_method"] | null,"moved_on": string,"reason"?: string | null,"rental_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["deposit_movement_kind"],"method"?: Database["public"]['Enums']["payment_method"] | null,"moved_on": string,"reason"?: string | null,"rental_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["deposit_movement_kind"],"method"?: Database["public"]['Enums']["payment_method"] | null,"moved_on"?: string,"reason"?: string | null,"rental_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["deposit_movement_kind"],"method"?: Database["public"]['Enums']["payment_method"] | null,"moved_on"?: string,"reason"?: string | null,"rental_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -257,18 +293,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "deposit_movements_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"driver_documents": {
                   Row: {
-                    "created_at": string,"driver_id": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["driver_document_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                    "created_at": string,"driver_id": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["driver_document_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"driver_id": string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["driver_document_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"driver_id": string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["driver_document_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"driver_id"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["driver_document_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"driver_id"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["driver_document_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -276,6 +318,12 @@ isOneToOne: false
       columns: ["driver_id"]
 isOneToOne: false
       referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "driver_documents_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "driver_documents_uploaded_by_fkey"
@@ -287,14 +335,14 @@ isOneToOne: false
                   ]
                 },"drivers": {
                   Row: {
-                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"apps": (string)[],"birth_date": string,"cnh_category": string,"cnh_ear": boolean,"cnh_expiry_date": string,"cnh_number": string,"cpf": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"experience_years": number | null,"full_name": string,"id": string,"marital_status": Database["public"]['Enums']["marital_status"] | null,"mobile_phone": string,"notes": string | null,"rg": string | null,"rg_issuer": string | null,"search_name": string | null,"status": Database["public"]['Enums']["driver_status"],"status_reason": string | null,"updated_at": string,"updated_by": string | null,"whatsapp": string | null,"whatsapp_opt_out_at": string | null
+                    "address_city": string | null,"address_complement": string | null,"address_district": string | null,"address_number": string | null,"address_state": string | null,"address_street": string | null,"address_zip": string | null,"apps": (string)[],"birth_date": string,"cnh_category": string,"cnh_ear": boolean,"cnh_expiry_date": string,"cnh_number": string,"cpf": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"email": string | null,"experience_years": number | null,"full_name": string,"id": string,"marital_status": Database["public"]['Enums']["marital_status"] | null,"mobile_phone": string,"notes": string | null,"rg": string | null,"rg_issuer": string | null,"search_name": string | null,"status": Database["public"]['Enums']["driver_status"],"status_reason": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"whatsapp": string | null,"whatsapp_opt_out_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"apps"?: (string)[],"birth_date": string,"cnh_category": string,"cnh_ear"?: boolean,"cnh_expiry_date": string,"cnh_number": string,"cpf": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"experience_years"?: number | null,"full_name": string,"id"?: string,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"mobile_phone": string,"notes"?: string | null,"rg"?: string | null,"rg_issuer"?: string | null,"search_name"?: never,"status"?: Database["public"]['Enums']["driver_status"],"status_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"whatsapp"?: string | null,"whatsapp_opt_out_at"?: string | null
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"apps"?: (string)[],"birth_date": string,"cnh_category": string,"cnh_ear"?: boolean,"cnh_expiry_date": string,"cnh_number": string,"cpf": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"experience_years"?: number | null,"full_name": string,"id"?: string,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"mobile_phone": string,"notes"?: string | null,"rg"?: string | null,"rg_issuer"?: string | null,"search_name"?: never,"status"?: Database["public"]['Enums']["driver_status"],"status_reason"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp"?: string | null,"whatsapp_opt_out_at"?: string | null
                   }
                   Update: {
-                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"apps"?: (string)[],"birth_date"?: string,"cnh_category"?: string,"cnh_ear"?: boolean,"cnh_expiry_date"?: string,"cnh_number"?: string,"cpf"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"id"?: string,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"mobile_phone"?: string,"notes"?: string | null,"rg"?: string | null,"rg_issuer"?: string | null,"search_name"?: never,"status"?: Database["public"]['Enums']["driver_status"],"status_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"whatsapp"?: string | null,"whatsapp_opt_out_at"?: string | null
+                    "address_city"?: string | null,"address_complement"?: string | null,"address_district"?: string | null,"address_number"?: string | null,"address_state"?: string | null,"address_street"?: string | null,"address_zip"?: string | null,"apps"?: (string)[],"birth_date"?: string,"cnh_category"?: string,"cnh_ear"?: boolean,"cnh_expiry_date"?: string,"cnh_number"?: string,"cpf"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"id"?: string,"marital_status"?: Database["public"]['Enums']["marital_status"] | null,"mobile_phone"?: string,"notes"?: string | null,"rg"?: string | null,"rg_issuer"?: string | null,"search_name"?: never,"status"?: Database["public"]['Enums']["driver_status"],"status_reason"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"whatsapp"?: string | null,"whatsapp_opt_out_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -310,6 +358,12 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "drivers_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "drivers_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -319,14 +373,14 @@ isOneToOne: false
                   ]
                 },"expense_files": {
                   Row: {
-                    "created_at": string,"expense_id": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                    "created_at": string,"expense_id": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"expense_id": string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"expense_id": string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"expense_id"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["finance_file_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"expense_id"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["finance_file_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -334,6 +388,12 @@ isOneToOne: false
       columns: ["expense_id"]
 isOneToOne: false
       referencedRelation: "expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_files_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_files_uploaded_by_fkey"
@@ -345,14 +405,14 @@ isOneToOne: false
                   ]
                 },"expense_recurrences": {
                   Row: {
-                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at": string,"created_by": string | null,"description": string,"end_date": string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id": string,"notes": string | null,"number": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
+                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at": string,"created_by": string | null,"description": string,"end_date": string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id": string,"notes": string | null,"number": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description": string,"end_date"?: string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount": number,"category": Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description": string,"end_date"?: string | null,"frequency": Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date": string,"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description"?: string,"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date"?: string,"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount"?: number,"category"?: Database["public"]['Enums']["expense_category"],"created_at"?: string,"created_by"?: string | null,"description"?: string,"end_date"?: string | null,"frequency"?: Database["public"]['Enums']["expense_frequency"],"id"?: string,"notes"?: string | null,"number"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"start_date"?: string,"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -360,6 +420,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expense_recurrences_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expense_recurrences_updated_by_fkey"
@@ -377,14 +443,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount": number,"cancel_reason": string | null,"canceled_at": string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"notes": string | null,"number": number,"paid_on": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"recurrence_id": string | null,"status": Database["public"]['Enums']["payable_status"],"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
+                    "amount": number,"cancel_reason": string | null,"canceled_at": string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"notes": string | null,"number": number,"paid_on": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"recurrence_id": string | null,"status": Database["public"]['Enums']["payable_status"],"supplier": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount": number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category": Database["public"]['Enums']["expense_category"],"competence_date": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: number,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category"?: Database["public"]['Enums']["expense_category"],"competence_date"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: never,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
+                    "amount"?: number,"cancel_reason"?: string | null,"canceled_at"?: string | null,"category"?: Database["public"]['Enums']["expense_category"],"competence_date"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"notes"?: string | null,"number"?: number,"paid_on"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"recurrence_id"?: string | null,"status"?: Database["public"]['Enums']["payable_status"],"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -398,6 +464,12 @@ isOneToOne: false
       columns: ["recurrence_id"]
 isOneToOne: false
       referencedRelation: "expense_recurrences"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expenses_updated_by_fkey"
@@ -415,14 +487,14 @@ isOneToOne: false
                   ]
                 },"inspection_photos": {
                   Row: {
-                    "caption": string | null,"created_at": string,"id": string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                    "caption": string | null,"created_at": string,"id": string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id": string,"kind": Database["public"]['Enums']["inspection_photo_kind"],"mime_type": string,"sha256": string,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id"?: string,"kind"?: Database["public"]['Enums']["inspection_photo_kind"],"mime_type"?: string,"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"inspection_id"?: string,"kind"?: Database["public"]['Enums']["inspection_photo_kind"],"mime_type"?: string,"sha256"?: string,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -430,6 +502,12 @@ isOneToOne: false
       columns: ["inspection_id"]
 isOneToOne: false
       referencedRelation: "inspections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspection_photos_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "inspection_photos_uploaded_by_fkey"
@@ -441,14 +519,14 @@ isOneToOne: false
                   ]
                 },"inspections": {
                   Row: {
-                    "accessories": (string)[],"cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"checklist": NonNullable<Json>,"contract_id": string | null,"created_at": string,"created_by": string | null,"driver_id": string,"finished_at": string | null,"finished_by": string | null,"fuel_level": number | null,"general_condition": Database["public"]['Enums']["inspection_condition"] | null,"id": string,"kind": Database["public"]['Enums']["inspection_kind"],"notes": string | null,"number": number,"odometer_km": number | null,"performed_at": string,"rental_id": string,"status": Database["public"]['Enums']["inspection_status"],"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                    "accessories": (string)[],"cancel_reason": string | null,"canceled_at": string | null,"canceled_by": string | null,"checklist": NonNullable<Json>,"contract_id": string | null,"created_at": string,"created_by": string | null,"driver_id": string,"finished_at": string | null,"finished_by": string | null,"fuel_level": number | null,"general_condition": Database["public"]['Enums']["inspection_condition"] | null,"id": string,"kind": Database["public"]['Enums']["inspection_kind"],"notes": string | null,"number": number,"odometer_km": number | null,"performed_at": string,"rental_id": string,"status": Database["public"]['Enums']["inspection_status"],"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id": string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind": Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"performed_at"?: string,"rental_id": string,"status"?: Database["public"]['Enums']["inspection_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id": string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind": Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: number,"odometer_km"?: number | null,"performed_at"?: string,"rental_id": string,"status"?: Database["public"]['Enums']["inspection_status"],"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind"?: Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"performed_at"?: string,"rental_id"?: string,"status"?: Database["public"]['Enums']["inspection_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                    "accessories"?: (string)[],"cancel_reason"?: string | null,"canceled_at"?: string | null,"canceled_by"?: string | null,"checklist"?: NonNullable<Json>,"contract_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"driver_id"?: string,"finished_at"?: string | null,"finished_by"?: string | null,"fuel_level"?: number | null,"general_condition"?: Database["public"]['Enums']["inspection_condition"] | null,"id"?: string,"kind"?: Database["public"]['Enums']["inspection_kind"],"notes"?: string | null,"number"?: number,"odometer_km"?: number | null,"performed_at"?: string,"rental_id"?: string,"status"?: Database["public"]['Enums']["inspection_status"],"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -494,6 +572,12 @@ isOneToOne: false
       referencedRelation: "rentals"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "inspections_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "inspections_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -509,28 +593,34 @@ isOneToOne: false
                   ]
                 },"maintenance_categories": {
                   Row: {
-                    "active": boolean,"created_at": string,"description": string | null,"id": string,"interval_km": number | null,"interval_months": number | null,"kind": Database["public"]['Enums']["maintenance_kind"],"name": string,"updated_at": string
+                    "active": boolean,"created_at": string,"description": string | null,"id": string,"interval_km": number | null,"interval_months": number | null,"kind": Database["public"]['Enums']["maintenance_kind"],"name": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"interval_km"?: number | null,"interval_months"?: number | null,"kind": Database["public"]['Enums']["maintenance_kind"],"name": string,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"interval_km"?: number | null,"interval_months"?: number | null,"kind": Database["public"]['Enums']["maintenance_kind"],"name": string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"interval_km"?: number | null,"interval_months"?: number | null,"kind"?: Database["public"]['Enums']["maintenance_kind"],"name"?: string,"updated_at"?: string
+                    "active"?: boolean,"created_at"?: string,"description"?: string | null,"id"?: string,"interval_km"?: number | null,"interval_months"?: number | null,"kind"?: Database["public"]['Enums']["maintenance_kind"],"name"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "maintenance_categories_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"maintenance_files": {
                   Row: {
-                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id": string,"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id": string,"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id": string,"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id": string,"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id"?: string,"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_file_kind"],"maintenance_id"?: string,"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -538,6 +628,12 @@ isOneToOne: false
       columns: ["maintenance_id"]
 isOneToOne: false
       referencedRelation: "maintenance_records"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "maintenance_files_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "maintenance_files_uploaded_by_fkey"
@@ -549,14 +645,14 @@ isOneToOne: false
                   ]
                 },"maintenance_records": {
                   Row: {
-                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount": number,"notes": string | null,"number": number,"odometer_km": number | null,"paid_on": string | null,"parts_amount": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"payment_status": Database["public"]['Enums']["payable_status"],"planned_maintenance_id": string | null,"rental_id": string | null,"service_date": string,"supplier": string | null,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"due_date": string | null,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount": number,"notes": string | null,"number": number,"odometer_km": number | null,"paid_on": string | null,"parts_amount": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"payment_status": Database["public"]['Enums']["payable_status"],"planned_maintenance_id": string | null,"rental_id": string | null,"service_date": string,"supplier": string | null,"tenant_id": string,"total_amount": number | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date": string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"due_date"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: number,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date": string,"supplier"?: string | null,"tenant_id"?: string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: never,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date"?: string,"supplier"?: string | null,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"due_date"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"labor_amount"?: number,"notes"?: string | null,"number"?: number,"odometer_km"?: number | null,"paid_on"?: string | null,"parts_amount"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"payment_status"?: Database["public"]['Enums']["payable_status"],"planned_maintenance_id"?: string | null,"rental_id"?: string | null,"service_date"?: string,"supplier"?: string | null,"tenant_id"?: string,"total_amount"?: never,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -590,6 +686,12 @@ isOneToOne: false
       referencedRelation: "rentals"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "maintenance_records_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "maintenance_records_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -605,14 +707,14 @@ isOneToOne: false
                   ]
                 },"message_dispatches": {
                   Row: {
-                    "audience": Database["public"]['Enums']["message_audience"],"created_at": string,"created_by": string | null,"driver_ids": (string)[],"fixed_values": NonNullable<Json>,"id": string,"last_run_at": string | null,"next_run_at": string | null,"recurrence": Database["public"]['Enums']["message_recurrence"],"runs_count": number,"starts_at": string,"status": Database["public"]['Enums']["message_dispatch_status"],"template_id": string,"title": string,"until_date": string | null,"updated_at": string,"updated_by": string | null
+                    "audience": Database["public"]['Enums']["message_audience"],"created_at": string,"created_by": string | null,"driver_ids": (string)[],"fixed_values": NonNullable<Json>,"id": string,"last_run_at": string | null,"next_run_at": string | null,"recurrence": Database["public"]['Enums']["message_recurrence"],"runs_count": number,"starts_at": string,"status": Database["public"]['Enums']["message_dispatch_status"],"template_id": string,"tenant_id": string,"title": string,"until_date": string | null,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience": Database["public"]['Enums']["message_audience"],"created_at"?: string,"created_by"?: string | null,"driver_ids"?: (string)[],"fixed_values"?: NonNullable<Json>,"id"?: string,"last_run_at"?: string | null,"next_run_at"?: string | null,"recurrence"?: Database["public"]['Enums']["message_recurrence"],"runs_count"?: number,"starts_at": string,"status"?: Database["public"]['Enums']["message_dispatch_status"],"template_id": string,"title": string,"until_date"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "audience": Database["public"]['Enums']["message_audience"],"created_at"?: string,"created_by"?: string | null,"driver_ids"?: (string)[],"fixed_values"?: NonNullable<Json>,"id"?: string,"last_run_at"?: string | null,"next_run_at"?: string | null,"recurrence"?: Database["public"]['Enums']["message_recurrence"],"runs_count"?: number,"starts_at": string,"status"?: Database["public"]['Enums']["message_dispatch_status"],"template_id": string,"tenant_id"?: string,"title": string,"until_date"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "audience"?: Database["public"]['Enums']["message_audience"],"created_at"?: string,"created_by"?: string | null,"driver_ids"?: (string)[],"fixed_values"?: NonNullable<Json>,"id"?: string,"last_run_at"?: string | null,"next_run_at"?: string | null,"recurrence"?: Database["public"]['Enums']["message_recurrence"],"runs_count"?: number,"starts_at"?: string,"status"?: Database["public"]['Enums']["message_dispatch_status"],"template_id"?: string,"title"?: string,"until_date"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "audience"?: Database["public"]['Enums']["message_audience"],"created_at"?: string,"created_by"?: string | null,"driver_ids"?: (string)[],"fixed_values"?: NonNullable<Json>,"id"?: string,"last_run_at"?: string | null,"next_run_at"?: string | null,"recurrence"?: Database["public"]['Enums']["message_recurrence"],"runs_count"?: number,"starts_at"?: string,"status"?: Database["public"]['Enums']["message_dispatch_status"],"template_id"?: string,"tenant_id"?: string,"title"?: string,"until_date"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -628,6 +730,12 @@ isOneToOne: false
       referencedRelation: "message_templates"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "message_dispatches_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "message_dispatches_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -637,14 +745,14 @@ isOneToOne: false
                   ]
                 },"message_templates": {
                   Row: {
-                    "active": boolean,"body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"label": string,"language": string,"meta_name": string,"updated_at": string,"updated_by": string | null,"variables": NonNullable<Json>
+                    "active": boolean,"body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"label": string,"language": string,"meta_name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"variables": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label": string,"language"?: string,"meta_name": string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
+                    "active"?: boolean,"body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label": string,"language"?: string,"meta_name": string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
                   }
                   Update: {
-                    "active"?: boolean,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label"?: string,"language"?: string,"meta_name"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
+                    "active"?: boolean,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label"?: string,"language"?: string,"meta_name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
                   }
                   Relationships: [
                     {
@@ -652,6 +760,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_templates_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "message_templates_updated_by_fkey"
@@ -663,14 +777,14 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "attempts": number,"body": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id": string | null,"driver_id": string | null,"error": string | null,"failed_at": string | null,"id": string,"kind": string,"language": string | null,"params": NonNullable<Json>,"phone": string | null,"provider_message_id": string | null,"read_at": string | null,"received_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["message_status"],"template_id": string | null,"template_name": string | null,"updated_at": string
+                    "attempts": number,"body": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id": string | null,"driver_id": string | null,"error": string | null,"failed_at": string | null,"id": string,"kind": string,"language": string | null,"params": NonNullable<Json>,"phone": string | null,"provider_message_id": string | null,"read_at": string | null,"received_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["message_status"],"template_id": string | null,"template_name": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"body": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind": string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status": Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"updated_at"?: string
+                    "attempts"?: number,"body": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind": string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status": Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "attempts"?: number,"body"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction"?: Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind"?: string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"updated_at"?: string
+                    "attempts"?: number,"body"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction"?: Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind"?: string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -697,21 +811,33 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "message_templates"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"notifications": {
                   Row: {
-                    "body": string | null,"created_at": string,"entity_id": string | null,"entity_table": string | null,"id": string,"kind": string,"link": string | null,"read_at": string | null,"title": string,"user_id": string
+                    "body": string | null,"created_at": string,"entity_id": string | null,"entity_table": string | null,"id": string,"kind": string,"link": string | null,"read_at": string | null,"tenant_id": string,"title": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_table"?: string | null,"id"?: string,"kind": string,"link"?: string | null,"read_at"?: string | null,"title": string,"user_id": string
+                    "body"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_table"?: string | null,"id"?: string,"kind": string,"link"?: string | null,"read_at"?: string | null,"tenant_id"?: string,"title": string,"user_id": string
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_table"?: string | null,"id"?: string,"kind"?: string,"link"?: string | null,"read_at"?: string | null,"title"?: string,"user_id"?: string
+                    "body"?: string | null,"created_at"?: string,"entity_id"?: string | null,"entity_table"?: string | null,"id"?: string,"kind"?: string,"link"?: string | null,"read_at"?: string | null,"tenant_id"?: string,"title"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notifications_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notifications_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
@@ -721,14 +847,14 @@ isOneToOne: false
                   ]
                 },"payment_files": {
                   Row: {
-                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"payment_id": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null
+                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"payment_id": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"payment_id": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["finance_file_kind"],"mime_type": string,"payment_id": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["finance_file_kind"],"mime_type"?: string,"payment_id"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["finance_file_kind"],"mime_type"?: string,"payment_id"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -736,6 +862,12 @@ isOneToOne: false
       columns: ["payment_id"]
 isOneToOne: false
       referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "payment_files_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payment_files_uploaded_by_fkey"
@@ -747,14 +879,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount": number,"created_at": string,"created_by": string | null,"driver_id": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"notes": string | null,"paid_on": string,"receipt_number": number,"receivable_id": string,"reference": string | null,"rental_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"updated_at": string,"vehicle_id": string
+                    "amount": number,"created_at": string,"created_by": string | null,"driver_id": string,"id": string,"method": Database["public"]['Enums']["payment_method"],"notes": string | null,"paid_on": string,"receipt_number": number,"receivable_id": string,"reference": string | null,"rental_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string,"updated_at": string,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"created_at"?: string,"created_by"?: string | null,"driver_id": string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on": string,"receipt_number"?: never,"receivable_id": string,"reference"?: string | null,"rental_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string,"vehicle_id": string
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"driver_id": string,"id"?: string,"method": Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on": string,"receipt_number"?: number,"receivable_id": string,"reference"?: string | null,"rental_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string,"vehicle_id": string
                   }
                   Update: {
-                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"driver_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on"?: string,"receipt_number"?: never,"receivable_id"?: string,"reference"?: string | null,"rental_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string,"vehicle_id"?: string
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"driver_id"?: string,"id"?: string,"method"?: Database["public"]['Enums']["payment_method"],"notes"?: string | null,"paid_on"?: string,"receipt_number"?: number,"receivable_id"?: string,"reference"?: string | null,"rental_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -794,6 +926,12 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "payments_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "payments_vehicle_id_fkey"
       columns: ["vehicle_id"]
 isOneToOne: false
@@ -803,14 +941,14 @@ isOneToOne: false
                   ]
                 },"planned_maintenances": {
                   Row: {
-                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"estimated_amount": number,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes": string | null,"number": number,"planned_date": string,"planned_km": number | null,"realized_at": string | null,"status": Database["public"]['Enums']["planned_maintenance_status"],"supplier": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                    "cancel_reason": string | null,"canceled_at": string | null,"category_id": string,"created_at": string,"created_by": string | null,"description": string,"estimated_amount": number,"id": string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes": string | null,"number": number,"planned_date": string,"planned_km": number | null,"realized_at": string | null,"status": Database["public"]['Enums']["planned_maintenance_status"],"supplier": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"estimated_amount"?: number,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: never,"planned_date": string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id": string,"created_at"?: string,"created_by"?: string | null,"description": string,"estimated_amount"?: number,"id"?: string,"kind": Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: number,"planned_date": string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"estimated_amount"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: never,"planned_date"?: string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                    "cancel_reason"?: string | null,"canceled_at"?: string | null,"category_id"?: string,"created_at"?: string,"created_by"?: string | null,"description"?: string,"estimated_amount"?: number,"id"?: string,"kind"?: Database["public"]['Enums']["maintenance_kind"],"notes"?: string | null,"number"?: number,"planned_date"?: string,"planned_km"?: number | null,"realized_at"?: string | null,"status"?: Database["public"]['Enums']["planned_maintenance_status"],"supplier"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -826,6 +964,12 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "planned_maintenances_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "planned_maintenances_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -839,30 +983,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"profiles": {
+                },"platform_admins": {
                   Row: {
-                    "active": boolean,"avatar_path": string | null,"created_at": string,"email": string,"full_name": string,"id": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"updated_at": string
+                    "created_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"avatar_path"?: string | null,"created_at"?: string,"email": string,"full_name": string,"id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                    "created_at"?: string,"user_id": string
                   }
                   Update: {
-                    "active"?: boolean,"avatar_path"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"updated_at"?: string
+                    "created_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
                   ]
-                },"receivable_adjustments": {
+                },"platform_settings": {
                   Row: {
-                    "adjusted_on": string,"amount": number,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["adjustment_kind"],"payment_id": string | null,"reason": string,"receivable_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"updated_at": string
+                    "contact_email": string | null,"contact_whatsapp": string | null,"grace_days": number,"id": number,"payment_instructions": string | null,"price_per_vehicle": number,"trial_days": number,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "adjusted_on": string,"amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["adjustment_kind"],"payment_id"?: string | null,"reason": string,"receivable_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string
+                    "contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "adjusted_on"?: string,"amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["adjustment_kind"],"payment_id"?: string | null,"reason"?: string,"receivable_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"updated_at"?: string
+                    "contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "active": boolean,"avatar_path": string | null,"created_at": string,"email": string,"full_name": string,"id": string,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"tenant_id": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"avatar_path"?: string | null,"created_at"?: string,"email": string,"full_name": string,"id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"tenant_id"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"avatar_path"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"tenant_id"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profiles_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"receivable_adjustments": {
+                  Row: {
+                    "adjusted_on": string,"amount": number,"created_at": string,"created_by": string | null,"id": string,"kind": Database["public"]['Enums']["adjustment_kind"],"payment_id": string | null,"reason": string,"receivable_id": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "adjusted_on": string,"amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["adjustment_kind"],"payment_id"?: string | null,"reason": string,"receivable_id": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "adjusted_on"?: string,"amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["adjustment_kind"],"payment_id"?: string | null,"reason"?: string,"receivable_id"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -889,18 +1067,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receivable_adjustments_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"receivables": {
                   Row: {
-                    "amount_paid": number,"balance_amount": number | null,"base_amount": number,"base_discount": number,"base_fee": number,"canceled_at": string | null,"canceled_reason": string | null,"created_at": string,"days": number,"description": string | null,"discount_amount": number | null,"driver_id": string,"due_date": string,"extra_discount": number,"fee_amount": number | null,"id": string,"installment_number": number,"kind": Database["public"]['Enums']["receivable_kind"],"original_amount": number | null,"paid_at": string | null,"period_days": number,"period_end": string | null,"period_start": string | null,"principal_amount": number | null,"rental_id": string,"status": Database["public"]['Enums']["receivable_status"],"surcharge_amount": number,"updated_amount": number | null,"updated_at": string,"vehicle_id": string
+                    "amount_paid": number,"balance_amount": number | null,"base_amount": number,"base_discount": number,"base_fee": number,"canceled_at": string | null,"canceled_reason": string | null,"created_at": string,"days": number,"description": string | null,"discount_amount": number | null,"driver_id": string,"due_date": string,"extra_discount": number,"fee_amount": number | null,"id": string,"installment_number": number,"kind": Database["public"]['Enums']["receivable_kind"],"original_amount": number | null,"paid_at": string | null,"period_days": number,"period_end": string | null,"period_start": string | null,"principal_amount": number | null,"rental_id": string,"status": Database["public"]['Enums']["receivable_status"],"surcharge_amount": number,"tenant_id": string,"updated_amount": number | null,"updated_at": string,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paid"?: number,"balance_amount"?: never,"base_amount": number,"base_discount"?: number,"base_fee"?: number,"canceled_at"?: string | null,"canceled_reason"?: string | null,"created_at"?: string,"days": number,"description"?: string | null,"discount_amount"?: never,"driver_id": string,"due_date": string,"extra_discount"?: number,"fee_amount"?: never,"id"?: string,"installment_number": number,"kind"?: Database["public"]['Enums']["receivable_kind"],"original_amount"?: never,"paid_at"?: string | null,"period_days": number,"period_end"?: string | null,"period_start"?: string | null,"principal_amount"?: never,"rental_id": string,"status"?: Database["public"]['Enums']["receivable_status"],"surcharge_amount"?: number,"updated_amount"?: never,"updated_at"?: string,"vehicle_id": string
+                    "amount_paid"?: number,"balance_amount"?: never,"base_amount": number,"base_discount"?: number,"base_fee"?: number,"canceled_at"?: string | null,"canceled_reason"?: string | null,"created_at"?: string,"days": number,"description"?: string | null,"discount_amount"?: never,"driver_id": string,"due_date": string,"extra_discount"?: number,"fee_amount"?: never,"id"?: string,"installment_number": number,"kind"?: Database["public"]['Enums']["receivable_kind"],"original_amount"?: never,"paid_at"?: string | null,"period_days": number,"period_end"?: string | null,"period_start"?: string | null,"principal_amount"?: never,"rental_id": string,"status"?: Database["public"]['Enums']["receivable_status"],"surcharge_amount"?: number,"tenant_id"?: string,"updated_amount"?: never,"updated_at"?: string,"vehicle_id": string
                   }
                   Update: {
-                    "amount_paid"?: number,"balance_amount"?: never,"base_amount"?: number,"base_discount"?: number,"base_fee"?: number,"canceled_at"?: string | null,"canceled_reason"?: string | null,"created_at"?: string,"days"?: number,"description"?: string | null,"discount_amount"?: never,"driver_id"?: string,"due_date"?: string,"extra_discount"?: number,"fee_amount"?: never,"id"?: string,"installment_number"?: number,"kind"?: Database["public"]['Enums']["receivable_kind"],"original_amount"?: never,"paid_at"?: string | null,"period_days"?: number,"period_end"?: string | null,"period_start"?: string | null,"principal_amount"?: never,"rental_id"?: string,"status"?: Database["public"]['Enums']["receivable_status"],"surcharge_amount"?: number,"updated_amount"?: never,"updated_at"?: string,"vehicle_id"?: string
+                    "amount_paid"?: number,"balance_amount"?: never,"base_amount"?: number,"base_discount"?: number,"base_fee"?: number,"canceled_at"?: string | null,"canceled_reason"?: string | null,"created_at"?: string,"days"?: number,"description"?: string | null,"discount_amount"?: never,"driver_id"?: string,"due_date"?: string,"extra_discount"?: number,"fee_amount"?: never,"id"?: string,"installment_number"?: number,"kind"?: Database["public"]['Enums']["receivable_kind"],"original_amount"?: never,"paid_at"?: string | null,"period_days"?: number,"period_end"?: string | null,"period_start"?: string | null,"principal_amount"?: never,"rental_id"?: string,"status"?: Database["public"]['Enums']["receivable_status"],"surcharge_amount"?: number,"tenant_id"?: string,"updated_amount"?: never,"updated_at"?: string,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -922,6 +1106,12 @@ isOneToOne: false
       referencedRelation: "rentals"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "receivables_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "receivables_vehicle_id_fkey"
       columns: ["vehicle_id"]
 isOneToOne: false
@@ -931,14 +1121,14 @@ isOneToOne: false
                   ]
                 },"rental_events": {
                   Row: {
-                    "actor_id": string | null,"data": Json | null,"description": string,"id": string,"kind": Database["public"]['Enums']["rental_event_kind"],"occurred_at": string,"rental_id": string
+                    "actor_id": string | null,"data": Json | null,"description": string,"id": string,"kind": Database["public"]['Enums']["rental_event_kind"],"occurred_at": string,"rental_id": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_id"?: string | null,"data"?: Json | null,"description": string,"id"?: string,"kind": Database["public"]['Enums']["rental_event_kind"],"occurred_at"?: string,"rental_id": string
+                    "actor_id"?: string | null,"data"?: Json | null,"description": string,"id"?: string,"kind": Database["public"]['Enums']["rental_event_kind"],"occurred_at"?: string,"rental_id": string,"tenant_id"?: string
                   }
                   Update: {
-                    "actor_id"?: string | null,"data"?: Json | null,"description"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["rental_event_kind"],"occurred_at"?: string,"rental_id"?: string
+                    "actor_id"?: string | null,"data"?: Json | null,"description"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["rental_event_kind"],"occurred_at"?: string,"rental_id"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {
@@ -959,18 +1149,24 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "rentals"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rental_events_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
     }
                   ]
                 },"rental_simulations": {
                   Row: {
-                    "app_category": string,"benchmark_rate": number,"created_at": string,"created_by": string | null,"depreciation_annual_pct": number,"fipe_code": string | null,"fipe_reference": string | null,"fipe_value": number,"id": string,"idle_days_month": number,"insurance_annual": number,"ipva_annual": number,"licensing_annual": number,"model_year": number,"notes": string | null,"number": number,"oil_annual": number,"other_costs": NonNullable<Json>,"purchase_price": number,"suspension_annual": number,"tires_annual": number,"tracker_annual": number,"updated_at": string,"updated_by": string | null,"vehicle_model": string,"vehicle_type_id": string,"weekly_rent": number
+                    "app_category": string,"benchmark_rate": number,"created_at": string,"created_by": string | null,"depreciation_annual_pct": number,"fipe_code": string | null,"fipe_reference": string | null,"fipe_value": number,"id": string,"idle_days_month": number,"insurance_annual": number,"ipva_annual": number,"licensing_annual": number,"model_year": number,"notes": string | null,"number": number,"oil_annual": number,"other_costs": NonNullable<Json>,"purchase_price": number,"suspension_annual": number,"tenant_id": string,"tires_annual": number,"tracker_annual": number,"updated_at": string,"updated_by": string | null,"vehicle_model": string,"vehicle_type_id": string,"weekly_rent": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "app_category": string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"depreciation_annual_pct"?: number,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value": number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year": number,"notes"?: string | null,"number"?: never,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price": number,"suspension_annual"?: number,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model": string,"vehicle_type_id"?: string,"weekly_rent": number
+                    "app_category": string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"depreciation_annual_pct"?: number,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value": number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year": number,"notes"?: string | null,"number"?: number,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price": number,"suspension_annual"?: number,"tenant_id"?: string,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model": string,"vehicle_type_id"?: string,"weekly_rent": number
                   }
                   Update: {
-                    "app_category"?: string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"depreciation_annual_pct"?: number,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value"?: number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year"?: number,"notes"?: string | null,"number"?: never,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price"?: number,"suspension_annual"?: number,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model"?: string,"vehicle_type_id"?: string,"weekly_rent"?: number
+                    "app_category"?: string,"benchmark_rate"?: number,"created_at"?: string,"created_by"?: string | null,"depreciation_annual_pct"?: number,"fipe_code"?: string | null,"fipe_reference"?: string | null,"fipe_value"?: number,"id"?: string,"idle_days_month"?: number,"insurance_annual"?: number,"ipva_annual"?: number,"licensing_annual"?: number,"model_year"?: number,"notes"?: string | null,"number"?: number,"oil_annual"?: number,"other_costs"?: NonNullable<Json>,"purchase_price"?: number,"suspension_annual"?: number,"tenant_id"?: string,"tires_annual"?: number,"tracker_annual"?: number,"updated_at"?: string,"updated_by"?: string | null,"vehicle_model"?: string,"vehicle_type_id"?: string,"weekly_rent"?: number
                   }
                   Relationships: [
                     {
@@ -978,6 +1174,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "rental_simulations_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "rental_simulations_updated_by_fkey"
@@ -1001,14 +1203,14 @@ isOneToOne: false
                   ]
                 },"rental_vehicles": {
                   Row: {
-                    "created_at": string,"end_date": string | null,"id": string,"notes": string | null,"odometer_end": number | null,"odometer_start": number,"rental_id": string,"start_date": string,"vehicle_id": string
+                    "created_at": string,"end_date": string | null,"id": string,"notes": string | null,"odometer_end": number | null,"odometer_start": number,"rental_id": string,"start_date": string,"tenant_id": string,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"notes"?: string | null,"odometer_end"?: number | null,"odometer_start": number,"rental_id": string,"start_date": string,"vehicle_id": string
+                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"notes"?: string | null,"odometer_end"?: number | null,"odometer_start": number,"rental_id": string,"start_date": string,"tenant_id"?: string,"vehicle_id": string
                   }
                   Update: {
-                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"notes"?: string | null,"odometer_end"?: number | null,"odometer_start"?: number,"rental_id"?: string,"start_date"?: string,"vehicle_id"?: string
+                    "created_at"?: string,"end_date"?: string | null,"id"?: string,"notes"?: string | null,"odometer_end"?: number | null,"odometer_start"?: number,"rental_id"?: string,"start_date"?: string,"tenant_id"?: string,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -1024,6 +1226,12 @@ isOneToOne: false
       referencedRelation: "rentals"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "rental_vehicles_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "rental_vehicles_vehicle_id_fkey"
       columns: ["vehicle_id"]
 isOneToOne: false
@@ -1033,14 +1241,14 @@ isOneToOne: false
                   ]
                 },"rentals": {
                   Row: {
-                    "actual_end_date": string | null,"allow_concurrent": boolean,"billing_anchor_date": string,"billing_period": Database["public"]['Enums']["billing_period"],"contract_kind": Database["public"]['Enums']["contract_kind"],"created_at": string,"created_by": string | null,"deposit_amount": number,"discount_amount": number,"driver_id": string,"excess_km_fee": number | null,"expected_end_date": string,"fee_amount": number,"fee_description": string | null,"first_due_date": string,"fuel_policy": string | null,"id": string,"insurance_terms": string | null,"km_limit": number | null,"late_fine_percent": number | null,"late_interest_percent": number | null,"maintenance_policy": string | null,"notes": string | null,"number": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"rent_amount": number,"start_date": string,"status": Database["public"]['Enums']["rental_status"],"status_reason": string | null,"updated_at": string,"updated_by": string | null,"vehicle_id": string
+                    "actual_end_date": string | null,"allow_concurrent": boolean,"billing_anchor_date": string,"billing_period": Database["public"]['Enums']["billing_period"],"contract_kind": Database["public"]['Enums']["contract_kind"],"created_at": string,"created_by": string | null,"deposit_amount": number,"discount_amount": number,"driver_id": string,"excess_km_fee": number | null,"expected_end_date": string,"fee_amount": number,"fee_description": string | null,"first_due_date": string,"fuel_policy": string | null,"id": string,"insurance_terms": string | null,"km_limit": number | null,"late_fine_percent": number | null,"late_interest_percent": number | null,"maintenance_policy": string | null,"notes": string | null,"number": number,"payment_method": Database["public"]['Enums']["payment_method"] | null,"rent_amount": number,"start_date": string,"status": Database["public"]['Enums']["rental_status"],"status_reason": string | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actual_end_date"?: string | null,"allow_concurrent"?: boolean,"billing_anchor_date"?: string,"billing_period": Database["public"]['Enums']["billing_period"],"contract_kind"?: Database["public"]['Enums']["contract_kind"],"created_at"?: string,"created_by"?: string | null,"deposit_amount"?: number,"discount_amount"?: number,"driver_id": string,"excess_km_fee"?: number | null,"expected_end_date": string,"fee_amount"?: number,"fee_description"?: string | null,"first_due_date": string,"fuel_policy"?: string | null,"id"?: string,"insurance_terms"?: string | null,"km_limit"?: number | null,"late_fine_percent"?: number | null,"late_interest_percent"?: number | null,"maintenance_policy"?: string | null,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"rent_amount": number,"start_date": string,"status"?: Database["public"]['Enums']["rental_status"],"status_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
+                    "actual_end_date"?: string | null,"allow_concurrent"?: boolean,"billing_anchor_date"?: string,"billing_period": Database["public"]['Enums']["billing_period"],"contract_kind"?: Database["public"]['Enums']["contract_kind"],"created_at"?: string,"created_by"?: string | null,"deposit_amount"?: number,"discount_amount"?: number,"driver_id": string,"excess_km_fee"?: number | null,"expected_end_date": string,"fee_amount"?: number,"fee_description"?: string | null,"first_due_date": string,"fuel_policy"?: string | null,"id"?: string,"insurance_terms"?: string | null,"km_limit"?: number | null,"late_fine_percent"?: number | null,"late_interest_percent"?: number | null,"maintenance_policy"?: string | null,"notes"?: string | null,"number"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"rent_amount": number,"start_date": string,"status"?: Database["public"]['Enums']["rental_status"],"status_reason"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "actual_end_date"?: string | null,"allow_concurrent"?: boolean,"billing_anchor_date"?: string,"billing_period"?: Database["public"]['Enums']["billing_period"],"contract_kind"?: Database["public"]['Enums']["contract_kind"],"created_at"?: string,"created_by"?: string | null,"deposit_amount"?: number,"discount_amount"?: number,"driver_id"?: string,"excess_km_fee"?: number | null,"expected_end_date"?: string,"fee_amount"?: number,"fee_description"?: string | null,"first_due_date"?: string,"fuel_policy"?: string | null,"id"?: string,"insurance_terms"?: string | null,"km_limit"?: number | null,"late_fine_percent"?: number | null,"late_interest_percent"?: number | null,"maintenance_policy"?: string | null,"notes"?: string | null,"number"?: never,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"rent_amount"?: number,"start_date"?: string,"status"?: Database["public"]['Enums']["rental_status"],"status_reason"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
+                    "actual_end_date"?: string | null,"allow_concurrent"?: boolean,"billing_anchor_date"?: string,"billing_period"?: Database["public"]['Enums']["billing_period"],"contract_kind"?: Database["public"]['Enums']["contract_kind"],"created_at"?: string,"created_by"?: string | null,"deposit_amount"?: number,"discount_amount"?: number,"driver_id"?: string,"excess_km_fee"?: number | null,"expected_end_date"?: string,"fee_amount"?: number,"fee_description"?: string | null,"first_due_date"?: string,"fuel_policy"?: string | null,"id"?: string,"insurance_terms"?: string | null,"km_limit"?: number | null,"late_fine_percent"?: number | null,"late_interest_percent"?: number | null,"maintenance_policy"?: string | null,"notes"?: string | null,"number"?: number,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"rent_amount"?: number,"start_date"?: string,"status"?: Database["public"]['Enums']["rental_status"],"status_reason"?: string | null,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
@@ -1056,6 +1264,12 @@ isOneToOne: false
       referencedRelation: "drivers"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "rentals_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "rentals_updated_by_fkey"
       columns: ["updated_by"]
 isOneToOne: false
@@ -1069,19 +1283,59 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"vehicle_documents": {
+                },"tenant_payments": {
                   Row: {
-                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["vehicle_document_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null,"vehicle_id": string
+                    "amount": number,"created_at": string,"created_by": string | null,"id": string,"method": string,"months": number,"notes": string | null,"paid_on": string,"period_end": string,"period_start": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["vehicle_document_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id": string
+                    "amount": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method"?: string,"months": number,"notes"?: string | null,"paid_on": string,"period_end": string,"period_start": string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id": string
                   }
                   Update: {
-                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["vehicle_document_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id"?: string
+                    "amount"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"method"?: string,"months"?: number,"notes"?: string | null,"paid_on"?: string,"period_end"?: string,"period_start"?: string,"reversal_reason"?: string | null,"reversed_at"?: string | null,"reversed_by"?: string | null,"tenant_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "tenant_payments_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tenants": {
+                  Row: {
+                    "billing_exempt": boolean,"created_at": string,"id": string,"name": string,"notes": string | null,"owner_email": string | null,"owner_id": string | null,"paid_until": string | null,"price_per_vehicle": number | null,"signup_source": string,"suspended_at": string | null,"suspended_reason": string | null,"trial_ends_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"vehicle_documents": {
+                  Row: {
+                    "created_at": string,"file_name": string | null,"id": string,"kind": Database["public"]['Enums']["vehicle_document_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null,"vehicle_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind": Database["public"]['Enums']["vehicle_document_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"file_name"?: string | null,"id"?: string,"kind"?: Database["public"]['Enums']["vehicle_document_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_documents_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "vehicle_documents_uploaded_by_fkey"
       columns: ["uploaded_by"]
 isOneToOne: false
@@ -1097,17 +1351,23 @@ isOneToOne: false
                   ]
                 },"vehicle_photos": {
                   Row: {
-                    "caption": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["vehicle_photo_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"thumb_path": string | null,"uploaded_by": string | null,"vehicle_id": string
+                    "caption": string | null,"created_at": string,"id": string,"kind": Database["public"]['Enums']["vehicle_photo_kind"],"mime_type": string,"sha256": string | null,"size_bytes": number,"storage_path": string,"tenant_id": string,"thumb_path": string | null,"uploaded_by": string | null,"vehicle_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "caption"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["vehicle_photo_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id": string
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["vehicle_photo_kind"],"mime_type": string,"sha256"?: string | null,"size_bytes": number,"storage_path": string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id": string
                   }
                   Update: {
-                    "caption"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["vehicle_photo_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id"?: string
+                    "caption"?: string | null,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["vehicle_photo_kind"],"mime_type"?: string,"sha256"?: string | null,"size_bytes"?: number,"storage_path"?: string,"tenant_id"?: string,"thumb_path"?: string | null,"uploaded_by"?: string | null,"vehicle_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "vehicle_photos_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "vehicle_photos_uploaded_by_fkey"
       columns: ["uploaded_by"]
 isOneToOne: false
@@ -1123,28 +1383,34 @@ isOneToOne: false
                   ]
                 },"vehicle_types": {
                   Row: {
-                    "active": boolean,"base_kind": Database["public"]['Enums']["vehicle_base_kind"],"created_at": string,"description": string | null,"id": string,"name": string,"sort_order": number,"updated_at": string
+                    "active": boolean,"base_kind": Database["public"]['Enums']["vehicle_base_kind"],"created_at": string,"description": string | null,"id": string,"name": string,"sort_order": number,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"base_kind"?: Database["public"]['Enums']["vehicle_base_kind"],"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"base_kind"?: Database["public"]['Enums']["vehicle_base_kind"],"created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"base_kind"?: Database["public"]['Enums']["vehicle_base_kind"],"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                    "active"?: boolean,"base_kind"?: Database["public"]['Enums']["vehicle_base_kind"],"created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"sort_order"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "vehicle_types_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"vehicles": {
                   Row: {
-                    "acquisition_date": string | null,"acquisition_notes": string | null,"acquisition_type": Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value": number | null,"brand": string,"chassis": string | null,"color": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"engine": string | null,"fuel": Database["public"]['Enums']["fuel_type"],"has_insurance": boolean,"id": string,"insurance_due_date": string | null,"insurance_policy_number": string | null,"insurer": string | null,"ipva_due_date": string | null,"licensing_due_date": string | null,"manufacture_year": number,"model": string,"model_year": number,"notes": string | null,"odometer_km": number,"plate": string,"renavam": string | null,"search_text": string | null,"status": Database["public"]['Enums']["vehicle_status"],"updated_at": string,"updated_by": string | null,"vehicle_type_id": string,"version": string | null
+                    "acquisition_date": string | null,"acquisition_notes": string | null,"acquisition_type": Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value": number | null,"brand": string,"chassis": string | null,"color": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"engine": string | null,"fuel": Database["public"]['Enums']["fuel_type"],"has_insurance": boolean,"id": string,"insurance_due_date": string | null,"insurance_policy_number": string | null,"insurer": string | null,"ipva_due_date": string | null,"licensing_due_date": string | null,"manufacture_year": number,"model": string,"model_year": number,"notes": string | null,"odometer_km": number,"plate": string,"renavam": string | null,"search_text": string | null,"status": Database["public"]['Enums']["vehicle_status"],"tenant_id": string,"updated_at": string,"updated_by": string | null,"vehicle_type_id": string,"version": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "acquisition_date"?: string | null,"acquisition_notes"?: string | null,"acquisition_type"?: Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value"?: number | null,"brand": string,"chassis"?: string | null,"color": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"engine"?: string | null,"fuel"?: Database["public"]['Enums']["fuel_type"],"has_insurance"?: boolean,"id"?: string,"insurance_due_date"?: string | null,"insurance_policy_number"?: string | null,"insurer"?: string | null,"ipva_due_date"?: string | null,"licensing_due_date"?: string | null,"manufacture_year": number,"model": string,"model_year": number,"notes"?: string | null,"odometer_km"?: number,"plate": string,"renavam"?: string | null,"search_text"?: never,"status"?: Database["public"]['Enums']["vehicle_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_type_id"?: string,"version"?: string | null
+                    "acquisition_date"?: string | null,"acquisition_notes"?: string | null,"acquisition_type"?: Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value"?: number | null,"brand": string,"chassis"?: string | null,"color": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"engine"?: string | null,"fuel"?: Database["public"]['Enums']["fuel_type"],"has_insurance"?: boolean,"id"?: string,"insurance_due_date"?: string | null,"insurance_policy_number"?: string | null,"insurer"?: string | null,"ipva_due_date"?: string | null,"licensing_due_date"?: string | null,"manufacture_year": number,"model": string,"model_year": number,"notes"?: string | null,"odometer_km"?: number,"plate": string,"renavam"?: string | null,"search_text"?: never,"status"?: Database["public"]['Enums']["vehicle_status"],"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_type_id"?: string,"version"?: string | null
                   }
                   Update: {
-                    "acquisition_date"?: string | null,"acquisition_notes"?: string | null,"acquisition_type"?: Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value"?: number | null,"brand"?: string,"chassis"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"engine"?: string | null,"fuel"?: Database["public"]['Enums']["fuel_type"],"has_insurance"?: boolean,"id"?: string,"insurance_due_date"?: string | null,"insurance_policy_number"?: string | null,"insurer"?: string | null,"ipva_due_date"?: string | null,"licensing_due_date"?: string | null,"manufacture_year"?: number,"model"?: string,"model_year"?: number,"notes"?: string | null,"odometer_km"?: number,"plate"?: string,"renavam"?: string | null,"search_text"?: never,"status"?: Database["public"]['Enums']["vehicle_status"],"updated_at"?: string,"updated_by"?: string | null,"vehicle_type_id"?: string,"version"?: string | null
+                    "acquisition_date"?: string | null,"acquisition_notes"?: string | null,"acquisition_type"?: Database["public"]['Enums']["acquisition_type"] | null,"acquisition_value"?: number | null,"brand"?: string,"chassis"?: string | null,"color"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"engine"?: string | null,"fuel"?: Database["public"]['Enums']["fuel_type"],"has_insurance"?: boolean,"id"?: string,"insurance_due_date"?: string | null,"insurance_policy_number"?: string | null,"insurer"?: string | null,"ipva_due_date"?: string | null,"licensing_due_date"?: string | null,"manufacture_year"?: number,"model"?: string,"model_year"?: number,"notes"?: string | null,"odometer_km"?: number,"plate"?: string,"renavam"?: string | null,"search_text"?: never,"status"?: Database["public"]['Enums']["vehicle_status"],"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"vehicle_type_id"?: string,"version"?: string | null
                   }
                   Relationships: [
                     {
@@ -1158,6 +1424,12 @@ isOneToOne: false
       columns: ["deleted_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicles_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "vehicles_updated_by_fkey"
@@ -1181,14 +1453,14 @@ isOneToOne: false
                   ]
                 },"whatsapp_messages": {
                   Row: {
-                    "contract_version_id": string | null,"created_at": string,"created_by": string | null,"error": string | null,"id": string,"provider": string,"provider_message_id": string | null,"status": string,"to_phone": string
+                    "contract_version_id": string | null,"created_at": string,"created_by": string | null,"error": string | null,"id": string,"provider": string,"provider_message_id": string | null,"status": string,"tenant_id": string,"to_phone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "contract_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"id"?: string,"provider": string,"provider_message_id"?: string | null,"status": string,"to_phone": string
+                    "contract_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"id"?: string,"provider": string,"provider_message_id"?: string | null,"status": string,"tenant_id"?: string,"to_phone": string
                   }
                   Update: {
-                    "contract_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"id"?: string,"provider"?: string,"provider_message_id"?: string | null,"status"?: string,"to_phone"?: string
+                    "contract_version_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"error"?: string | null,"id"?: string,"provider"?: string,"provider_message_id"?: string | null,"status"?: string,"tenant_id"?: string,"to_phone"?: string
                   }
                   Relationships: [
                     {
@@ -1202,6 +1474,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "whatsapp_messages_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
                   ]
@@ -1250,8 +1528,11 @@ isOneToOne: false
             "adjustment_reverse":
 { Args: { "p_adjustment": string,"p_reason": string }; Returns: undefined
                            },
+"am_platform_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "brand_logo_path":
-{ Args: Record<PropertyKey, never>; Returns: string
+{ Args: { "p_tenant"?: string }; Returns: string
                            },
 "contract_cancel":
 { Args: { "p_reason": string,"p_version": string }; Returns: undefined
@@ -1374,8 +1655,43 @@ isOneToOne: false
 "messaging_webhook_status":
 { Args: { "p_at": string,"p_error"?: string,"p_provider_id": string,"p_status": string }; Returns: undefined
                            },
+"my_subscription":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "payment_reverse":
 { Args: { "p_payment": string,"p_reason": string }; Returns: undefined
+                           },
+"platform_overview":
+{ Args: { "p_months"?: number }; Returns: Json
+                           },
+"platform_payment_reverse":
+{ Args: { "p_payment": string,"p_reason": string }; Returns: undefined
+                           },
+"platform_public_info":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_record_payment":
+{ Args: { "p_amount": number,"p_method"?: string,"p_months": number,"p_notes"?: string,"p_paid_on": string,"p_period_start"?: string,"p_tenant": string }; Returns: string
+                           },
+"platform_settings_get":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"platform_settings_update":
+{ Args: { "p_contact_email": string,"p_contact_whatsapp": string,"p_grace_days": number,"p_payment_instructions": string,"p_price_per_vehicle": number,"p_trial_days": number }; Returns: undefined
+                           },
+"platform_tenant":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
+"platform_tenant_suspend":
+{ Args: { "p_reason"?: string,"p_suspend": boolean,"p_tenant": string }; Returns: undefined
+                           },
+"platform_tenant_update":
+{ Args: { "p_billing_exempt": boolean,"p_name": string,"p_notes": string,"p_price_per_vehicle": number,"p_tenant": string,"p_trial_ends_at": string }; Returns: undefined
+                           },
+"platform_tenants":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_rentals": number,"billing_exempt": boolean,"created_at": string,"custom_price": boolean,"drivers": number,"id": string,"last_payment_on": string,"last_sign_in_at": string,"monthly_price": number,"name": string,"overdue_amount": number,"owner_email": string,"paid_until": string,"price_per_vehicle": number,"rentals": number,"state": string,"trial_ends_at": string,"users": number,"vehicles": number
+            }[]
                            },
 "receivable_adjust":
 { Args: { "p_amount": number,"p_date"?: string,"p_kind": Database["public"]['Enums']["adjustment_kind"],"p_reason": string,"p_receivable": string }; Returns: string
@@ -1418,6 +1734,7 @@ isOneToOne: false
 "rental_id": string,
 "status": Database["public"]['Enums']["receivable_status"],
 "surcharge_amount": number,
+"tenant_id": string,
 "updated_amount": number | null,
 "updated_at": string,
 "vehicle_id": string
@@ -1478,6 +1795,12 @@ isOneToOne: false
                            },
 "rental_suspend":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
+"tenant_signup":
+{ Args: { "p_email": string,"p_ip_hash": string,"p_name": string }; Returns: string
+                           },
+"tenant_signup_abort":
+{ Args: { "p_tenant": string }; Returns: undefined
                            },
 "vehicle_payback":
 { Args: { "p_vehicle": string }; Returns: Json

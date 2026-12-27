@@ -2,11 +2,12 @@
 -- previsto × realizado por semana ou mês.
 begin;
 create extension if not exists pgtap with schema extensions;
+select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
 select plan(15);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-0000000009a1', 'admin9@teste.local',    '{"role":"admin"}',    '{"full_name":"Admin Fluxo"}'),
-  ('00000000-0000-0000-0000-0000000009a3', 'operador9@teste.local', '{"role":"operador"}', '{"full_name":"Operador Fluxo"}');
+  ('00000000-0000-0000-0000-0000000009a1', 'admin9@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Fluxo"}'),
+  ('00000000-0000-0000-0000-0000000009a3', 'operador9@teste.local', '{"role":"operador","tenant_id":"00000000-0000-4000-a000-000000000001"}', '{"full_name":"Operador Fluxo"}');
 
 create or replace function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin
@@ -112,7 +113,7 @@ select ok(
 
 update public.company_settings set logo_path = 'logo/00000000-0000-0000-0000-000000000009.png' where id = 1;
 set local role anon;
-select is(public.brand_logo_path(), 'logo/00000000-0000-0000-0000-000000000009.png', 'anônimo lê só o caminho da logomarca (e-mails)');
+select is(public.brand_logo_path('00000000-0000-4000-a000-000000000001'), 'logo/00000000-0000-0000-0000-000000000009.png', 'anônimo lê só o caminho da logomarca (e-mails)');
 select throws_ok($$select legal_name from public.company_settings$$, '42501', null, 'anônimo continua sem acesso aos dados da empresa');
 reset role;
 

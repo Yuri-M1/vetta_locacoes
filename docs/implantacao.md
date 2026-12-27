@@ -39,6 +39,24 @@
 > O `supabase/seed.sql` e `scripts/criar-usuarios-demo.mjs` são exclusivos do ambiente local.
 > O script de demonstração se recusa a rodar contra URLs que não sejam localhost.
 
+### Multi-locadora (migration `20270106000100_multi_tenant.sql`)
+
+A migration e o código precisam entrar no ar juntos (o código novo chama `my_subscription`, e o
+antigo não envia `tenant_id` ao criar usuários). Ordem:
+
+1. `npx supabase db push` (os dados existentes vão para a locadora legada Vetta Locações, dona
+   yuri.yca@gmail.com, isenta de cobrança).
+2. Push no `main` (publicação automática).
+3. Administrador da plataforma:
+   `node --env-file=.env.nuvem scripts/criar-admin-plataforma.mjs --email adm@rodatrampo.com --nome "…"`
+   (mostra uma senha temporária quando cria a conta; troque no primeiro acesso).
+4. Opcional: segredo `SIGNUP_IP_SALT` no Worker (`npx wrangler secret put SIGNUP_IP_SALT`).
+5. Preço por veículo, dias de teste, carência, instruções de pagamento e WhatsApp de contato em
+   `/admin/configuracoes` (o preço deve bater com `landing/public/config.js`).
+
+Novos administradores de uma locadora existente: `scripts/criar-admin.mjs --locadora <uuid>` (sem a
+opção, vai para a locadora legada). Os e-mails do Auth usam `/marca/logo?t={{ .Data.tenant_id }}`.
+
 ## 2. Hospedagem: Cloudflare Workers
 
 Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),
