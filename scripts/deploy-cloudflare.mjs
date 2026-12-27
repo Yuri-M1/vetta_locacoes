@@ -34,6 +34,8 @@ const SECRET_KEYS = [
   'WHATSAPP_TEMPLATE_LANGUAGE',
   'WHATSAPP_API_VERSION',
   'FIPE_API_TOKEN',
+  'RESEND_API_KEY',
+  'TRIAL_MANUAL_FROM',
 ]
 
 function parseEnv(file) {

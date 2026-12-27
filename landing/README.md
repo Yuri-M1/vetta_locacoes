@@ -21,7 +21,7 @@ Edite `public/config.js`: preço provisório, URL de cadastro e WhatsApp comerci
 ### Manual do Pequeno Locador
 
 - `manualPurchaseUrl`: checkout da Hotmart para compra avulsa; não é necessário cadastrar-se na plataforma para comprar.
-- `manualClaimUrl`: WhatsApp com mensagem de resgate do manual. O cliente inicia o teste pelo cadastro e solicita o material, informando o e-mail da conta. O suporte deve verificar a ativação e enviar o PDF sem custo adicional. A landing não automatiza a entrega e não disponibiliza o PDF integral publicamente.
+- `manualClaimUrl`: WhatsApp de suporte, caso o e-mail não chegue. O sistema envia o manual automaticamente após a criação da conta; o PDF não é disponibilizado publicamente. Consulte `docs/manual-teste.md`.
 - A capa em `public/assets/manual-cover.webp` é a capa da edição aprovada (36 páginas, 16 capítulos); atualize a imagem e o texto quando houver nova edição.
 
 Validação sem publicar: `node landing/deploy.mjs --dry-run` na raiz do repositório. Deploy manual autenticado: `node landing/deploy.mjs`. Não execute o Wrangler diretamente da raiz para publicar a landing.

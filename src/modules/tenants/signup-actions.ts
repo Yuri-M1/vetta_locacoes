@@ -7,6 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { validationError, type ActionResult } from '@/lib/actions'
 import { signupSchema } from '@/schemas/signup'
 import { sendPendingEmailsSoon } from '@/modules/emails/service'
+import { processTrialManuals } from './trial-manual'
 
 /** Hash do IP (com sal opcional): limita cadastros por conexão sem guardar o endereço. */
 async function ipHash(): Promise<string> {
@@ -61,6 +62,13 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
     }
     console.error('[cadastro] createUser', createError)
     return { ok: false, error: 'Não foi possível concluir o cadastro. Tente novamente.' }
+  }
+
+  // O teste já está ativo. A entrega é tentada agora, sem impedir o acesso se o provedor falhar.
+  try {
+    await processTrialManuals(tenantId)
+  } catch {
+    console.error('[cadastro] não foi possível concluir a entrega do manual')
   }
 
   const supabase = await createClient()
