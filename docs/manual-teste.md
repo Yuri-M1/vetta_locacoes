@@ -1,6 +1,6 @@
 # Entrega automática do Manual do Pequeno Locador
 
-O fluxo usa o cadastro existente. O teste nasce ativo quando a conta da locadora e o proprietário no Auth são criados. A fila registra apenas novos cadastros (não há disparo retroativo). O Worker tenta entregar o PDF no próprio cadastro e o agendador tenta novamente a cada 2 minutos quando houver falha transitória. Erro de e-mail não cancela a conta. A confirmação do Resend significa aceitação pelo provedor, não garantia de leitura ou chegada à caixa de entrada.
+O fluxo usa o cadastro existente. O teste nasce ativo quando a conta da locadora e o proprietário no Auth são criados. A fila registra apenas novos cadastros (não há disparo retroativo). O Worker tenta entregar o PDF no próprio cadastro e o agendador tenta novamente a cada 2 minutos quando houver falha transitória. Erro de e-mail não cancela a conta. A entrega do PDF tem sua própria fila e mensagem, e não substitui os demais e-mails automáticos de boas-vindas, assinatura e cobrança da plataforma. A confirmação do Resend significa aceitação pelo provedor, não garantia de leitura ou chegada à caixa de entrada.
 
 ## Ativação em produção (antes de integrar a branch em main)
 

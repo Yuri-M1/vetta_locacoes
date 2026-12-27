@@ -1,6 +1,7 @@
 import { asaasWebhookToken, safeEqual } from '@/lib/integrations/asaas'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { parseAsaasWebhook } from '@/modules/billing/webhook'
+import { sendPendingEmailsSoon } from '@/modules/emails/service'
 
 // Webhook de cobranças do Asaas. Autenticado pelo cabeçalho asaas-access-token (ASAAS_WEBHOOK_TOKEN).
 // O banco processa cada evento uma única vez (o Asaas entrega "pelo menos uma vez").
@@ -31,5 +32,6 @@ export async function POST(request: Request) {
     console.error('[asaas] webhook', event.event, error.code, error.message)
     return Response.json({ error: 'Falha ao processar o evento.' }, { status: 500 })
   }
+  if (data === 'pago') sendPendingEmailsSoon() // comprovante de pagamento
   return Response.json({ received: true, outcome: data })
 }

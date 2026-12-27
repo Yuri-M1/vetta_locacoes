@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { validationError, type ActionResult } from '@/lib/actions'
 import { signupSchema } from '@/schemas/signup'
+import { sendPendingEmailsSoon } from '@/modules/emails/service'
 import { processTrialManuals } from './trial-manual'
 
 /** Hash do IP (com sal opcional): limita cadastros por conexão sem guardar o endereço. */
@@ -74,5 +75,6 @@ export async function signUpAction(input: unknown): Promise<ActionResult> {
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: data.email, password: data.password })
   if (signInError) redirect('/login')
   await supabase.rpc('log_event', { p_action: 'tenants.signup', p_table_name: 'tenants', p_record_id: tenantId })
+  sendPendingEmailsSoon() // boas-vindas
   redirect('/dashboard?boas-vindas=1')
 }

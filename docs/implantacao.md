@@ -91,6 +91,35 @@ As notificações de cobrança (e-mail/SMS) são enviadas pelo Asaas e podem ter
 Se a fila de webhooks for interrompida no Asaas (15 falhas seguidas), reative-a no painel do Asaas:
 os eventos ficam guardados por 14 dias.
 
+### E-mails pelo Resend (migration `20270109000100_emails_automaticos.sql`)
+
+Todos os e-mails saem pelo Resend com o visual do Rodatrampo:
+
+- **Convite e redefinição de senha** (Supabase Auth): modelos `supabase/templates/invite.html` e
+  `recovery.html`, enviados pelo SMTP do Resend (`smtp.resend.com:465`, usuário `resend`, senha =
+  chave). No plano Free do Supabase, modelos próprios só valem com SMTP próprio.
+- **Automáticos para as locadoras** (para os administradores ativos da locadora; sem nenhum, para o
+  e-mail do cadastro): boas-vindas após o cadastro, teste terminando em 3 dias, último dia de teste,
+  teste encerrado, pagamento recebido (Asaas ou registrado no painel) e acesso bloqueado. Cada e-mail
+  sai uma única vez (`tenant_emails`, único por locadora + tipo + referência), com até 3 tentativas e
+  chave de idempotência no Resend. Lembretes só entre 8 h e 20 h (Brasília). Locadoras isentas só
+  recebem as boas-vindas; suspensas não recebem nada.
+- Boas-vindas e pagamento recebido saem na hora; o agendador do banco (pg_cron `rodatrampo-emails`,
+  de hora em hora) chama `/integracoes/emails/processar` para os demais e para novas tentativas.
+
+Passos:
+
+1. No Resend, verifique o domínio `rodatrampo.com` (Domains: registros SPF/DKIM no DNS da Cloudflare)
+   e crie uma chave do tipo *Sending access*. Guarde-a em `RESEND_API_KEY` no `.env.nuvem`.
+2. `npx supabase db push`.
+3. `npx wrangler secret put RESEND_API_KEY` (e, se quiser um segredo próprio, `EMAIL_CRON_SECRET`).
+4. `node --env-file=.env.nuvem scripts/configurar-emails.mjs --site=https://rodatrampo.com`.
+5. Convite e senha: com um token pessoal do Supabase (`sbp_…`, em https://supabase.com/dashboard/account/tokens)
+   em `SUPABASE_ACCESS_TOKEN` no `.env.nuvem`, rode
+   `node --env-file=.env.nuvem scripts/configurar-auth-nuvem.mjs` (mostra o que muda) e depois com
+   `--aplicar`. O script configura o SMTP do Resend e envia os modelos e assuntos.
+6. Teste: convide um usuário de teste e use “Esqueci minha senha”; confira no painel do Resend (Emails).
+
 ## 2. Hospedagem: Cloudflare Workers
 
 Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),

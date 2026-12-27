@@ -2,7 +2,10 @@
 //
 // Muda SÓ o que o fluxo de e-mail precisa (nada mais do Auth é tocado):
 //   - Site URL (base dos links dos e-mails) e Redirect URLs permitidas;
-//   - assunto e HTML dos e-mails de redefinição de senha e de convite (supabase/templates).
+//   - assunto e HTML dos e-mails de redefinição de senha e de convite (supabase/templates);
+//   - com RESEND_API_KEY: SMTP próprio pelo Resend (smtp.resend.com), exigido pelo Supabase para
+//     usar modelos próprios. Remetente: EMAIL_FROM (padrão "Rodatrampo <nao-responda@rodatrampo.com>"),
+//     num domínio verificado no Resend.
 // Sem estes ajustes, o Supabase manda o link para a Site URL antiga (ex.: http://localhost:3000).
 //
 // Requer um token pessoal do Supabase (https://supabase.com/dashboard/account/tokens) em
@@ -61,6 +64,14 @@ async function main() {
   }
   if (Object.values(emails).some((v) => !v)) return fail('assuntos ou modelos não encontrados em supabase/config.jsonc e supabase/templates.')
 
+  const resendKey = process.env.RESEND_API_KEY?.trim()
+  const from = process.env.EMAIL_FROM?.trim() || 'Rodatrampo <nao-responda@rodatrampo.com>'
+  const fromMatch = /^(.*?)\s*<([^>]+)>$/.exec(from)
+  const smtp = resendKey?.startsWith('re_') ? {
+    smtp_host: 'smtp.resend.com', smtp_port: '465', smtp_user: 'resend', smtp_pass: resendKey,
+    smtp_admin_email: fromMatch ? fromMatch[2] : from, smtp_sender_name: fromMatch ? fromMatch[1] : 'Rodatrampo',
+  } : null
+
   const changed = (patch) => Object.fromEntries(Object.entries(patch).filter(([k, v]) => current[k] !== v))
   const urlChanges = changed(urls)
   const emailChanges = changed(emails)
@@ -74,7 +85,8 @@ async function main() {
     const differs = `mailer_templates_${kind}_content` in emailChanges || `mailer_subjects_${kind}` in emailChanges
     console.log(`E-mail ${label}: ${differs ? `será atualizado ("${emails[`mailer_subjects_${kind}`]}")` : 'sem mudança'}`)
   }
-  console.log(`SMTP próprio:   ${current.smtp_host ? `configurado (${current.smtp_host})` : 'não configurado (servidor padrão do Supabase)'}`)
+  console.log(`SMTP próprio:   ${current.smtp_host ? `configurado (${current.smtp_host})` : 'não configurado (servidor padrão do Supabase)'}`
+    + (smtp ? `  →  Resend (${smtp.smtp_sender_name} <${smtp.smtp_admin_email}>)` : '  (defina RESEND_API_KEY para usar o Resend)'))
 
   if (!apply) {
     console.log('\nNada foi alterado. Rode com --aplicar para gravar.')
@@ -85,6 +97,11 @@ async function main() {
     const r = await fetch(api, { method: 'PATCH', headers, body: JSON.stringify(urlChanges) })
     if (!r.ok) return fail(`a Site URL / Redirect URLs não foram gravadas (HTTP ${r.status}): ${(await r.text()).slice(0, 300)}`)
     console.log('\n✓ Site URL e Redirect URLs gravadas.')
+  }
+  if (smtp) {
+    const r = await fetch(api, { method: 'PATCH', headers, body: JSON.stringify(smtp) })
+    if (!r.ok) return fail(`o SMTP do Resend não foi gravado (HTTP ${r.status}): ${(await r.text()).slice(0, 300)}`)
+    console.log('✓ SMTP do Resend gravado (e-mails do login saem pelo Resend).')
   }
   if (Object.keys(emailChanges).length) {
     const r = await fetch(api, { method: 'PATCH', headers, body: JSON.stringify(emailChanges) })
