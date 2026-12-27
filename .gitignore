@@ -58,3 +58,6 @@ next-env.d.ts
 # Chaves privadas (ex.: private.key da Vonage) nunca vão para o repositório
 private.key
 *.key
+
+# Logs temporários de build/testes
+*.tmp.log
