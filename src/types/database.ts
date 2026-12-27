@@ -1309,6 +1309,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tenant_emails": {
+                  Row: {
+                    "attempts": number,"created_at": string,"error": string | null,"id": string,"kind": string,"provider_id": string | null,"recipients": (string)[],"ref": string,"sent_at": string | null,"status": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"created_at"?: string,"error"?: string | null,"id"?: string,"kind": string,"provider_id"?: string | null,"recipients"?: (string)[],"ref": string,"sent_at"?: string | null,"status"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "attempts"?: number,"created_at"?: string,"error"?: string | null,"id"?: string,"kind"?: string,"provider_id"?: string | null,"recipients"?: (string)[],"ref"?: string,"sent_at"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_emails_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_payments": {
                   Row: {
                     "amount": number,"created_at": string,"created_by": string | null,"id": string,"method": string,"months": number,"notes": string | null,"paid_on": string,"period_end": string,"period_start": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string
@@ -1710,6 +1730,20 @@ isOneToOne: false
                            },
 "platform_billing_webhook":
 { Args: { "p_event": string,"p_event_id": string,"p_payment": Json }; Returns: string
+                           },
+"platform_email_claim":
+{ Args: { "p_kind": string,"p_recipients": (string)[],"p_ref": string,"p_tenant": string }; Returns: string
+                           },
+"platform_email_pending":
+{ Args: { "p_limit"?: number }; Returns: {
+              "data": Json,"kind": string,"recipients": (string)[],"ref": string,"tenant_id": string
+            }[]
+                           },
+"platform_email_result":
+{ Args: { "p_error": string,"p_id": string,"p_ok": boolean,"p_provider_id": string }; Returns: undefined
+                           },
+"platform_email_set_dispatcher":
+{ Args: { "p_secret": string,"p_url": string }; Returns: undefined
                            },
 "platform_open_charges":
 { Args: { "p_tenant": string }; Returns: Json[]

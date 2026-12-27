@@ -78,6 +78,10 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   pagamento); o Rodatrampo guarda só o id do cliente e as faturas. A chave da API e o token do
   webhook ficam como segredos do Worker; o webhook confere o token em tempo constante e cada
   evento é processado uma vez. Só o administrador da locadora vê o link da fatura.
+- E-mails (Resend, operador de envio): recebem só o e-mail dos administradores da locadora, o nome
+  dela e dados da assinatura (valores, datas). Nenhum dado de motorista, contrato ou documento vai por
+  e-mail automático. A chave do Resend é segredo do Worker e do SMTP do Supabase Auth; a tabela
+  `tenant_emails` não é acessível pelo navegador (RLS sem políticas, só a service role).
 
 ## Storage
 

@@ -8,6 +8,7 @@ import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { platformSettingsSchema, tenantPaymentSchema, tenantUpdateSchema } from '@/schemas/platform'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { cancelOpenCharges, issueCharge } from '@/modules/billing/service'
+import { sendPendingEmailsSoon } from '@/modules/emails/service'
 
 const uuid = z.uuid()
 const text = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
@@ -37,6 +38,7 @@ export async function recordTenantPaymentAction(tenantId: string, fd: FormData):
   // Fatura do Asaas que o pagamento manual já cobre: exclui para a locadora não pagar duas vezes.
   const { data: t } = await createAdminClient().from('tenants').select('paid_until').eq('id', id.data).maybeSingle()
   const cancelled = t?.paid_until ? await cancelOpenCharges(id.data, { onlyDueUntil: t.paid_until }) : 0
+  sendPendingEmailsSoon() // comprovante de pagamento
   refresh(id.data)
   return {
     ok: true,

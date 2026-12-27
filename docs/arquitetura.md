@@ -68,6 +68,13 @@ locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta
   (token no cabeçalho `asaas-access-token`) chama `platform_billing_webhook`, idempotente pelo id do
   evento (`private.asaas_events`), que registra o pagamento com a mesma regra do painel. Funções de
   servidor só para a service role; chave do Asaas só no Worker. Sem chave, nada é simulado.
+- **E-mails (Resend)**: convite e redefinição de senha pelo SMTP do Resend no Supabase Auth (modelos
+  em `supabase/templates`); e-mails automáticos às locadoras (boas-vindas, fim do teste, pagamento
+  recebido, bloqueio) decididos no banco por `platform_email_pending` e reservados por
+  `platform_email_claim` (`tenant_emails`, um por locadora + tipo + referência), montados em
+  `src/modules/emails/templates.ts` e enviados pela API do Resend com chave de idempotência. O pg_cron
+  `rodatrampo-emails` chama `/integracoes/emails/processar` de hora em hora; boas-vindas e pagamento
+  saem na hora (`after()`). Sem `RESEND_API_KEY`, nada é enviado nem simulado.
 - Rotinas do sistema (mensageria, despesas recorrentes) percorrem as locadoras com o GUC de cada
   uma; locadora sem acesso não recebe envios.
 

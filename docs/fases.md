@@ -958,3 +958,24 @@ no E2E (o administrador da plataforma é levado de /dashboard a /admin).
 `ASAAS_WEBHOOK_TOKEN`, `BILLING_CRON_SECRET` no Worker; `db push`; `scripts/configurar-cobranca.mjs
 --webhook`. As notificações do Asaas (e-mail/SMS) podem ter custo. Cartão com débito recorrente
 automático (tokenização) não está incluído: o cliente paga cada fatura pelo link.
+
+## E-mails pelo Resend — 27/12/2026
+
+**Implementado**
+- Convite e redefinição de senha do Supabase Auth pelo SMTP do Resend, com os modelos do Rodatrampo
+  (`scripts/configurar-auth-nuvem.mjs` configura o SMTP quando há `RESEND_API_KEY`).
+- E-mails automáticos às locadoras: boas-vindas, teste terminando em 3 dias, último dia de teste,
+  teste encerrado, pagamento recebido e acesso bloqueado. O banco decide o que enviar
+  (`platform_email_pending`) e garante um envio por locadora + tipo + referência (`tenant_emails`,
+  até 3 tentativas); a aplicação monta o HTML (visual escuro com logotipo e botão amarelo, versão em
+  texto) e envia pela API do Resend com chave de idempotência.
+- Boas-vindas e pagamento recebido saem na hora; o pg_cron `rodatrampo-emails` (de hora em hora)
+  chama `/integracoes/emails/processar` para os demais. Lembretes só entre 8 h e 20 h.
+
+**Arquivos**: migration `20270109000100_emails_automaticos.sql`; `src/lib/integrations/resend.ts`;
+`src/modules/emails/*`; `src/app/integracoes/emails/processar/route.ts`; `scripts/configurar-emails.mjs`.
+
+**Testes**: pgTAP 21 (20); unitários `emails.test.ts` (16).
+
+**Pendências**: domínio `rodatrampo.com` verificado no Resend; `db push`; segredo `RESEND_API_KEY` no
+Worker; `scripts/configurar-emails.mjs`; token pessoal do Supabase para `configurar-auth-nuvem.mjs --aplicar`.

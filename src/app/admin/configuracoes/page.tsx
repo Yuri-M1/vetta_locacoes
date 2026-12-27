@@ -3,6 +3,7 @@ import { CircleCheck, CircleDashed } from 'lucide-react'
 import { PageHeader } from '@/components/layout/page-header'
 import { PlatformSettingsForm } from '@/components/platform/platform-settings-form'
 import { billingStatus } from '@/modules/billing/config'
+import { emailStatus } from '@/modules/emails/config'
 import { getPlatformSettings } from '@/modules/platform/queries'
 
 export const metadata: Metadata = { title: 'Configurações' }
@@ -20,6 +21,7 @@ function Item({ ok, label, hint }: { ok: boolean; label: string; hint: string })
 export default async function PlatformSettingsPage() {
   const settings = await getPlatformSettings()
   const billing = billingStatus()
+  const email = emailStatus()
   return (
     <>
       <PageHeader eyebrow="Plataforma" title="Configurações comerciais"
@@ -34,6 +36,14 @@ export default async function PlatformSettingsPage() {
           <Item ok={billing.scheduler} label="Agendador" hint={billing.scheduler ? 'gera as faturas antes do vencimento' : 'defina BILLING_CRON_SECRET e registre o gerador no banco'} />
         </ul>
         <p className="text-xs text-muted-foreground">Passo a passo em docs/implantacao.md (seção “Cobrança automática pelo Asaas”).</p>
+      </section>
+      <section aria-labelledby="emails" className="mb-4 grid max-w-2xl gap-2 rounded-xl bg-card p-5 text-sm shadow-card ring-1 ring-foreground/10">
+        <h2 id="emails" className="font-semibold">E-mails automáticos (Resend)</h2>
+        <ul className="grid gap-1.5">
+          <Item ok={email.configured} label="Chave da API" hint={email.configured ? 'configurada (boas-vindas, fim do teste, pagamento recebido e bloqueio)' : 'defina RESEND_API_KEY no servidor'} />
+          <Item ok={email.scheduler} label="Agendador" hint={email.scheduler ? 'envia os lembretes de hora em hora' : 'defina EMAIL_CRON_SECRET e registre o processador no banco'} />
+        </ul>
+        <p className="text-xs text-muted-foreground">Passo a passo em docs/implantacao.md (seção “E-mails pelo Resend”).</p>
       </section>
       <PlatformSettingsForm settings={settings} />
     </>
