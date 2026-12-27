@@ -63,7 +63,7 @@ export default function PrivacyPage() {
 
       <h2>9. Contato</h2>
       <p>
-        Encarregado de dados e dúvidas: <a href="mailto:adm@rodatrampo.com" className="text-signal hover:underline">adm@rodatrampo.com</a>.
+        Encarregado de dados e dúvidas: <a href="mailto:vettaglobal@gmail.com" className="text-signal hover:underline">vettaglobal@gmail.com</a>.
       </p>
     </>
   )

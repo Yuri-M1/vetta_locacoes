@@ -48,7 +48,7 @@ antigo não envia `tenant_id` ao criar usuários). Ordem:
    yuri.yca@gmail.com, isenta de cobrança).
 2. Push no `main` (publicação automática).
 3. Administrador da plataforma:
-   `node --env-file=.env.nuvem scripts/criar-admin-plataforma.mjs --email adm@rodatrampo.com --nome "…"`
+   `node --env-file=.env.nuvem scripts/criar-admin-plataforma.mjs --email <e-mail do administrador> --nome "…"`
    (mostra uma senha temporária quando cria a conta; troque no primeiro acesso).
 4. Opcional: segredo `SIGNUP_IP_SALT` no Worker (`npx wrangler secret put SIGNUP_IP_SALT`).
 5. Preço por veículo, dias de teste, carência, instruções de pagamento e WhatsApp de contato em
@@ -80,7 +80,7 @@ Passos (teste primeiro no sandbox: conta em https://sandbox.asaas.com):
 2. Gere `ASAAS_WEBHOOK_TOKEN` e `BILLING_CRON_SECRET` (`openssl rand -hex 32`) e publique os três
    segredos no Worker: `npx wrangler secret put ASAAS_API_KEY` (idem para os outros dois). Guarde-os
    também no `.env.nuvem`.
-3. `node --env-file=.env.nuvem scripts/configurar-cobranca.mjs --webhook --email adm@rodatrampo.com`
+3. `node --env-file=.env.nuvem scripts/configurar-cobranca.mjs --webhook --email vettaglobal@gmail.com`
    (registra o gerador no Vault e cadastra o webhook no Asaas; o e-mail recebe avisos de falha).
 4. Confira em `/admin/configuracoes` os três itens marcados.
 5. Teste no sandbox: ative a cobrança numa locadora de teste, gere a fatura e use “Confirmar pagamento”

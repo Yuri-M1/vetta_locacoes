@@ -2,7 +2,7 @@
 // Ele não pertence a nenhuma locadora e não vê os dados delas, só contagens e assinaturas.
 //
 // Uso:
-//   node --env-file=.env.nuvem scripts/criar-admin-plataforma.mjs --email adm@rodatrampo.com --nome "Administração Rodatrampo"
+//   node --env-file=.env.nuvem scripts/criar-admin-plataforma.mjs --email <e-mail do administrador> --nome "Administração Rodatrampo"
 //
 // Conta nova: gera uma senha provisória forte, exibida UMA vez no terminal (troque no primeiro acesso
 // ou use "Esqueci minha senha"). Conta existente: apenas recebe o acesso à plataforma.

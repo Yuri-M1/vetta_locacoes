@@ -888,7 +888,7 @@ assinado 204 e gravado no banco, repetição ignorada).
 ## Multi-locadora (SaaS) — 26/12/2026
 
 Pedido: landing page, cadastro com 7 dias grátis, isolamento entre clientes, bloqueio após o teste
-sem pagamento e painel administrativo da plataforma (adm@rodatrampo.com). Detalhes em
+sem pagamento e painel administrativo da plataforma. Detalhes em
 `docs/arquitetura.md` (seção Multi-locadora).
 
 ### Implementado

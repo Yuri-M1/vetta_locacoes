@@ -71,7 +71,7 @@ export default function TermsPage() {
       <h2>10. Alterações e contato</h2>
       <p>
         Estes termos podem ser atualizados; mudanças relevantes serão comunicadas no sistema. Dúvidas:
-        {' '}<a href="mailto:adm@rodatrampo.com" className="text-signal hover:underline">adm@rodatrampo.com</a>.
+        {' '}<a href="mailto:vettaglobal@gmail.com" className="text-signal hover:underline">vettaglobal@gmail.com</a>.
         Aplica-se a legislação brasileira.
       </p>
     </>
