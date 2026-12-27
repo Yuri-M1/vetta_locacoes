@@ -77,6 +77,9 @@ test('cadastro, isolamento, bloqueio após o teste e liberação pela plataforma
   await expect(page).toHaveURL(/\/assinatura$/)
   await expect(page.getByRole('heading', { name: 'Seu período de teste terminou' })).toBeVisible()
   await expect(page.getByTestId('subscription-state')).toHaveText('Teste encerrado')
+  // Sem Asaas configurado (ambiente local): instruções manuais, nenhum pagamento online simulado.
+  await expect(page.getByRole('heading', { name: 'Como pagar' })).toBeVisible()
+  await expect(page.getByTestId('auto-billing')).toHaveCount(0)
   await page.goto('/veiculos')
   await expect(page).toHaveURL(/\/assinatura$/)
 
@@ -90,6 +93,7 @@ test('cadastro, isolamento, bloqueio após o teste e liberação pela plataforma
   await platform.getByRole('link', { name: company }).click()
   await expect(platform.getByRole('heading', { name: company })).toBeVisible()
   await expect(platform.getByText('Teste encerrado').first()).toBeVisible()
+  await expect(platform.getByText(/Asaas não configurado/)).toBeVisible()
   await platform.getByRole('button', { name: 'Registrar pagamento' }).click()
   const dialog = platform.getByRole('dialog', { name: 'Registrar pagamento' })
   // Sugestão = 1 veículo (mínimo) × R$ 29,90.

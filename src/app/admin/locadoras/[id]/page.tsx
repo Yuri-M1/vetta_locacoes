@@ -11,7 +11,9 @@ import { formatBRL } from '@/lib/br/money'
 import { ROLE_LABELS } from '@/lib/auth/permissions'
 import { PAYMENT_METHODS } from '@/schemas/platform'
 import { getPlatformTenant } from '@/modules/platform/queries'
-import { SUBSCRIPTION_STATE_LABELS, SUBSCRIPTION_STATE_TONES } from '@/modules/tenants/subscription'
+import { CHARGE_STATUS_LABELS, CHARGE_STATUS_TONES, SUBSCRIPTION_STATE_LABELS, SUBSCRIPTION_STATE_TONES } from '@/modules/tenants/subscription'
+import { ChargeActions } from '@/components/platform/charge-actions'
+import { billingStatus } from '@/modules/billing/config'
 
 export const metadata: Metadata = { title: 'Locadora' }
 
@@ -25,6 +27,8 @@ export default async function PlatformTenantPage({ params }: PageProps<'/admin/l
   const t = await getPlatformTenant(id)
   if (!t) notFound()
   const c = t.counts
+  const billing = billingStatus()
+  const openCharge = t.charges.some((ch) => ch.status === 'criando' || ch.status === 'pendente' || ch.status === 'vencida' || ch.status === 'erro')
 
   return (
     <>
@@ -58,6 +62,44 @@ export default async function PlatformTenantPage({ params }: PageProps<'/admin/l
         <StatCard label="Locações ativas" value={String(c.active_rentals)} detail={`${c.rentals} no total`} />
         <StatCard label="Contratos" value={String(c.contracts)} detail={`${c.inspections} vistoria(s) · ${c.simulations} simulação(ões)`} />
       </section>
+
+      {!t.billing_exempt && (
+        <section className="mt-6 rounded-xl bg-card p-4 shadow-card ring-1 ring-foreground/10" aria-labelledby="cobrancas">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="cobrancas" className="text-sm font-semibold">Cobrança automática (Asaas)</h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {!billing.configured ? 'Asaas não configurado: as cobranças são registradas manualmente.'
+                  : t.asaas_customer_id ? `Ativa · cliente ${t.asaas_customer_id} · próximo vencimento ${formatDate(t.next_due_on)}`
+                  : 'A locadora ainda não ativou a cobrança automática (feito pelo administrador dela na tela de assinatura).'}
+              </p>
+            </div>
+            {billing.configured && t.asaas_customer_id && !t.suspended_at && (
+              <ChargeActions tenantId={t.id} hasOpen={openCharge} canIssue />
+            )}
+          </div>
+          {t.charges.length > 0 && (
+            <ul className="mt-3 grid gap-2">
+              {t.charges.map((ch) => (
+                <li key={ch.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary/60 px-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <p className="font-mono tabular-nums">
+                      {formatBRL(ch.amount)} <span className="font-sans text-xs text-muted-foreground">· vence {formatDate(ch.due_date)} · {ch.vehicles} veículo(s)</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {ch.paid_on ? `Paga em ${formatDate(ch.paid_on)}` : `Gerada em ${formatDateTime(ch.created_at)}`}
+                      {ch.external_id ? ` · ${ch.external_id}` : ''}
+                      {ch.invoice_url && <> · <a href={ch.invoice_url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">fatura</a></>}
+                    </p>
+                    {ch.error && <p className="text-xs text-negative">{ch.error}</p>}
+                  </div>
+                  <StatusBadge label={CHARGE_STATUS_LABELS[ch.status]} tone={CHARGE_STATUS_TONES[ch.status]} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <section className="rounded-xl bg-card p-4 shadow-card ring-1 ring-foreground/10" aria-labelledby="pagamentos">

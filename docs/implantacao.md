@@ -57,6 +57,40 @@ antigo não envia `tenant_id` ao criar usuários). Ordem:
 Novos administradores de uma locadora existente: `scripts/criar-admin.mjs --locadora <uuid>` (sem a
 opção, vai para a locadora legada). Os e-mails do Auth usam `/marca/logo?t={{ .Data.tenant_id }}`.
 
+### Cobrança automática pelo Asaas (migration `20270107000100_cobranca_asaas.sql`)
+
+Sem configuração, nada muda: a locadora vê as instruções manuais e o adm registra os pagamentos.
+Com o Asaas configurado:
+
+- O administrador da locadora ativa a cobrança automática em `/assinatura` (nome, CPF/CNPJ, e-mail,
+  celular). Os dados vão para o Asaas; o Rodatrampo guarda só o id do cliente (`cus_…`).
+- O agendador do banco (pg_cron, a cada 4 h) chama `/integracoes/asaas/cobrancas` quando há
+  locadoras com vencimento dentro da antecedência (`/admin/configuracoes`, padrão 7 dias). A fatura é
+  uma cobrança avulsa (Pix, boleto ou cartão à escolha do cliente) com o valor calculado no banco
+  (preço por veículo × veículos) e vence no último dia do teste ou no dia seguinte ao fim do período pago.
+  Teste encerrado, atraso ou bloqueio: a fatura sai na hora, com vencimento hoje.
+- O webhook `/integracoes/asaas/webhook` confirma o pagamento (`PAYMENT_RECEIVED`/`PAYMENT_CONFIRMED`),
+  registra a mensalidade e libera o acesso. Estorno (`PAYMENT_REFUNDED`) desfaz o pagamento;
+  contestação (chargeback) só sinaliza no painel. Cada evento é processado uma única vez.
+- Pagamento registrado à mão no painel cancela no Asaas a fatura em aberto que ele cobre.
+
+Passos (teste primeiro no sandbox: conta em https://sandbox.asaas.com):
+
+1. `npx supabase db push`.
+2. Gere `ASAAS_WEBHOOK_TOKEN` e `BILLING_CRON_SECRET` (`openssl rand -hex 32`) e publique os três
+   segredos no Worker: `npx wrangler secret put ASAAS_API_KEY` (idem para os outros dois). Guarde-os
+   também no `.env.nuvem`.
+3. `node --env-file=.env.nuvem scripts/configurar-cobranca.mjs --webhook --email adm@rodatrampo.com`
+   (registra o gerador no Vault e cadastra o webhook no Asaas; o e-mail recebe avisos de falha).
+4. Confira em `/admin/configuracoes` os três itens marcados.
+5. Teste no sandbox: ative a cobrança numa locadora de teste, gere a fatura e use “Confirmar pagamento”
+   no painel do sandbox. A locadora deve passar para “Em dia”.
+6. Produção: troque `ASAAS_API_KEY` pela chave `$aact_prod_…` e rode o passo 3 de novo.
+
+As notificações de cobrança (e-mail/SMS) são enviadas pelo Asaas e podem ter custo, conforme o seu plano.
+Se a fila de webhooks for interrompida no Asaas (15 falhas seguidas), reative-a no painel do Asaas:
+os eventos ficam guardados por 14 dias.
+
 ## 2. Hospedagem: Cloudflare Workers
 
 Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),

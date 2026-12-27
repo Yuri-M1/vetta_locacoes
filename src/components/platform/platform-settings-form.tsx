@@ -46,8 +46,12 @@ export function PlatformSettingsForm({ settings: s }: { settings: PlatformSettin
           <Input id="grace_days" name="grace_days" type="number" min={0} max={30} defaultValue={s.grace_days} required />
         </Field>
       </div>
+      <Field name="charge_days_before" label="Antecedência da fatura (dias)" required
+        hint="Com a cobrança automática (Asaas), a fatura é gerada e enviada esta quantidade de dias antes do vencimento.">
+        <Input id="charge_days_before" name="charge_days_before" type="number" min={1} max={30} defaultValue={s.charge_days_before} required className="max-w-32" />
+      </Field>
       <Field name="payment_instructions" label="Instruções de pagamento"
-        hint="Aparecem para o administrador da locadora na tela de assinatura (ex.: chave Pix, dados bancários).">
+        hint="Aparecem para o administrador da locadora na tela de assinatura quando o pagamento online (Asaas) não está configurado.">
         <Textarea id="payment_instructions" name="payment_instructions" rows={4} maxLength={2000} defaultValue={s.payment_instructions ?? ''} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">

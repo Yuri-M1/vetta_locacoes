@@ -61,6 +61,13 @@ locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta
   testes terminando, mensalidades vencendo), locadoras com contagens (veículos, motoristas, locações,
   usuários) e registro manual de pagamentos, estornos, ajustes e suspensão — tudo por funções
   `platform_*` que exigem administrador da plataforma.
+- **Cobrança automática (Asaas)**: cobrança avulsa por período (não assinatura do Asaas, porque o
+  valor muda com a frota). `platform_billing_charge_prepare` calcula valor e vencimento no banco e
+  garante uma única fatura em aberto por locadora (`tenant_charges`); o pg_cron chama
+  `/integracoes/asaas/cobrancas` quando há locadoras a cobrar; o webhook `/integracoes/asaas/webhook`
+  (token no cabeçalho `asaas-access-token`) chama `platform_billing_webhook`, idempotente pelo id do
+  evento (`private.asaas_events`), que registra o pagamento com a mesma regra do painel. Funções de
+  servidor só para a service role; chave do Asaas só no Worker. Sem chave, nada é simulado.
 - Rotinas do sistema (mensageria, despesas recorrentes) percorrem as locadoras com o GUC de cada
   uma; locadora sem acesso não recebe envios.
 
@@ -179,6 +186,6 @@ scripts/               criação de admin, usuários demo, geração da marca, c
 | Logotipo SVG convertido para PNG no navegador antes do envio | Gmail e Outlook não exibem SVG em e-mail |
 | Dois tipos de contrato (`contract_kind`: locação, locação + compra), cada um com seu modelo vigente; tipo escolhido na locação e confirmado ao gerar | Operações diferentes (devolução × transferência do veículo) precisam de textos diferentes; a versão gerada guarda o tipo, e o banco recusa modelo de outro tipo |
 | Multi-locadora com isolamento por RLS RESTRICTIVE e funções definer de dono `rt_definer` | A barreira continua no banco, inclusive para funções `security definer` antigas, sem reescrever cada uma |
-| Pagamentos das locadoras registrados manualmente no painel da plataforma | Sem gateway por enquanto; o vencimento continua do fim do período anterior se pago dentro da carência |
+| Pagamentos das locadoras pelo Asaas (cobrança avulsa por período) ou registrados manualmente no painel | Valor variável por veículo calculado no banco; o webhook libera o acesso; o vencimento continua do fim do período anterior se pago dentro da carência |
 | Locadoras compartilham o número de WhatsApp da plataforma | Uma WABA só; a resposta é associada à locadora da última mensagem enviada ao número |
 | Layout de modelo `secoes` (numeração no próprio texto + Ficha de Descrição dos Veículos Locados gerada pelo sistema) ao lado do layout `clausulas` | Preserva o texto e a numeração do locador; a ficha usa os dados reais da locação |

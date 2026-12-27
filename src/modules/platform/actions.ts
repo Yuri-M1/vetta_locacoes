@@ -6,6 +6,8 @@ import { createClient } from '@/lib/supabase/server'
 import { requirePlatformAdmin } from '@/lib/auth/session'
 import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { platformSettingsSchema, tenantPaymentSchema, tenantUpdateSchema } from '@/schemas/platform'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { cancelOpenCharges, issueCharge } from '@/modules/billing/service'
 
 const uuid = z.uuid()
 const text = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v : '')
@@ -32,8 +34,15 @@ export async function recordTenantPaymentAction(tenantId: string, fd: FormData):
     p_period_start: d.period_start ?? undefined, p_method: d.method, p_notes: d.notes ?? undefined,
   })
   if (error) return dbError(error)
+  // Fatura do Asaas que o pagamento manual já cobre: exclui para a locadora não pagar duas vezes.
+  const { data: t } = await createAdminClient().from('tenants').select('paid_until').eq('id', id.data).maybeSingle()
+  const cancelled = t?.paid_until ? await cancelOpenCharges(id.data, { onlyDueUntil: t.paid_until }) : 0
   refresh(id.data)
-  return { ok: true, message: 'Pagamento registrado. O acesso da locadora está liberado até o fim do período.' }
+  return {
+    ok: true,
+    message: 'Pagamento registrado. O acesso da locadora está liberado até o fim do período.'
+      + (cancelled ? ' A fatura em aberto no Asaas foi cancelada.' : ''),
+  }
 }
 
 export async function reverseTenantPaymentAction(tenantId: string, paymentId: string, fd: FormData): Promise<ActionResult> {
@@ -83,6 +92,7 @@ export async function updatePlatformSettingsAction(fd: FormData): Promise<Action
   await requirePlatformAdmin()
   const parsed = platformSettingsSchema.safeParse({
     price_per_vehicle: text(fd.get('price_per_vehicle')), trial_days: text(fd.get('trial_days')), grace_days: text(fd.get('grace_days')),
+    charge_days_before: text(fd.get('charge_days_before')),
     payment_instructions: text(fd.get('payment_instructions')), contact_email: text(fd.get('contact_email')),
     contact_whatsapp: text(fd.get('contact_whatsapp')),
   })
@@ -92,8 +102,30 @@ export async function updatePlatformSettingsAction(fd: FormData): Promise<Action
   const { error } = await supabase.rpc('platform_settings_update', {
     p_price_per_vehicle: d.price_per_vehicle, p_trial_days: d.trial_days, p_grace_days: d.grace_days,
     p_payment_instructions: d.payment_instructions ?? '', p_contact_email: d.contact_email ?? '', p_contact_whatsapp: d.contact_whatsapp ?? '',
+    p_charge_days_before: d.charge_days_before,
   })
   if (error) return dbError(error)
   revalidatePath('/admin', 'layout')
   return { ok: true, message: 'Configurações salvas.' }
+}
+
+/** Gera agora a fatura da locadora no Asaas (ou devolve a que está em aberto). */
+export async function issueTenantChargeAction(tenantId: string): Promise<ActionResult> {
+  await requirePlatformAdmin()
+  const id = uuid.safeParse(tenantId)
+  if (!id.success) return { ok: false, error: 'Locadora inválida.' }
+  const r = await issueCharge(id.data, { force: true })
+  refresh(id.data)
+  if (!r.ok) return { ok: false, error: r.error }
+  return { ok: true, message: 'Fatura gerada no Asaas e enviada ao cliente.' }
+}
+
+/** Cancela (exclui no Asaas) as faturas em aberto da locadora. */
+export async function cancelTenantChargesAction(tenantId: string): Promise<ActionResult> {
+  await requirePlatformAdmin()
+  const id = uuid.safeParse(tenantId)
+  if (!id.success) return { ok: false, error: 'Locadora inválida.' }
+  const n = await cancelOpenCharges(id.data)
+  refresh(id.data)
+  return n ? { ok: true, message: 'Fatura cancelada.' } : { ok: false, error: 'Não foi possível cancelar a fatura no Asaas. Tente novamente.' }
 }

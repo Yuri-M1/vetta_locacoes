@@ -1,6 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import { requirePlatformAdmin, type SubscriptionState } from '@/lib/auth/session'
+import type { Charge } from '@/modules/billing/service'
 
 export type PlatformTenantRow = {
   id: string
@@ -79,6 +80,10 @@ export type PlatformTenantDetail = {
   default_price: number
   billable_vehicles: number
   grace_days: number
+  /** Cliente no Asaas (cobrança automática ativa). */
+  asaas_customer_id: string | null
+  next_due_on: string
+  charges: Charge[]
   counts: Record<'vehicles' | 'drivers' | 'active_rentals' | 'rentals' | 'contracts' | 'inspections' | 'messages_30d' | 'simulations', number>
   users: { id: string; full_name: string; email: string; role: string; active: boolean; last_sign_in_at: string | null }[]
   payments: TenantPayment[]
@@ -91,6 +96,7 @@ export type PlatformSettings = {
   payment_instructions: string | null
   contact_email: string | null
   contact_whatsapp: string | null
+  charge_days_before: number
   updated_at: string
 }
 

@@ -3,9 +3,13 @@ import Link from 'next/link'
 import { CircleCheck, Clock, Lock, Mail, MessageCircle, TriangleAlert } from 'lucide-react'
 import { requireTenantMember, type SubscriptionState } from '@/lib/auth/session'
 import { Button } from '@/components/ui/button'
-import { formatDate, formatDateTime } from '@/lib/br/date'
+import { AutoBilling } from '@/components/billing/auto-billing'
+import { addDaysISO } from '@/lib/br/cnh'
+import { formatDate, formatDateTime, todayISO } from '@/lib/br/date'
 import { formatBRL } from '@/lib/br/money'
 import { formatPhone } from '@/lib/br/phone'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { billingStatus } from '@/modules/billing/config'
 import { daysUntil, SUBSCRIPTION_STATE_LABELS } from '@/modules/tenants/subscription'
 
 export const metadata: Metadata = { title: 'Assinatura' }
@@ -20,8 +24,25 @@ const HEADLINES: Record<SubscriptionState, string> = {
   isenta: 'Conta isenta de mensalidade',
 }
 
+/** Ficha da empresa para pré-preencher a cobrança (sem assinatura, a RLS não deixa o usuário lê-la). */
+async function billingPrefill(tenantId: string, fallbackEmail: string) {
+  const { data: c } = await createAdminClient().from('company_settings')
+    .select('person_type, legal_name, trade_name, cnpj, cpf, email, whatsapp, phone').eq('tenant_id', tenantId).maybeSingle()
+  return {
+    name: c?.legal_name || c?.trade_name || '',
+    document: (c?.person_type === 'pf' ? c?.cpf : c?.cnpj) || c?.cnpj || c?.cpf || '',
+    email: c?.email || fallbackEmail,
+    mobile: c?.whatsapp || c?.phone || '',
+  }
+}
+
 export default async function SubscriptionPage() {
-  const { subscription: s } = await requireTenantMember()
+  const { profile, subscription: s } = await requireTenantMember()
+  // Pagamento online (Asaas) para o administrador da locadora; sem configuração, ficam as instruções manuais.
+  const online = billingStatus().configured && s.is_admin && !s.billing_exempt && s.state !== 'suspensa'
+  const prefill = online && !s.open_charge ? await billingPrefill(s.tenant_id, profile.email) : null
+  const today = todayISO()
+  const nextChargeOn = addDaysISO(s.next_due_on, -s.charge_days_before)
   const blocked = !s.has_access
   const Icon = blocked ? Lock : s.state === 'atrasada' ? TriangleAlert : s.state === 'teste' ? Clock : CircleCheck
   const whatsapp = s.contact_whatsapp?.replace(/\D/g, '')
@@ -78,7 +99,14 @@ export default async function SubscriptionPage() {
         <p className="rounded-xl bg-warning/10 p-3 text-sm">Motivo: {s.suspended_reason}</p>
       )}
 
-      {!s.billing_exempt && s.state !== 'suspensa' && (
+      {online && (
+        <AutoBilling autoBilling={s.auto_billing} openCharge={s.open_charge}
+          mustPayNow={s.state === 'teste_expirado' || s.state === 'atrasada' || s.state === 'bloqueada'}
+          nextChargeOn={nextChargeOn > today ? nextChargeOn : today} nextDueOn={s.next_due_on > today ? s.next_due_on : today}
+          prefill={prefill ?? { name: '', document: '', email: profile.email, mobile: '' }} />
+      )}
+
+      {!online && !s.billing_exempt && s.state !== 'suspensa' && (
         s.is_admin ? (
           <div className="grid gap-3 text-sm">
             <h2 className="text-base font-semibold">Como pagar</h2>

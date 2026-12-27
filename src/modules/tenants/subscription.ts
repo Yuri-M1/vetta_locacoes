@@ -39,3 +39,25 @@ export function subscriptionNotice(s: Subscription, now: Date = new Date()): { t
   }
   return null
 }
+
+export type ChargeStatus = 'criando' | 'pendente' | 'vencida' | 'paga' | 'cancelada' | 'estornada' | 'erro'
+
+export const CHARGE_STATUS_LABELS: Record<ChargeStatus, string> = {
+  criando: 'Gerando',
+  pendente: 'Aguardando pagamento',
+  vencida: 'Vencida',
+  paga: 'Paga',
+  cancelada: 'Cancelada',
+  estornada: 'Estornada',
+  erro: 'Falha ao gerar',
+}
+
+export const CHARGE_STATUS_TONES: Record<ChargeStatus, Tone> = {
+  criando: 'neutral',
+  pendente: 'info',
+  vencida: 'warning',
+  paga: 'positive',
+  cancelada: 'neutral',
+  estornada: 'negative',
+  erro: 'negative',
+}

@@ -30,6 +30,22 @@ export type Subscription = {
   contact_email: string | null
   contact_whatsapp: string | null
   is_admin: boolean
+  /** Cobrança automática (Asaas) ativada. */
+  auto_billing: boolean
+  /** Próximo vencimento: último dia do teste ou dia seguinte ao fim do período pago. */
+  next_due_on: string
+  /** A cobrança automática é gerada estes dias antes do vencimento. */
+  charge_days_before: number
+  /** Fatura em aberto (só para o administrador da locadora). */
+  open_charge: {
+    id: string
+    status: 'pendente' | 'vencida'
+    amount: number
+    vehicles: number
+    price_per_vehicle: number
+    due_date: string
+    invoice_url: string | null
+  } | null
 }
 
 /** Perfil do usuário autenticado (memoizado por requisição). */

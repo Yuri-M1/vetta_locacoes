@@ -52,6 +52,7 @@ export const platformSettingsSchema = z.object({
   price_per_vehicle: money('Informe o preço por veículo.'),
   trial_days: z.coerce.number().int().min(1, 'De 1 a 90 dias.').max(90, 'De 1 a 90 dias.'),
   grace_days: z.coerce.number().int().min(0, 'De 0 a 30 dias.').max(30, 'De 0 a 30 dias.'),
+  charge_days_before: z.coerce.number().int().min(1, 'De 1 a 30 dias.').max(30, 'De 1 a 30 dias.'),
   payment_instructions: z.string().trim().max(2000).transform((v) => v || null),
   contact_email: z.string().trim().toLowerCase().max(254).refine((v) => !v || z.email().safeParse(v).success, 'E-mail inválido.')
     .transform((v) => v || null),

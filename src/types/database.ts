@@ -999,14 +999,14 @@ isOneToOne: false
                   ]
                 },"platform_settings": {
                   Row: {
-                    "contact_email": string | null,"contact_whatsapp": string | null,"grace_days": number,"id": number,"payment_instructions": string | null,"price_per_vehicle": number,"trial_days": number,"updated_at": string,"updated_by": string | null
+                    "charge_days_before": number,"contact_email": string | null,"contact_whatsapp": string | null,"grace_days": number,"id": number,"payment_instructions": string | null,"price_per_vehicle": number,"trial_days": number,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "charge_days_before"?: number,"contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
+                    "charge_days_before"?: number,"contact_email"?: string | null,"contact_whatsapp"?: string | null,"grace_days"?: number,"id"?: number,"payment_instructions"?: string | null,"price_per_vehicle"?: number,"trial_days"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     
@@ -1283,6 +1283,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tenant_charges": {
+                  Row: {
+                    "amount": number,"bank_slip_url": string | null,"billing_type": string | null,"created_at": string,"due_date": string,"error": string | null,"external_id": string | null,"id": string,"invoice_url": string | null,"net_amount": number | null,"paid_on": string | null,"payment_id": string | null,"price_per_vehicle": number,"provider": string,"status": string,"tenant_id": string,"updated_at": string,"vehicles": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"bank_slip_url"?: string | null,"billing_type"?: string | null,"created_at"?: string,"due_date": string,"error"?: string | null,"external_id"?: string | null,"id"?: string,"invoice_url"?: string | null,"net_amount"?: number | null,"paid_on"?: string | null,"payment_id"?: string | null,"price_per_vehicle": number,"provider"?: string,"status"?: string,"tenant_id": string,"updated_at"?: string,"vehicles": number
+                  }
+                  Update: {
+                    "amount"?: number,"bank_slip_url"?: string | null,"billing_type"?: string | null,"created_at"?: string,"due_date"?: string,"error"?: string | null,"external_id"?: string | null,"id"?: string,"invoice_url"?: string | null,"net_amount"?: number | null,"paid_on"?: string | null,"payment_id"?: string | null,"price_per_vehicle"?: number,"provider"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"vehicles"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_charges_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "tenant_payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_charges_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_payments": {
                   Row: {
                     "amount": number,"created_at": string,"created_by": string | null,"id": string,"method": string,"months": number,"notes": string | null,"paid_on": string,"period_end": string,"period_start": string,"reversal_reason": string | null,"reversed_at": string | null,"reversed_by": string | null,"tenant_id": string
@@ -1305,14 +1331,14 @@ isOneToOne: false
                   ]
                 },"tenants": {
                   Row: {
-                    "billing_exempt": boolean,"created_at": string,"id": string,"name": string,"notes": string | null,"owner_email": string | null,"owner_id": string | null,"paid_until": string | null,"price_per_vehicle": number | null,"signup_source": string,"suspended_at": string | null,"suspended_reason": string | null,"trial_ends_at": string,"updated_at": string
+                    "asaas_customer_id": string | null,"billing_exempt": boolean,"created_at": string,"id": string,"name": string,"notes": string | null,"owner_email": string | null,"owner_id": string | null,"paid_until": string | null,"price_per_vehicle": number | null,"signup_source": string,"suspended_at": string | null,"suspended_reason": string | null,"trial_ends_at": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
+                    "asaas_customer_id"?: string | null,"billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
+                    "asaas_customer_id"?: string | null,"billing_exempt"?: boolean,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null,"owner_email"?: string | null,"owner_id"?: string | null,"paid_until"?: string | null,"price_per_vehicle"?: number | null,"signup_source"?: string,"suspended_at"?: string | null,"suspended_reason"?: string | null,"trial_ends_at"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1661,6 +1687,33 @@ isOneToOne: false
 "payment_reverse":
 { Args: { "p_payment": string,"p_reason": string }; Returns: undefined
                            },
+"platform_billing_charge_cancelled":
+{ Args: { "p_charge": string }; Returns: undefined
+                           },
+"platform_billing_charge_created":
+{ Args: { "p_bank_slip_url": string,"p_billing_type": string,"p_charge": string,"p_external_id": string,"p_invoice_url": string }; Returns: undefined
+                           },
+"platform_billing_charge_failed":
+{ Args: { "p_charge": string,"p_error": string }; Returns: undefined
+                           },
+"platform_billing_charge_prepare":
+{ Args: { "p_force"?: boolean,"p_tenant": string }; Returns: Json
+                           },
+"platform_billing_due_tenants":
+{ Args: { "p_limit"?: number }; Returns: string[]
+                           },
+"platform_billing_set_customer":
+{ Args: { "p_customer": string,"p_tenant": string }; Returns: undefined
+                           },
+"platform_billing_set_dispatcher":
+{ Args: { "p_secret": string,"p_url": string }; Returns: undefined
+                           },
+"platform_billing_webhook":
+{ Args: { "p_event": string,"p_event_id": string,"p_payment": Json }; Returns: string
+                           },
+"platform_open_charges":
+{ Args: { "p_tenant": string }; Returns: Json[]
+                           },
 "platform_overview":
 { Args: { "p_months"?: number }; Returns: Json
                            },
@@ -1677,7 +1730,7 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "platform_settings_update":
-{ Args: { "p_contact_email": string,"p_contact_whatsapp": string,"p_grace_days": number,"p_payment_instructions": string,"p_price_per_vehicle": number,"p_trial_days": number }; Returns: undefined
+{ Args: { "p_charge_days_before"?: number,"p_contact_email": string,"p_contact_whatsapp": string,"p_grace_days": number,"p_payment_instructions": string,"p_price_per_vehicle": number,"p_trial_days": number }; Returns: undefined
                            },
 "platform_tenant":
 { Args: { "p_tenant": string }; Returns: Json

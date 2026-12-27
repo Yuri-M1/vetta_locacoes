@@ -33,7 +33,8 @@ export async function login(page: Page, email: string, password = DEMO_PASSWORD)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Entrar' }).click()
-  await expect(page).toHaveURL(/\/dashboard/)
+  // O administrador da plataforma passa por /dashboard e é levado na hora a /admin.
+  await expect(page).toHaveURL(/\/(dashboard|admin)/)
 }
 
 /** Coleta erros de console e falhas de página durante o teste. */

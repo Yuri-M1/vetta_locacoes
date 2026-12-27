@@ -925,3 +925,36 @@ sem pagamento e painel administrativo da plataforma (adm@rodatrampo.com). Detalh
 - Pré-existente, não corrigido: excluir uma conta do Auth que cadastrou registros falha
   (`stamp_and_guard_soft_delete` devolve `created_by` após o `on delete set null`). O sistema desativa
   usuários em vez de excluir, então não afeta o uso.
+
+## Cobrança automática pelo Asaas — 27/12/2026
+
+**Implementado**
+- Cobrança avulsa por período no Asaas (Pix, boleto ou cartão à escolha do cliente na fatura), com
+  valor e vencimento calculados no banco (`platform_billing_charge_prepare`: preço por veículo ×
+  veículos; vence no último dia do teste ou no dia seguinte ao fim do período pago; uma fatura em
+  aberto por locadora). Não usamos a assinatura do Asaas porque a documentação não prevê alterar o
+  valor dela, e a mensalidade muda com a frota.
+- `/assinatura`: o administrador da locadora ativa a cobrança automática (nome, CPF/CNPJ, e-mail,
+  celular; pré-preenchidos com a ficha da empresa), vê a fatura em aberto e paga pelo link do Asaas.
+  Teste encerrado, atraso ou bloqueio: fatura na hora. Sem Asaas configurado, nada muda.
+- Agendador (`pg_cron` `rodatrampo-cobrancas`, a cada 4 h) → `/integracoes/asaas/cobrancas`, que gera
+  as faturas `charge_days_before` dias antes do vencimento (padrão 7, em `/admin/configuracoes`).
+- Webhook `/integracoes/asaas/webhook`: pagamento confirmado registra a mensalidade e libera o acesso;
+  estorno desfaz; contestação só sinaliza. Idempotente pelo id do evento.
+- Painel: faturas por locadora, “Gerar fatura agora”, “Cancelar fatura em aberto”; pagamento manual
+  cancela no Asaas a fatura que ele cobre; situação da integração em `/admin/configuracoes`.
+- Registro e estorno de pagamento passaram para funções internas compartilhadas
+  (`private.platform_apply_payment` / `platform_undo_payment`), com a mesma regra de período.
+
+**Arquivos**: migration `20270107000100_cobranca_asaas.sql`; `src/lib/integrations/asaas.ts`;
+`src/modules/billing/*`; `src/app/integracoes/asaas/*`; `src/components/billing/auto-billing.tsx`;
+`src/components/platform/charge-actions.tsx`; `scripts/configurar-cobranca.mjs`.
+
+**Testes**: pgTAP 19 (34); unitários `asaas.test.ts` (20); E2E multi-tenant confere que, sem
+configuração, não há pagamento online simulado. Corrigida uma instabilidade antiga do helper `login`
+no E2E (o administrador da plataforma é levado de /dashboard a /admin).
+
+**Pendências**: conta no Asaas (sandbox primeiro) e chave; segredos `ASAAS_API_KEY`,
+`ASAAS_WEBHOOK_TOKEN`, `BILLING_CRON_SECRET` no Worker; `db push`; `scripts/configurar-cobranca.mjs
+--webhook`. As notificações do Asaas (e-mail/SMS) podem ter custo. Cartão com débito recorrente
+automático (tokenização) não está incluído: o cliente paga cada fatura pelo link.

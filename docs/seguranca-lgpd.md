@@ -74,6 +74,10 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   (só a tela de assinatura), e a mensageria deixa de enviar por ela. Nada é apagado.
 - O painel da plataforma vê contagens e dados de cobrança das locadoras, não os cadastros de
   motoristas. O cadastro grava só o hash do IP (limite de tentativas), nunca o IP.
+- Cobrança (Asaas): CPF/CNPJ, e-mail e celular de cobrança vão direto ao Asaas (operador de
+  pagamento); o Rodatrampo guarda só o id do cliente e as faturas. A chave da API e o token do
+  webhook ficam como segredos do Worker; o webhook confere o token em tempo constante e cada
+  evento é processado uma vez. Só o administrador da locadora vê o link da fatura.
 
 ## Storage
 
