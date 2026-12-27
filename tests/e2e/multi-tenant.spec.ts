@@ -53,6 +53,7 @@ test('cadastro, isolamento, bloqueio após o teste e liberação pela plataforma
   await page.getByRole('button', { name: /Começar 7 dias grátis/ }).click()
   await expect(page).toHaveURL(/\/dashboard/, { timeout: 30_000 })
   await expect(page.getByTestId('subscription-banner')).toContainText('Teste gratuito: termina em 7 dias')
+  await expect(page.getByTestId('tenant-name')).toHaveText(company)
 
   const { data: tenant } = await admin.from('tenants').select('id, name, trial_ends_at').eq('owner_email', email).single()
   expect(tenant?.name).toBe(company)

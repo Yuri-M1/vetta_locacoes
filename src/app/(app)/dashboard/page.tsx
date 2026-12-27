@@ -30,6 +30,7 @@ import {
   type MonthRow, type SliceRow, type VehicleRow,
 } from '@/components/dashboard/charts'
 import { VehicleRanking } from '@/components/dashboard/vehicle-ranking'
+import { TenantHeading } from '@/components/dashboard/tenant-heading'
 import { getDashboardFilterOptions, getDashboardFinance, getOperationalOverview, type DashboardFilters } from '@/modules/dashboard/queries'
 import { getMaintenanceAlerts } from '@/modules/maintenance/records-queries'
 
@@ -210,6 +211,7 @@ export default async function DashboardPage({ searchParams }: PageProps<'/dashbo
 
   return (
     <>
+      <TenantHeading />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[0.68rem] tracking-[0.25em] text-signal uppercase">{todayLabel}</p>
