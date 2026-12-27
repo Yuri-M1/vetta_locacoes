@@ -21,5 +21,7 @@
 	// Endereço temporário: https://vetta-locacoes.<subdomínio-da-conta>.workers.dev
 	"workers_dev": true,
 	"preview_urls": false,
+	// Previews isolados de branches: não herdam bindings/segredos de produção.
+	"previews": {},
 	"observability": { "enabled": true }
 }
