@@ -25,6 +25,8 @@ export type WhatsappTemplateMessage = {
   language: string
   /** Valores do corpo, na ordem {{1}}, {{2}}... */
   params: string[]
+  /** Parâmetro do botão de link de índice 0 (botão "Copiar código Pix": id da mensagem). */
+  urlButtonParam?: string
 }
 
 /** Texto livre: só é entregue dentro da janela de 24 horas após a última mensagem do motorista. */
@@ -42,6 +44,8 @@ export interface WhatsappTemplateStore {
   list(): Promise<import('./meta-templates').MetaTemplate[]>
   find(name: string, language: string): Promise<import('./meta-templates').MetaTemplate | null>
   create(t: import('./meta-templates').NewMetaTemplate): Promise<{ id: string; status: string }>
+  /** Altera um modelo existente; ele volta para a análise da Meta. */
+  update(id: string, t: import('./meta-templates').NewMetaTemplate): Promise<void>
 }
 
 export interface WhatsappProvider {

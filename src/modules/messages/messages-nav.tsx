@@ -5,12 +5,13 @@ import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
 /** Submenu de mensagens (rola na horizontal no celular). */
-export function MessagesNav({ showTemplates }: { showTemplates: boolean }) {
+export function MessagesNav({ showTemplates, showAutomation }: { showTemplates: boolean; showAutomation: boolean }) {
   const pathname = usePathname()
   const items = [
     { href: '/mensagens', label: 'Nova mensagem', exact: true },
     { href: '/mensagens/programadas', label: 'Programadas' },
     { href: '/mensagens/historico', label: 'Histórico' },
+    ...(showAutomation ? [{ href: '/mensagens/cobranca', label: 'Cobrança automática' }] : []),
     ...(showTemplates ? [{ href: '/mensagens/modelos', label: 'Modelos' }] : []),
   ]
   const active = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`))

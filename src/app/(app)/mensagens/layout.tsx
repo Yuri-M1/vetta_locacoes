@@ -8,7 +8,7 @@ export default async function MessagesLayout({ children }: LayoutProps<'/mensage
   const wa = whatsappStatus()
   return (
     <>
-      <MessagesNav showTemplates={can(profile.role, 'messages.templates')} />
+      <MessagesNav showTemplates={can(profile.role, 'messages.templates')} showAutomation={can(profile.role, 'messages.broadcast')} />
       {!wa.configured && (
         <p role="status" className="mb-4 rounded-lg bg-warning/10 p-3 text-sm text-warning ring-1 ring-warning/30">
           A integração com o WhatsApp não está configurada. É possível cadastrar modelos e programar envios, mas nenhuma mensagem

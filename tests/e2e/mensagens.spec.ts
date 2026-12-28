@@ -66,10 +66,10 @@ test.describe('mensagens', () => {
     await gotoReady(page, '/mensagens/modelos/novo')
     await page.getByLabel(/^Nome para a equipe/).fill(label)
     await page.getByLabel(/^Nome do modelo na Meta/).fill(`lembrete_e2e_${suffix}`)
-    await page.getByLabel(/^Texto do modelo/).fill('Olá, {{1}}! {{2}}')
+    await page.getByLabel(/^Texto do modelo/).fill('Olá, {{1}}! {{2}} Até logo.')
     await page.getByLabel('{{1}}', { exact: true }).selectOption('motorista.primeiro_nome')
     await page.getByLabel('{{2}}', { exact: true }).selectOption('livre')
-    await expect(page.getByText('Olá, Ana! [texto 2]')).toBeVisible()
+    await expect(page.getByText('Olá, Ana! [texto 2] Até logo.')).toBeVisible()
     await page.getByRole('button', { name: 'Salvar modelo' }).click()
     await expect(page).toHaveURL(/\/mensagens\/modelos$/)
     await expect(page.getByText(label)).toBeVisible()
@@ -82,7 +82,7 @@ test.describe('mensagens', () => {
     await page.getByLabel(/^Modelo aprovado/).selectOption({ label })
     await expect(page.getByLabel(/^Título do disparo/)).toHaveValue(label)
     await page.getByLabel(/^Texto da variável \{\{2\}\}/).fill('Sua parcela vence amanhã.')
-    await expect(page.getByText('Olá, Ana! Sua parcela vence amanhã.')).toBeVisible()
+    await expect(page.getByText('Olá, Ana! Sua parcela vence amanhã. Até logo.')).toBeVisible()
     await page.getByPlaceholder('Buscar pelo nome').fill(name)
     await page.getByRole('checkbox', { name: new RegExp(name) }).check()
     await page.getByLabel(/^Primeiro envio/).fill('2099-03-10T09:00')
@@ -103,10 +103,48 @@ test.describe('mensagens', () => {
     expect(errors).toEqual([])
   })
 
+  test('cobrança automática: gerente configura as horas e o link do Pix expirado não mostra nada', async ({ page }) => {
+    const errors = trackConsoleErrors(page)
+    const suffix = randomDigits(6)
+    const label = `Parcela vencida E2E ${suffix}`
+    const { data: tpl, error } = await adminClient().from('message_templates').insert({
+      label, meta_name: `parcela_vencida_e2e_${suffix}`,
+      body: 'Olá, {{1}}! Parcela {{2}} vencida; valor atualizado {{3}}. Pix: {{4}}. Obrigado.',
+      variables: ['motorista.primeiro_nome', 'parcela.numero', 'parcela.valor_atualizado', 'pix.copia_cola'],
+    }).select('id').single()
+    if (error) throw error
+    created.templates.push(tpl.id)
+    const before = await adminClient().from('message_automations').select('template_id, hours_after, active, activated_at').eq('kind', 'parcela_vencida').maybeSingle()
+
+    try {
+      await login(page, USERS.gerente)
+      await gotoReady(page, '/mensagens/cobranca')
+      await expect(page.getByRole('heading', { name: 'Cobrança automática' })).toBeVisible()
+      await expect(page.getByText(/Multa de .*% e juros de .*% ao mês/)).toBeVisible()
+      await page.getByLabel(/^Modelo da mensagem/).selectOption({ label })
+      await expect(page.getByTestId('automation-preview')).toContainText('000201')
+      await page.getByLabel(/^Horas depois da meia-noite/).fill('30')
+      await expect(page.getByText('a mensagem sai às 06h do 2º dia depois do vencimento')).toBeVisible()
+      await page.getByRole('button', { name: 'Salvar' }).click()
+      await expect(page.getByText('Cobrança automática desligada.')).toBeVisible()
+      const { data: saved } = await adminClient().from('message_automations').select('template_id, hours_after, active').eq('kind', 'parcela_vencida').single()
+      expect(saved).toEqual({ template_id: tpl.id, hours_after: 30, active: false })
+
+      await page.goto('/pix/3f2504e0-4f89-41d3-9a0c-0305e82c3301')
+      await expect(page.getByRole('heading', { name: 'Código Pix indisponível' })).toBeVisible()
+      expect(errors).toEqual([])
+    } finally {
+      const admin = adminClient()
+      if (before.data) await admin.from('message_automations').update(before.data).eq('kind', 'parcela_vencida')
+      else await admin.from('message_automations').delete().eq('kind', 'parcela_vencida')
+    }
+  })
+
   test('operador envia só para um motorista e não vê os modelos', async ({ page }) => {
     await login(page, USERS.operador)
     await gotoReady(page, '/mensagens')
     await expect(page.getByRole('navigation', { name: 'Seções de mensagens' }).getByRole('link', { name: 'Modelos' })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: 'Seções de mensagens' }).getByRole('link', { name: 'Cobrança automática' })).toHaveCount(0)
     await expect(page.getByLabel(/^Enviar para/)).toHaveCount(0)
     await page.goto('/mensagens/modelos')
     await expect(page).toHaveURL(/\/sem-permissao/)

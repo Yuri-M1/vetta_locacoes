@@ -705,6 +705,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"message_automations": {
+                  Row: {
+                    "activated_at": string | null,"active": boolean,"created_at": string,"created_by": string | null,"hours_after": number,"id": string,"kind": string,"template_id": string,"tenant_id": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activated_at"?: string | null,"active"?: boolean,"created_at"?: string,"created_by"?: string | null,"hours_after"?: number,"id"?: string,"kind": string,"template_id": string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"active"?: boolean,"created_at"?: string,"created_by"?: string | null,"hours_after"?: number,"id"?: string,"kind"?: string,"template_id"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_automations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_automations_template_id_fkey"
+      columns: ["template_id"]
+isOneToOne: false
+      referencedRelation: "message_templates"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_automations_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_automations_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"message_dispatches": {
                   Row: {
                     "audience": Database["public"]['Enums']["message_audience"],"created_at": string,"created_by": string | null,"driver_ids": (string)[],"fixed_values": NonNullable<Json>,"id": string,"last_run_at": string | null,"next_run_at": string | null,"recurrence": Database["public"]['Enums']["message_recurrence"],"runs_count": number,"starts_at": string,"status": Database["public"]['Enums']["message_dispatch_status"],"template_id": string,"tenant_id": string,"title": string,"until_date": string | null,"updated_at": string,"updated_by": string | null
@@ -743,16 +781,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"message_templates": {
+                },"message_pix": {
                   Row: {
-                    "active": boolean,"body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"label": string,"language": string,"meta_name": string,"tenant_id": string,"updated_at": string,"updated_by": string | null,"variables": NonNullable<Json>
+                    "amount": number | null,"code": string,"company": string | null,"created_at": string,"due_date": string | null,"expires_at": string,"label": string | null,"message_id": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label": string,"language"?: string,"meta_name": string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
+                    "amount"?: number | null,"code": string,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id": string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active"?: boolean,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label"?: string,"language"?: string,"meta_name"?: string,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
+                    "amount"?: number | null,"code"?: string,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_pix_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: true
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_pix_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"message_templates": {
+                  Row: {
+                    "active": boolean,"body": string,"category": string,"created_at": string,"created_by": string | null,"id": string,"label": string,"language": string,"meta_name": string,"pix_button": boolean | null,"tenant_id": string,"updated_at": string,"updated_by": string | null,"variables": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"body": string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label": string,"language"?: string,"meta_name": string,"pix_button"?: never,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "active"?: boolean,"body"?: string,"category"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"label"?: string,"language"?: string,"meta_name"?: string,"pix_button"?: never,"tenant_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"variables"?: NonNullable<Json>
                   }
                   Relationships: [
                     {
@@ -777,14 +841,14 @@ isOneToOne: false
                   ]
                 },"messages": {
                   Row: {
-                    "attempts": number,"body": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id": string | null,"driver_id": string | null,"error": string | null,"failed_at": string | null,"id": string,"kind": string,"language": string | null,"params": NonNullable<Json>,"phone": string | null,"provider_message_id": string | null,"read_at": string | null,"received_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["message_status"],"template_id": string | null,"template_name": string | null,"tenant_id": string,"updated_at": string
+                    "attempts": number,"automation": string | null,"body": string,"created_at": string,"created_by": string | null,"delivered_at": string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id": string | null,"driver_id": string | null,"error": string | null,"failed_at": string | null,"id": string,"kind": string,"language": string | null,"params": NonNullable<Json>,"phone": string | null,"provider_message_id": string | null,"read_at": string | null,"receivable_id": string | null,"received_at": string | null,"scheduled_for": string | null,"sent_at": string | null,"status": Database["public"]['Enums']["message_status"],"template_id": string | null,"template_name": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"body": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind": string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status": Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                    "attempts"?: number,"automation"?: string | null,"body": string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction": Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind": string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"receivable_id"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status": Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "attempts"?: number,"body"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction"?: Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind"?: string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                    "attempts"?: number,"automation"?: string | null,"body"?: string,"created_at"?: string,"created_by"?: string | null,"delivered_at"?: string | null,"direction"?: Database["public"]['Enums']["message_direction"],"dispatch_id"?: string | null,"driver_id"?: string | null,"error"?: string | null,"failed_at"?: string | null,"id"?: string,"kind"?: string,"language"?: string | null,"params"?: NonNullable<Json>,"phone"?: string | null,"provider_message_id"?: string | null,"read_at"?: string | null,"receivable_id"?: string | null,"received_at"?: string | null,"scheduled_for"?: string | null,"sent_at"?: string | null,"status"?: Database["public"]['Enums']["message_status"],"template_id"?: string | null,"template_name"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -804,6 +868,12 @@ isOneToOne: false
       columns: ["driver_id"]
 isOneToOne: false
       referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_receivable_id_fkey"
+      columns: ["receivable_id"]
+isOneToOne: false
+      referencedRelation: "receivables"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "messages_template_id_fkey"
@@ -1669,6 +1739,9 @@ isOneToOne: false
               "category_id": string,"category_name": string,"kind": Database["public"]['Enums']["maintenance_kind"],"records": number,"total": number
             }[]
                            },
+"message_automation_save":
+{ Args: { "p_active": boolean,"p_hours": number,"p_kind": string,"p_template": string }; Returns: string
+                           },
 "message_dispatch_create":
 { Args: { "p_audience": Database["public"]['Enums']["message_audience"],"p_drivers": (string)[],"p_recurrence": Database["public"]['Enums']["message_recurrence"],"p_starts_at": string,"p_template": string,"p_title": string,"p_until"?: string,"p_values": Json }; Returns: string
                            },
@@ -1686,7 +1759,7 @@ isOneToOne: false
                            },
 "messaging_claim":
 { Args: { "p_dispatch"?: string,"p_limit"?: number }; Returns: {
-              "body": string,"id": string,"kind": string,"language": string,"params": Json,"phone": string,"template_name": string
+              "body": string,"id": string,"kind": string,"language": string,"params": Json,"phone": string,"template_name": string,"url_param": string
             }[]
                            },
 "messaging_result":
@@ -1706,6 +1779,11 @@ isOneToOne: false
                            },
 "payment_reverse":
 { Args: { "p_payment": string,"p_reason": string }; Returns: undefined
+                           },
+"pix_link":
+{ Args: { "p_id": string }; Returns: {
+              "amount": number,"code": string,"company": string,"due_date": string,"label": string
+            }[]
                            },
 "platform_billing_charge_cancelled":
 { Args: { "p_charge": string }; Returns: undefined
@@ -1745,15 +1823,6 @@ isOneToOne: false
 "platform_email_set_dispatcher":
 { Args: { "p_secret": string,"p_url": string }; Returns: undefined
                            },
-"platform_open_charges":
-{ Args: { "p_tenant": string }; Returns: Json[]
-                           },
-"platform_overview":
-{ Args: { "p_months"?: number }; Returns: Json
-                           },
-"platform_payment_reverse":
-{ Args: { "p_payment": string,"p_reason": string }; Returns: undefined
-                           },
 "platform_manual_claim":
 { Args: { "p_limit"?: number,"p_tenant"?: string }; Returns: Json[]
                            },
@@ -1762,6 +1831,15 @@ isOneToOne: false
                            },
 "platform_manual_finish":
 { Args: { "p_claim": string,"p_error": string,"p_provider_id": string,"p_retry": boolean,"p_tenant": string }; Returns: boolean
+                           },
+"platform_open_charges":
+{ Args: { "p_tenant": string }; Returns: Json[]
+                           },
+"platform_overview":
+{ Args: { "p_months"?: number }; Returns: Json
+                           },
+"platform_payment_reverse":
+{ Args: { "p_payment": string,"p_reason": string }; Returns: undefined
                            },
 "platform_public_info":
 { Args: Record<PropertyKey, never>; Returns: Json

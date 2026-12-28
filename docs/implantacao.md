@@ -120,6 +120,28 @@ Passos:
    `--aplicar`. O script configura o SMTP do Resend e envia os modelos e assuntos.
 6. Teste: convide um usuário de teste e use “Esqueci minha senha”; confira no painel do Resend (Emails).
 
+### Pix copia e cola e cobrança de parcela vencida (migration `20270110000100_cobranca_parcela_vencida.sql`)
+
+- Modelos com o campo **Pix copia e cola** (`pix.copia_cola`) levam o código Pix estático da locadora
+  (BR Code com a chave de Configurações > Empresa, valor e referência da parcela) no texto e o botão
+  de link **Copiar código Pix**, que abre `https://rodatrampo.com/pix/{id da mensagem}` (página pública
+  com o código e um botão que copia; expira em 30 dias). O endereço fica gravado no modelo aprovado
+  pela Meta; para outro domínio, defina `PIX_LINK_BASE_URL` e salve de novo os modelos com Pix.
+- **Mensagens > Cobrança automática** (administrador/gerente): escolhe o modelo (só campos do sistema),
+  as horas depois da meia-noite que encerra o dia do vencimento (0 a 720) e liga/desliga. O agendador
+  (o mesmo pg_cron da mensageria) envia **uma** mensagem por parcela que continue em aberto, com o
+  valor atualizado (multa e juros do contrato da locação, que vêm dos padrões de Configurações > Empresa,
+  respeitando a carência). Ao ligar, só parcelas com vencimento até 7 dias antes entram.
+- Campos novos dos modelos: `parcela.numero`, `parcela.valor`, `parcela.vencimento`,
+  `parcela.valor_atualizado` e `pix.copia_cola`. A Meta recusa texto que começa ou termina com variável.
+- Salvar um modelo que já existe na Meta com texto ou botão diferentes envia a alteração para nova
+  análise (modelo aprovado: até 10 alterações em 30 dias, uma por dia). Até a nova aprovação, os envios
+  com esse modelo falham: altere fora do horário dos disparos.
+
+Passos: `npx supabase db push`; publicar a aplicação; cadastrar a chave Pix em Configurações > Empresa;
+em Mensagens > Modelos, salvar os modelos com o campo Pix (vão para aprovação com o botão); depois da
+aprovação, ligar a cobrança em Mensagens > Cobrança automática.
+
 ## 2. Hospedagem: Cloudflare Workers
 
 Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),

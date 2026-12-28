@@ -182,7 +182,7 @@ describe('WhatsApp Cloud API: modelos e texto', () => {
 
 describe('modelos na Meta', () => {
   const meta = (over: Partial<Parameters<typeof metaTemplateProblem>[1]> = {}) => ({
-    status: 'APPROVED', body: 'Olá, {{1}}! Vence em {{2}}.', headerFormat: null, needsExtraParams: false, rejectedReason: null, ...over,
+    status: 'APPROVED', body: 'Olá, {{1}}! Vence em {{2}}.', headerFormat: null, needsExtraParams: false, pixButton: false, rejectedReason: null, ...over,
   })
 
   it('compara o texto ignorando espaços e quebras de linha', () => {

@@ -83,8 +83,13 @@ export class MetaCloudWhatsapp implements WhatsappProvider {
       template: {
         name: m.name,
         language: { code: m.language },
-        ...(m.params.length
-          ? { components: [{ type: 'body', parameters: m.params.map((text) => ({ type: 'text', text: templateText(text) })) }] }
+        ...(m.params.length || m.urlButtonParam
+          ? {
+              components: [
+                ...(m.params.length ? [{ type: 'body', parameters: m.params.map((text) => ({ type: 'text', text: templateText(text) })) }] : []),
+                ...(m.urlButtonParam ? [{ type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: m.urlButtonParam }] }] : []),
+              ],
+            }
           : {}),
       },
     })

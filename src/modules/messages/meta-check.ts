@@ -7,6 +7,7 @@ export type MetaTemplateInfo = {
   body: string
   headerFormat: string | null
   needsExtraParams: boolean
+  pixButton: boolean
   rejectedReason: string | null
 }
 
@@ -15,18 +16,30 @@ export function normalizeTemplateBody(body: string): string {
   return body.replace(/\{\{\s*(\d+)\s*\}\}/g, '{{$1}}').replace(/\s+/g, ' ').trim()
 }
 
-/** Motivo para não usar o modelo da Meta como está cadastrado no sistema, ou null se confere. */
-export function metaTemplateProblem(localBody: string, meta: MetaTemplateInfo): string | null {
+/** Modelo da Meta que Mensagens não consegue usar de jeito nenhum (não adianta reenviar o texto). */
+export function metaTemplateUnusable(meta: MetaTemplateInfo): string | null {
   if (meta.headerFormat && meta.headerFormat !== 'TEXT') {
     return 'Este modelo da Meta tem cabeçalho de mídia (documento, imagem ou vídeo) e não pode ser usado em Mensagens.'
   }
   if (meta.needsExtraParams) {
     return 'Este modelo da Meta tem variável no cabeçalho ou em botão de link, o que Mensagens não preenche. Use um modelo só com variáveis no texto.'
   }
+  return null
+}
+
+/** Diferença entre o modelo do sistema e o da Meta (texto ou botão do Pix), ou null se conferem. */
+export function metaTemplateDifference(localBody: string, localPix: boolean, meta: MetaTemplateInfo): string | null {
   if (normalizeTemplateBody(localBody) !== normalizeTemplateBody(meta.body)) {
     return `O texto não confere com o modelo cadastrado na Meta. Texto na Meta: “${meta.body}”`
   }
+  if (localPix && !meta.pixButton) return 'O modelo na Meta não tem o botão “Copiar código Pix” que o campo Pix exige.'
+  if (!localPix && meta.pixButton) return 'O modelo na Meta tem o botão “Copiar código Pix”, mas o texto no sistema não usa o campo Pix.'
   return null
+}
+
+/** Motivo para não usar o modelo da Meta como está cadastrado no sistema, ou null se confere. */
+export function metaTemplateProblem(localBody: string, meta: MetaTemplateInfo, localPix = false): string | null {
+  return metaTemplateUnusable(meta) ?? metaTemplateDifference(localBody, localPix, meta)
 }
 
 /** Rótulo do status do modelo na Meta e se ele já pode ser enviado. */

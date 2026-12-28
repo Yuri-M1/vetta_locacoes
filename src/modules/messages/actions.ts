@@ -7,9 +7,10 @@ import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { dbError, uniqueViolation, validationError, type ActionResult } from '@/lib/actions'
 import { getMetaTemplates, whatsappStatus, WhatsappError, type MetaTemplate } from '@/lib/integrations/whatsapp'
-import { dispatchSchema, messageTemplateSchema, textMessageSchema } from '@/schemas/messages'
+import { automationSchema, dispatchSchema, messageTemplateSchema, textMessageSchema } from '@/schemas/messages'
 import { processMessageQueue, type QueueResult } from './dispatcher'
-import { META_CATEGORY, metaStatusInfo, metaTemplateProblem, templateExamples } from './meta-check'
+import { META_CATEGORY, metaStatusInfo, metaTemplateDifference, metaTemplateProblem, metaTemplateUnusable, templateExamples } from './meta-check'
+import { asVariables, usesPixButton } from './variables'
 
 const uuid = z.uuid()
 
@@ -54,8 +55,18 @@ export async function saveMessageTemplateAction(id: string | null, input: unknow
   const { data: same } = await dup.limit(1)
   if (same?.length) return { ok: false, error: 'Revise os campos destacados.', fieldErrors: { meta_name: ['Já existe um modelo com este nome e idioma.'] } }
 
-  // Modelo ativo: confere com a Meta. Se não existe lá, envia para aprovação; se existe, o texto precisa conferir.
+  // Modelo ativo: confere com a Meta. Se não existe lá, envia para aprovação; se existe e o texto (ou o botão do
+  // Pix) mudou, envia a alteração para nova análise da Meta.
   let note = ''
+  const pixButton = usesPixButton(row.variables)
+  const draft = {
+    name: row.meta_name,
+    language: row.language,
+    category: META_CATEGORY[row.category],
+    body: row.body,
+    examples: templateExamples(row.variables),
+    pixButton,
+  }
   const meta = row.active ? getMetaTemplates() : null
   if (row.active && !meta) {
     note = ' Atenção: o sistema não conferiu o modelo na Meta (WHATSAPP_BUSINESS_ACCOUNT_ID não configurado). Confira nome, idioma e texto no WhatsApp Manager.'
@@ -63,18 +74,21 @@ export async function saveMessageTemplateAction(id: string | null, input: unknow
     try {
       const found = await meta.find(row.meta_name, row.language)
       if (found) {
-        const problem = metaTemplateProblem(row.body, found)
-        if (problem) return { ok: false, error: problem, fieldErrors: { body: [problem] } }
-        const st = metaStatusInfo(found.status)
-        if (!st.usable) note = ` Situação na Meta: ${st.label.toLowerCase()}${found.rejectedReason ? ` (${found.rejectedReason})` : ''}.`
+        const unusable = metaTemplateUnusable(found)
+        if (unusable) return { ok: false, error: unusable, fieldErrors: { body: [unusable] } }
+        if (metaTemplateDifference(row.body, pixButton, found)) {
+          if (!['APPROVED', 'REJECTED', 'PAUSED'].includes(found.status)) {
+            const msg = 'O modelo está em análise na Meta: aguarde o resultado para alterar o texto.'
+            return { ok: false, error: msg, fieldErrors: { body: [msg] } }
+          }
+          await meta.update(found.id, draft)
+          note = ' Alteração enviada para nova análise da Meta: o modelo volta a ser usado assim que aprovado (em geral, em minutos).'
+        } else {
+          const st = metaStatusInfo(found.status)
+          if (!st.usable) note = ` Situação na Meta: ${st.label.toLowerCase()}${found.rejectedReason ? ` (${found.rejectedReason})` : ''}.`
+        }
       } else {
-        await meta.create({
-          name: row.meta_name,
-          language: row.language,
-          category: META_CATEGORY[row.category],
-          body: row.body,
-          examples: templateExamples(row.variables),
-        })
+        await meta.create(draft)
         note = ' Enviado para aprovação da Meta: poderá ser usado depois de aprovado (em geral, de minutos a algumas horas).'
       }
     } catch (e) {
@@ -123,7 +137,7 @@ type TemplateCheck = { usable: boolean; missing: boolean; message: string }
 async function checkTemplateOnMeta(supabase: Awaited<ReturnType<typeof createClient>>, templateId: string): Promise<TemplateCheck | null> {
   const meta = getMetaTemplates()
   if (!meta) return null
-  const { data: t } = await supabase.from('message_templates').select('label, meta_name, language, body').eq('id', templateId).maybeSingle()
+  const { data: t } = await supabase.from('message_templates').select('label, meta_name, language, body, variables').eq('id', templateId).maybeSingle()
   if (!t) return null
   let found: MetaTemplate | null
   try {
@@ -139,7 +153,7 @@ async function checkTemplateOnMeta(supabase: Awaited<ReturnType<typeof createCli
       message: `O modelo “${t.label}” (${t.meta_name}, ${t.language}) não existe na conta do WhatsApp. Abra Mensagens > Modelos e salve o modelo para enviá-lo à aprovação da Meta.`,
     }
   }
-  const problem = metaTemplateProblem(t.body, found)
+  const problem = metaTemplateProblem(t.body, found, usesPixButton(asVariables(t.variables)))
   if (problem) return { usable: false, missing: true, message: `Modelo “${t.label}”: ${problem}` }
   const st = metaStatusInfo(found.status)
   return { usable: st.usable, missing: false, message: `O modelo “${t.label}” ainda não pode ser usado: ${st.label.toLowerCase()}.` }
@@ -230,4 +244,32 @@ export async function setDriverOptOutAction(driverId: string, optOut: boolean): 
   if (error) return dbError(error, 'Não foi possível alterar a preferência do motorista.')
   refresh()
   return { ok: true, message: optOut ? 'O motorista não receberá mais mensagens.' : 'O motorista voltará a receber mensagens.' }
+}
+
+// ----------------------------------------------------------------------------- Cobrança automática
+
+export async function saveOverdueAutomationAction(input: unknown): Promise<ActionResult> {
+  await requirePermission('messages.broadcast')
+  const parsed = automationSchema.safeParse(input)
+  if (!parsed.success) return validationError(parsed.error)
+  const v = parsed.data
+  const supabase = await createClient()
+  // Ligando: o modelo precisa existir na Meta e conferir com o sistema (aguardando aprovação só gera aviso).
+  const check = v.active ? await checkTemplateOnMeta(supabase, v.template_id) : null
+  if (check?.missing) return { ok: false, error: check.message }
+  const { error } = await supabase.rpc('message_automation_save', {
+    p_kind: 'parcela_vencida',
+    p_template: v.template_id,
+    p_hours: v.hours_after,
+    p_active: v.active,
+  })
+  if (error) return dbError(error, 'Não foi possível salvar a cobrança automática.')
+  refresh()
+  if (!v.active) return { ok: true, message: 'Cobrança automática desligada.' }
+  const warn = !whatsappStatus().configured
+    ? ' Atenção: o WhatsApp ainda não está configurado; nada será enviado até a configuração.'
+    : check && !check.usable
+      ? ` Atenção: ${check.message}`
+      : ''
+  return { ok: true, message: `Cobrança automática ligada.${warn}` }
 }

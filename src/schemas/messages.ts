@@ -24,6 +24,10 @@ export const messageTemplateSchema = z
   .superRefine((v, ctx) => {
     const problem = templateBodyProblem(v.body, v.variables)
     if (problem) ctx.addIssue({ code: 'custom', path: ['body'], message: problem })
+    // Regra da Meta: o texto do modelo não pode começar nem terminar com uma variável.
+    else if (/^\{\{|\}\}$/.test(v.body.trim())) {
+      ctx.addIssue({ code: 'custom', path: ['body'], message: 'A Meta não aceita texto que comece ou termine com uma variável: acrescente uma frase antes ou depois.' })
+    }
   })
 
 export type MessageTemplateInput = z.input<typeof messageTemplateSchema>
@@ -79,6 +83,19 @@ export const dispatchSchema = z
   })
 
 export type DispatchInput = z.input<typeof dispatchSchema>
+
+/** Cobrança automática de parcela vencida (Mensagens > Cobrança automática). */
+export const automationSchema = z.object({
+  template_id: z.uuid('Escolha o modelo de mensagem.'),
+  hours_after: z.coerce
+    .number('Informe as horas.')
+    .int('Use horas inteiras.')
+    .min(0, 'Informe de 0 a 720 horas.')
+    .max(720, 'Informe de 0 a 720 horas.'),
+  active: z.boolean().default(false),
+})
+
+export type AutomationInput = z.input<typeof automationSchema>
 
 export const textMessageSchema = z.object({
   body: z.string().trim().min(1, 'Escreva a mensagem.').max(4096, 'Mensagem com até 4.096 caracteres.'),

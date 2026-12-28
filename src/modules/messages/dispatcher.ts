@@ -61,10 +61,19 @@ export async function processMessageQueue(opts: { limit?: number; dispatchId?: s
   return result
 }
 
-function send(provider: WhatsappProvider, m: { phone: string; kind: string; template_name: string; language: string; params: Json; body: string }) {
+function send(
+  provider: WhatsappProvider,
+  m: { phone: string; kind: string; template_name: string; language: string; params: Json; body: string; url_param: string | null },
+) {
   if (!m.phone) throw new WhatsappError('O motorista não tem WhatsApp ou celular no cadastro.')
   if (m.kind === 'modelo') {
-    return provider.sendTemplate({ to: m.phone, name: m.template_name, language: m.language || 'pt_BR', params: asParams(m.params) })
+    return provider.sendTemplate({
+      to: m.phone,
+      name: m.template_name,
+      language: m.language || 'pt_BR',
+      params: asParams(m.params),
+      urlButtonParam: m.url_param ?? undefined,
+    })
   }
   return provider.sendText({ to: m.phone, body: m.body })
 }

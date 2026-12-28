@@ -979,3 +979,24 @@ automático (tokenização) não está incluído: o cliente paga cada fatura pel
 
 **Pendências**: domínio `rodatrampo.com` verificado no Resend; `db push`; segredo `RESEND_API_KEY` no
 Worker; `scripts/configurar-emails.mjs`; token pessoal do Supabase para `configurar-auth-nuvem.mjs --aplicar`.
+
+## Pix copia e cola e cobrança de parcela vencida — 28/12/2026
+
+**Implementado**
+- Campo de modelo `pix.copia_cola`: BR Code estático da locadora (chave, nome, cidade, valor e
+  referência `RT{locação}P{parcela}`) e botão "Copiar código Pix" (link para `/pix/{id}`, página
+  pública com botão de copiar, válida por 30 dias). Campos novos: `parcela.numero`, `parcela.valor`,
+  `parcela.vencimento`, `parcela.valor_atualizado`.
+- Mensagens > Cobrança automática: modelo, horas depois da meia-noite do vencimento (0 a 720),
+  liga/desliga e últimas cobranças. Uma mensagem por parcela ainda em aberto, com o valor atualizado
+  (multa e juros do contrato, carência da empresa). Ao ligar, parcelas vencidas há até 7 dias.
+- Modelos: alteração de modelo existente na Meta/Vonage com o botão do Pix; o formulário recusa texto
+  que começa ou termina com variável (regra da Meta).
+- Reenvio de mensagem com Pix monta a mensagem de novo (valor e código atuais); cobrança de parcela
+  quitada não é reenviada.
+
+**Arquivos**: migration `20270110000100_cobranca_parcela_vencida.sql`;
+`src/lib/integrations/whatsapp/template-components.ts`; `src/app/(app)/mensagens/cobranca/page.tsx`;
+`src/app/pix/[id]/page.tsx`; `src/modules/messages/automation.ts`, `automation-form.tsx`, `copy-pix-button.tsx`.
+
+**Testes**: pgTAP 22 (41); unitários `cobranca-pix.test.ts` (9); E2E em `mensagens.spec.ts`.

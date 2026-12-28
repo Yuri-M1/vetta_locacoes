@@ -13,7 +13,22 @@ export const MESSAGE_VARIABLES = {
   'parcela.proximo_valor': { label: 'Valor da próxima parcela', example: 'R$ 650,00' },
   'divida.total_vencido': { label: 'Total vencido em aberto', example: 'R$ 1.300,00' },
   'divida.parcelas_vencidas': { label: 'Quantidade de parcelas vencidas', example: '2' },
+  'parcela.numero': { label: 'Número da parcela da mensagem', example: '3' },
+  'parcela.valor': { label: 'Valor em aberto da parcela da mensagem', example: 'R$ 650,00' },
+  'parcela.vencimento': { label: 'Vencimento da parcela da mensagem', example: '05/01/2027' },
+  'parcela.valor_atualizado': { label: 'Valor atualizado com multa e juros do contrato', example: 'R$ 719,50' },
+  'pix.copia_cola': {
+    label: 'Pix copia e cola da locadora (com o valor da parcela)',
+    example: '00020126580014br.gov.bcb.pix01363f2504e0-4f89-41d3-9a0c-0305e82c33015204000053039865406650.005802BR5916LOCADORA EXEMPLO6009SAO PAULO62170513RT000012P00036304856B',
+  },
 } as const
+
+/** Campo do Pix copia e cola: o modelo que o usa ganha o botão "Copiar código Pix". */
+export const PIX_VARIABLE = 'pix.copia_cola'
+
+export function usesPixButton(variables: readonly string[]): boolean {
+  return variables.includes(PIX_VARIABLE)
+}
 
 export type MessageVariable = keyof typeof MESSAGE_VARIABLES
 export const MESSAGE_VARIABLE_KEYS = Object.keys(MESSAGE_VARIABLES) as [MessageVariable, ...MessageVariable[]]

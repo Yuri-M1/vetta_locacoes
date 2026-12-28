@@ -73,7 +73,7 @@ export class VonageWhatsapp implements WhatsappProvider {
 
   async sendTemplate(m: WhatsappTemplateMessage): Promise<WhatsappSendResult> {
     const to = whatsappNumber(m.to)
-    return this.post(to, this.template(m.name, m.language, bodyComponents(m.params)))
+    return this.post(to, this.template(m.name, m.language, [...bodyComponents(m.params), ...urlButtonComponents(m.urlButtonParam)]))
   }
 
   async sendText(m: WhatsappTextMessage): Promise<WhatsappSendResult> {
@@ -97,6 +97,10 @@ export class VonageWhatsapp implements WhatsappProvider {
     }
     return this.post(to, { message_type: 'file', file: { url: m.fileUrl, name: m.fileName, caption: m.caption.slice(0, 3000) } })
   }
+}
+
+function urlButtonComponents(param: string | undefined) {
+  return param ? [{ type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: param }] }] : []
 }
 
 function bodyComponents(params: string[]) {

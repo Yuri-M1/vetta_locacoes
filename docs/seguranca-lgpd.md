@@ -83,6 +83,13 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   e-mail automático. A chave do Resend é segredo do Worker e do SMTP do Supabase Auth; a tabela
   `tenant_emails` não é acessível pelo navegador (RLS sem políticas, só a service role).
 
+- Pix nas mensagens: a página pública `/pix/{id}` mostra só o nome da locadora, a referência da
+  parcela ("Parcela nº N · LOC-…"), valor, vencimento e o código Pix; nenhum nome, CPF ou telefone do
+  motorista. O id é um UUID aleatório enviado apenas ao WhatsApp do motorista, o link expira em 30 dias,
+  a página não é indexada e a leitura é feita por `pix_link` (a tabela `message_pix` não é legível
+  por anônimos). A cobrança automática só é configurada por administrador/gerente, não usa texto livre
+  e não reenvia a cobrança de parcela já quitada.
+
 ## Storage
 
 | Bucket | Público | Leitura | Envio | Alteração/remoção |

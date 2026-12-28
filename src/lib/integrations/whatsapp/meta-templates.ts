@@ -1,5 +1,6 @@
 import 'server-only'
 import { WhatsappError } from './types'
+import { buildTemplateComponents, readTemplateComponents } from './template-components'
 
 /** Modelo de mensagem como está na conta do WhatsApp Business (WABA) da Meta. */
 export type MetaTemplate = {
@@ -12,8 +13,10 @@ export type MetaTemplate = {
   body: string
   /** TEXT, DOCUMENT, IMAGE, VIDEO, LOCATION ou null (sem cabeçalho). */
   headerFormat: string | null
-  /** Cabeçalho de texto com variável ou botão com URL variável: pedem parâmetros que Mensagens não envia. */
+  /** Cabeçalho de texto com variável ou botão com URL variável (fora o do Pix): pedem parâmetros que Mensagens não envia. */
   needsExtraParams: boolean
+  /** Tem o botão "Copiar código Pix" criado pelo sistema (link .../pix/{{1}}). */
+  pixButton: boolean
   rejectedReason: string | null
 }
 
@@ -26,6 +29,8 @@ export type NewMetaTemplate = {
   body: string
   /** Um exemplo por variável do corpo ({{1}}, {{2}}...), exigido pela Meta na análise. */
   examples: string[]
+  /** Inclui o botão "Copiar código Pix" (modelos que usam o campo pix.copia_cola). */
+  pixButton?: boolean
 }
 
 type GraphComponent = { type?: string; format?: string; text?: string; buttons?: { type?: string; url?: string }[] }
@@ -92,35 +97,35 @@ export class MetaTemplates {
     return (r.data ?? []).map(toMetaTemplate).find((t) => t.name === name && t.language === language) ?? null
   }
 
-  /** Envia um modelo novo (só corpo) para a análise da Meta. */
+  /** Envia um modelo novo (corpo e, com o Pix, o botão de link) para a análise da Meta. */
   async create(t: NewMetaTemplate): Promise<{ id: string; status: string }> {
-    const body: GraphComponent & { example?: { body_text: string[][] } } = { type: 'BODY', text: t.body }
-    if (t.examples.length) body.example = { body_text: [t.examples] }
     const r = await this.call<{ id?: string; status?: string }>('message_templates', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: [body] }),
+      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: buildTemplateComponents(t) }),
     })
     if (!r.id) throw new WhatsappError('A Meta não confirmou o cadastro do modelo.')
     return { id: r.id, status: r.status ?? 'PENDING' }
   }
+
+  /** Altera um modelo existente (aprovado, rejeitado ou pausado): volta para a análise da Meta. */
+  async update(id: string, t: NewMetaTemplate): Promise<void> {
+    await this.call<{ success?: boolean }>(`https://graph.facebook.com/${this.config.apiVersion}/${encodeURIComponent(id)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: t.category, components: buildTemplateComponents(t) }),
+    })
+  }
 }
 
 function toMetaTemplate(t: GraphTemplate): MetaTemplate {
-  const components = t.components ?? []
-  const header = components.find((c) => c.type === 'HEADER')
-  const buttons = components.find((c) => c.type === 'BUTTONS')?.buttons ?? []
   return {
     id: t.id ?? '',
     name: t.name ?? '',
     language: t.language ?? '',
     status: t.status ?? '',
     category: t.category ?? '',
-    body: components.find((c) => c.type === 'BODY')?.text ?? '',
-    headerFormat: header?.format ?? null,
-    needsExtraParams:
-      Boolean(header?.format === 'TEXT' && header.text && /\{\{\s*\d+\s*\}\}/.test(header.text)) ||
-      buttons.some((b) => b.type === 'URL' && /\{\{\s*\d+\s*\}\}/.test(b.url ?? '')),
+    ...readTemplateComponents(t.components),
     rejectedReason: t.rejected_reason && t.rejected_reason !== 'NONE' ? t.rejected_reason : null,
   }
 }

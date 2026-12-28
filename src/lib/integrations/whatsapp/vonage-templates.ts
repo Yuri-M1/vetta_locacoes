@@ -2,6 +2,7 @@ import 'server-only'
 import type { MetaTemplate, NewMetaTemplate } from './meta-templates'
 import { WhatsappError } from './types'
 import { vonageProblem, type VonageAuth } from './vonage-auth'
+import { buildTemplateComponents, readTemplateComponents } from './template-components'
 
 export type VonageTemplatesConfig = { auth: VonageAuth; wabaId: string; baseUrl?: string }
 
@@ -74,36 +75,35 @@ export class VonageTemplates {
     return (r.templates ?? []).map(toTemplate).find((t) => t.name === name && t.language === language) ?? null
   }
 
-  /** Envia um modelo novo (só corpo) para a análise da Meta, pela Vonage. */
+  /** Envia um modelo novo (corpo e, com o Pix, o botão de link) para a análise da Meta, pela Vonage. */
   async create(t: NewMetaTemplate): Promise<{ id: string; status: string }> {
-    const body: Component & { example?: { body_text: string[][] } } = { type: 'BODY', text: t.body }
-    if (t.examples.length) body.example = { body_text: [t.examples] }
     const r = await this.call<{ id?: string }>(this.base, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: [body] }),
+      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: buildTemplateComponents(t) }),
     })
     if (!r.id) throw new WhatsappError('A Vonage não confirmou o cadastro do modelo.')
     return { id: r.id, status: 'PENDING' }
   }
+
+  /** Altera um modelo existente (aprovado, rejeitado ou pausado): volta para a análise da Meta. */
+  async update(id: string, t: NewMetaTemplate): Promise<void> {
+    await this.call<unknown>(`${this.base}/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: t.name, language: t.language, category: t.category, components: buildTemplateComponents(t) }),
+    })
+  }
 }
 
 function toTemplate(t: VonageTemplate): MetaTemplate {
-  const components = t.components ?? []
-  const type = (c: Component) => (c.type ?? '').toUpperCase()
-  const header = components.find((c) => type(c) === 'HEADER')
-  const buttons = components.find((c) => type(c) === 'BUTTONS')?.buttons ?? []
   return {
     id: t.id ?? '',
     name: t.name ?? '',
     language: t.language ?? '',
     status: t.status ?? '',
     category: t.category ?? '',
-    body: components.find((c) => type(c) === 'BODY')?.text ?? '',
-    headerFormat: header?.format ?? null,
-    needsExtraParams:
-      Boolean(header?.format === 'TEXT' && header.text && /\{\{\s*\d+\s*\}\}/.test(header.text)) ||
-      buttons.some((b) => b.type === 'URL' && /\{\{\s*\d+\s*\}\}/.test(b.url ?? '')),
+    ...readTemplateComponents(t.components),
     rejectedReason: t.rejected_reason && t.rejected_reason !== 'NONE' ? t.rejected_reason : null,
   }
 }

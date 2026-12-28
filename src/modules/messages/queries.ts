@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import { normalizeSearch } from '@/lib/search'
 import type { Database } from '@/types/database'
 import { getMetaTemplates, type MetaTemplate } from '@/lib/integrations/whatsapp'
-import { asVariables } from './variables'
+import { asVariables, usesPixButton } from './variables'
 import { metaStatusInfo, metaTemplateProblem } from './meta-check'
 
 type Enums = Database['public']['Enums']
@@ -31,7 +31,9 @@ export type MetaTemplateState = { label: string; tone: ReturnType<typeof metaSta
  * Situação de cada modelo na Meta (chave = id do modelo no sistema). null quando não dá para conferir:
  * WHATSAPP_BUSINESS_ACCOUNT_ID ausente ou Meta fora do ar.
  */
-export async function getMetaTemplateStates(templates: Pick<TemplateOption, 'id' | 'meta_name' | 'language' | 'body'>[]): Promise<Map<string, MetaTemplateState> | null> {
+export async function getMetaTemplateStates(
+  templates: Pick<TemplateOption, 'id' | 'meta_name' | 'language' | 'body' | 'variables'>[],
+): Promise<Map<string, MetaTemplateState> | null> {
   const meta = getMetaTemplates()
   if (!meta || !templates.length) return null
   let remote: MetaTemplate[]
@@ -44,7 +46,7 @@ export async function getMetaTemplateStates(templates: Pick<TemplateOption, 'id'
   const states = new Map<string, MetaTemplateState>()
   for (const t of templates) {
     const found = remote.find((r) => r.name === t.meta_name && r.language === t.language) ?? null
-    const problem = found ? metaTemplateProblem(t.body, found) : null
+    const problem = found ? metaTemplateProblem(t.body, found, usesPixButton(t.variables)) : null
     if (problem) {
       states.set(t.id, { label: 'Diferente da Meta', tone: 'negative', usable: false, detail: problem })
       continue
@@ -170,3 +172,62 @@ export async function getDriverConversation(driverId: string) {
 }
 
 export type ConversationMessage = Awaited<ReturnType<typeof getDriverConversation>>['messages'][number]
+
+// ----------------------------------------------------------------------------- Cobrança automática
+
+export type OverdueAutomation = { template_id: string; hours_after: number; active: boolean; activated_at: string | null }
+
+export async function getOverdueAutomation(): Promise<OverdueAutomation | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('message_automations')
+    .select('template_id, hours_after, active, activated_at')
+    .eq('kind', 'parcela_vencida')
+    .maybeSingle()
+  return data
+}
+
+/** Situação para a tela: a locadora tem chave Pix e quais são as regras de multa e juros. */
+export async function getCollectionSettings() {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('company_settings')
+    .select('pix_key, late_fee_percent, monthly_interest_percent, grace_days')
+    .eq('id', 1)
+    .maybeSingle()
+  return {
+    hasPix: Boolean(data?.pix_key),
+    lateFee: data ? Number(data.late_fee_percent) : null,
+    interest: data ? Number(data.monthly_interest_percent) : null,
+    graceDays: data?.grace_days ?? 0,
+  }
+}
+
+export type AutomationMessage = {
+  id: string
+  status: MessageStatus
+  created_at: string
+  error: string | null
+  driver: string | null
+  installment: number | null
+  due_date: string | null
+}
+
+export async function listAutomationMessages(limit = 15): Promise<AutomationMessage[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('messages')
+    .select('id, status, created_at, error, driver:drivers(full_name), receivable:receivables(installment_number, due_date)')
+    .eq('automation', 'parcela_vencida')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  return (data ?? []).map((m) => ({
+    id: m.id,
+    status: m.status,
+    created_at: m.created_at,
+    error: m.error,
+    driver: m.driver?.full_name ?? null,
+    installment: m.receivable?.installment_number ?? null,
+    due_date: m.receivable?.due_date ?? null,
+  }))
+}
