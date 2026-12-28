@@ -45,6 +45,11 @@ export default async function OverdueAutomationPage() {
           gravados no seu contrato; os padrões ficam em <Link href="/configuracoes" className="underline">Configurações &gt; Empresa</Link>.
           {settings.graceDays > 0 && ' Dentro da carência, o valor atualizado é igual ao valor em aberto.'}
         </p>
+        <p className="mt-2 text-muted-foreground">
+          {settings.asaasConnected
+            ? 'Asaas conectado: o Pix de cada cobrança é gerado no Asaas com o valor atualizado, e o pagamento dá baixa automática na parcela.'
+            : <>Pix da chave cadastrada (baixa manual). Para Pix por parcela com baixa automática, conecte o <Link href="/configuracoes/asaas" className="underline">Asaas</Link>.</>}
+        </p>
       </section>
 
       <AutomationForm templates={templates} automation={automation} hasPix={settings.hasPix} />

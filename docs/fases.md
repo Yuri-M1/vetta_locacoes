@@ -1000,3 +1000,22 @@ Worker; `scripts/configurar-emails.mjs`; token pessoal do Supabase para `configu
 `src/app/pix/[id]/page.tsx`; `src/modules/messages/automation.ts`, `automation-form.tsx`, `copy-pix-button.tsx`.
 
 **Testes**: pgTAP 22 (41); unitários `cobranca-pix.test.ts` (9); E2E em `mensagens.spec.ts`.
+
+## Recebimentos pelo Asaas da locadora — 28/12/2026
+
+**Implementado**
+- Configurações > Recebimentos pelo Asaas (administrador): conectar com a chave da API (ambiente pelo
+  prefixo, conta e chave Pix conferidas, webhook cadastrado automaticamente), trocar a chave, desconectar,
+  dados bancários da empresa e últimas cobranças.
+- Lembrete e cobrança de parcela vencida com o campo Pix: cobrança Pix do Asaas por parcela, criada no
+  envio com o valor da mensagem; uma pendente por parcela, reaproveitada nos envios seguintes.
+- Baixa automática pelo webhook da locadora (`/integracoes/asaas/locadoras/{id}`), idempotente por evento;
+  multa e juros separados pelo valor pago; pagamento de parcela já quitada fica anotado, sem segundo lançamento.
+- Cancelamento no Asaas das cobranças de parcelas quitadas por outro meio, canceladas ou com saldo alterado.
+- Reserva: Pix estático da empresa se o Asaas falhar.
+
+**Arquivos**: migration `20270111000100_asaas_locadoras.sql`; `src/modules/asaas/*`;
+`src/app/(app)/configuracoes/asaas/page.tsx`; `src/app/integracoes/asaas/locadoras/[tenant]/route.ts`;
+`src/lib/integrations/asaas.ts`; `src/modules/messages/dispatcher.ts`.
+
+**Testes**: pgTAP 23 (46); unitários `asaas-locadoras.test.ts` (19); E2E em `configuracoes.spec.ts`.

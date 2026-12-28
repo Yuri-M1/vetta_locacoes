@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Building2, Car, ChevronRight, FileText, Tags, UserRound, Users } from 'lucide-react'
+import { Building2, Car, ChevronRight, FileText, Landmark, Tags, UserRound, Users } from 'lucide-react'
 import { requireProfile } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { PageHeader } from '@/components/layout/page-header'
@@ -17,6 +17,7 @@ export default async function SettingsPage() {
     ...(isAdmin
       ? [
           { href: '/configuracoes/empresa', icon: Building2, title: 'Dados da empresa', description: 'Locador (CNPJ ou CPF), endereço, Pix e padrões de cobrança.' },
+          { href: '/configuracoes/asaas', icon: Landmark, title: 'Recebimentos pelo Asaas', description: 'Pix por parcela e baixa automática dos pagamentos.' },
           { href: '/configuracoes/usuarios', icon: Users, title: 'Usuários e permissões', description: 'Acessos da equipe e papéis.' },
           { href: '/configuracoes/contratos', icon: FileText, title: 'Contratos e integrações', description: 'Modelos de contrato, WhatsApp e assinatura eletrônica gov.br.' },
         ]

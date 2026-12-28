@@ -58,6 +58,11 @@ export default async function PixPage({ params }: PageProps<'/pix/[id]'>) {
               <p className="rounded-lg bg-secondary/60 p-3 font-mono text-xs break-all select-all" data-testid="pix-code">{pix.code}</p>
             </div>
             <CopyPixButton code={pix.code} />
+            {pix.invoice_url && /^https:\/\/([a-z0-9-]+\.)*asaas\.com\//.test(pix.invoice_url) && (
+              <a href={pix.invoice_url} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-signal underline">
+                Ver a cobrança no Asaas (QR Code)
+              </a>
+            )}
             <ol className="ml-5 list-decimal text-sm text-muted-foreground">
               <li>Toque em “Copiar código Pix”.</li>
               <li>Abra o app do seu banco e escolha Pix &gt; Pix Copia e Cola.</li>

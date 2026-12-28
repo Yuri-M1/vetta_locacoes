@@ -1,6 +1,7 @@
 import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getWhatsappProvider, WhatsappError, type WhatsappProvider } from '@/lib/integrations/whatsapp'
+import { resolveAsaasPix } from '@/modules/asaas/service'
 import type { Json } from '@/types/database'
 
 export type QueueResult = { configured: boolean; claimed: number; sent: number; failed: number }
@@ -33,16 +34,20 @@ export async function processMessageQueue(opts: { limit?: number; dispatchId?: s
     console.error('[mensagens] messaging_claim', error)
     throw new Error('Não foi possível ler a fila de mensagens.')
   }
-  const queue = data ?? []
+  const queue: ((NonNullable<typeof data>)[number] & { failure?: string })[] = data ?? []
   const result: QueueResult = { configured: true, claimed: queue.length, sent: 0, failed: 0 }
+  // Locadoras com o Asaas conectado: Pix da cobrança da parcela no lugar do Pix estático.
+  await resolveAsaasPix(admin, queue as never)
 
   async function deliver(m: (typeof queue)[number]) {
     let providerId: string | null = null
-    let failure: string | null = null
-    try {
-      providerId = (await send(provider!, m)).messageId
-    } catch (e) {
-      failure = errorText(e)
+    let failure: string | null = m.failure ?? null
+    if (!failure) {
+      try {
+        providerId = (await send(provider!, m)).messageId
+      } catch (e) {
+        failure = errorText(e)
+      }
     }
     // messaging_result aceita p_provider_id nulo (falha); o tipo gerado não expressa isso.
     const { error: saveError } = await admin.rpc('messaging_result', {

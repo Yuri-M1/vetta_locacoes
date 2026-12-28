@@ -119,6 +119,13 @@ permitidos são restringidos no próprio bucket.
   públicas no proxy, mas sem segredo respondem 401/503. As funções `messaging_*` são executáveis só
   pela service role. A URL e o segredo do processador ficam no Supabase Vault, não em tabela.
 - Manual do teste: endereço de e-mail do responsável enviado ao Resend apenas para entregar o material prometido. O PDF fica no bucket privado `trial-materials`, inacessível a clientes anônimos/autenticados; a fila `private.trial_manual_deliveries` só é operada por RPCs da service role. Chave do Resend fica no Worker; logs não incluem destinatário nem resposta bruta do provedor. O registro é excluído junto à locadora.
+- Asaas da locadora: a chave da API é colada pelo administrador, conferida no Asaas e guardada no
+  Supabase Vault (só os 4 últimos caracteres aparecem na tela); `asaas_tenant_credentials` só executa com
+  a service role. O webhook de cada locadora exige o cabeçalho `asaas-access-token`, comparado em tempo
+  constante com o SHA-256 guardado (o token em si não é armazenado). Ao desconectar, as cobranças
+  pendentes são canceladas, o webhook é removido e a chave é apagada do Vault (também ao excluir a locadora).
+  Para gerar a cobrança, nome, CPF, e-mail e celular do motorista vão para a conta do Asaas **da própria
+  locadora** (controladora dos dados), com as notificações do Asaas desligadas.
 - Senhas: apenas no Supabase Auth (mín. 8 caracteres, maiúsculas, minúsculas e números).
 - Cabeçalhos de segurança em `next.config.ts` (HSTS, nosniff, frame DENY, Permissions-Policy).
 

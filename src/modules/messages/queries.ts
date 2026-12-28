@@ -187,16 +187,17 @@ export async function getOverdueAutomation(): Promise<OverdueAutomation | null> 
   return data
 }
 
-/** Situação para a tela: a locadora tem chave Pix e quais são as regras de multa e juros. */
+/** Situação para a tela: a locadora tem Pix (chave própria ou Asaas) e quais são as regras de multa e juros. */
 export async function getCollectionSettings() {
   const supabase = await createClient()
-  const { data } = await supabase
-    .from('company_settings')
-    .select('pix_key, late_fee_percent, monthly_interest_percent, grace_days')
-    .eq('id', 1)
-    .maybeSingle()
+  const [{ data }, { data: asaas }] = await Promise.all([
+    supabase.from('company_settings').select('pix_key, late_fee_percent, monthly_interest_percent, grace_days').eq('id', 1).maybeSingle(),
+    supabase.rpc('asaas_account_status'),
+  ])
+  const asaasConnected = Boolean(asaas?.[0]?.connected)
   return {
-    hasPix: Boolean(data?.pix_key),
+    hasPix: Boolean(data?.pix_key) || asaasConnected,
+    asaasConnected,
     lateFee: data ? Number(data.late_fee_percent) : null,
     interest: data ? Number(data.monthly_interest_percent) : null,
     graceDays: data?.grace_days ?? 0,

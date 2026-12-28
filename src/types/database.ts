@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_logs": {
+            "asaas_customers": {
+                  Row: {
+                    "created_at": string,"driver_id": string,"environment": string,"external_id": string,"id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"driver_id": string,"environment": string,"external_id": string,"id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"driver_id"?: string,"environment"?: string,"external_id"?: string,"id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "asaas_customers_driver_id_fkey"
+      columns: ["driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "asaas_customers_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_email": string | null,"actor_id": string | null,"changed_fields": (string)[] | null,"context": Json | null,"id": string,"new_data": Json | null,"occurred_at": string,"old_data": Json | null,"record_id": string | null,"table_name": string | null,"tenant_id": string | null
                   }
@@ -783,21 +809,33 @@ isOneToOne: false
                   ]
                 },"message_pix": {
                   Row: {
-                    "amount": number | null,"code": string,"company": string | null,"created_at": string,"due_date": string | null,"expires_at": string,"label": string | null,"message_id": string,"tenant_id": string,"updated_at": string
+                    "amount": number | null,"charge_due": string | null,"charge_id": string | null,"code": string | null,"company": string | null,"created_at": string,"due_date": string | null,"expires_at": string,"label": string | null,"message_id": string,"note": string | null,"provider": string,"receivable_id": string | null,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount"?: number | null,"code": string,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id": string,"tenant_id"?: string,"updated_at"?: string
+                    "amount"?: number | null,"charge_due"?: string | null,"charge_id"?: string | null,"code"?: string | null,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id": string,"note"?: string | null,"provider"?: string,"receivable_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number | null,"code"?: string,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "amount"?: number | null,"charge_due"?: string | null,"charge_id"?: string | null,"code"?: string | null,"company"?: string | null,"created_at"?: string,"due_date"?: string | null,"expires_at"?: string,"label"?: string | null,"message_id"?: string,"note"?: string | null,"provider"?: string,"receivable_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "message_pix_charge_id_fkey"
+      columns: ["charge_id"]
+isOneToOne: false
+      referencedRelation: "receivable_charges"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "message_pix_message_id_fkey"
       columns: ["message_id"]
 isOneToOne: true
       referencedRelation: "messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_pix_receivable_id_fkey"
+      columns: ["receivable_id"]
+isOneToOne: false
+      referencedRelation: "receivables"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "message_pix_tenant_id_fkey"
@@ -1145,6 +1183,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"receivable_charges": {
+                  Row: {
+                    "cancel_attempts": number,"cancel_error": string | null,"cancel_requested_at": string | null,"created_at": string,"driver_id": string | null,"due_date": string,"environment": string,"external_id": string | null,"id": string,"invoice_url": string | null,"note": string | null,"paid_amount": number | null,"paid_at": string | null,"payment_id": string | null,"pix_expires_at": string | null,"pix_payload": string | null,"provider": string,"receivable_id": string | null,"status": string,"tenant_id": string,"updated_at": string,"value": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_attempts"?: number,"cancel_error"?: string | null,"cancel_requested_at"?: string | null,"created_at"?: string,"driver_id"?: string | null,"due_date": string,"environment": string,"external_id"?: string | null,"id"?: string,"invoice_url"?: string | null,"note"?: string | null,"paid_amount"?: number | null,"paid_at"?: string | null,"payment_id"?: string | null,"pix_expires_at"?: string | null,"pix_payload"?: string | null,"provider"?: string,"receivable_id"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"value": number
+                  }
+                  Update: {
+                    "cancel_attempts"?: number,"cancel_error"?: string | null,"cancel_requested_at"?: string | null,"created_at"?: string,"driver_id"?: string | null,"due_date"?: string,"environment"?: string,"external_id"?: string | null,"id"?: string,"invoice_url"?: string | null,"note"?: string | null,"paid_amount"?: number | null,"paid_at"?: string | null,"payment_id"?: string | null,"pix_expires_at"?: string | null,"pix_payload"?: string | null,"provider"?: string,"receivable_id"?: string | null,"status"?: string,"tenant_id"?: string,"updated_at"?: string,"value"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "receivable_charges_driver_id_fkey"
+      columns: ["driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receivable_charges_payment_id_fkey"
+      columns: ["payment_id"]
+isOneToOne: false
+      referencedRelation: "payments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receivable_charges_receivable_id_fkey"
+      columns: ["receivable_id"]
+isOneToOne: false
+      referencedRelation: "receivables"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "receivable_charges_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"receivables": {
                   Row: {
                     "amount_paid": number,"balance_amount": number | null,"base_amount": number,"base_discount": number,"base_fee": number,"canceled_at": string | null,"canceled_reason": string | null,"created_at": string,"days": number,"description": string | null,"discount_amount": number | null,"driver_id": string,"due_date": string,"extra_discount": number,"fee_amount": number | null,"id": string,"installment_number": number,"kind": Database["public"]['Enums']["receivable_kind"],"original_amount": number | null,"paid_at": string | null,"period_days": number,"period_end": string | null,"period_start": string | null,"principal_amount": number | null,"rental_id": string,"status": Database["public"]['Enums']["receivable_status"],"surcharge_amount": number,"tenant_id": string,"updated_amount": number | null,"updated_at": string,"vehicle_id": string
@@ -1350,6 +1426,32 @@ isOneToOne: false
       columns: ["vehicle_id"]
 isOneToOne: false
       referencedRelation: "vehicles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"tenant_asaas_accounts": {
+                  Row: {
+                    "account_document": string | null,"account_name": string | null,"active": boolean,"api_key_secret": string | null,"connected_at": string | null,"connected_by": string | null,"created_at": string,"environment": string,"key_hint": string | null,"last_event_at": string | null,"pix_key_ok": boolean,"tenant_id": string,"updated_at": string,"wallet_id": string | null,"webhook_id": string | null,"webhook_token_hash": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_document"?: string | null,"account_name"?: string | null,"active"?: boolean,"api_key_secret"?: string | null,"connected_at"?: string | null,"connected_by"?: string | null,"created_at"?: string,"environment": string,"key_hint"?: string | null,"last_event_at"?: string | null,"pix_key_ok"?: boolean,"tenant_id"?: string,"updated_at"?: string,"wallet_id"?: string | null,"webhook_id"?: string | null,"webhook_token_hash"?: string | null
+                  }
+                  Update: {
+                    "account_document"?: string | null,"account_name"?: string | null,"active"?: boolean,"api_key_secret"?: string | null,"connected_at"?: string | null,"connected_by"?: string | null,"created_at"?: string,"environment"?: string,"key_hint"?: string | null,"last_event_at"?: string | null,"pix_key_ok"?: boolean,"tenant_id"?: string,"updated_at"?: string,"wallet_id"?: string | null,"webhook_id"?: string | null,"webhook_token_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_asaas_accounts_connected_by_fkey"
+      columns: ["connected_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_asaas_accounts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: true
+      referencedRelation: "tenants"
       referencedColumns: ["id"]
     }
                   ]
@@ -1647,6 +1749,25 @@ isOneToOne: false
 "am_platform_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"asaas_account_connect":
+{ Args: { "p_account_document": string,"p_account_name": string,"p_api_key": string,"p_environment": string,"p_pix_key_ok": boolean,"p_wallet_id": string,"p_webhook_id": string,"p_webhook_token_hash": string }; Returns: undefined
+                           },
+"asaas_account_disconnect":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"asaas_account_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "account_document": string,"account_name": string,"connected": boolean,"connected_at": string,"environment": string,"key_hint": string,"last_event_at": string,"pix_key_ok": boolean,"wallet_id": string
+            }[]
+                           },
+"asaas_charge_webhook":
+{ Args: { "p_event": string,"p_event_id": string,"p_payment": Json,"p_tenant": string }; Returns: string
+                           },
+"asaas_tenant_credentials":
+{ Args: { "p_tenant": string }; Returns: {
+              "active": boolean,"api_key": string,"environment": string,"webhook_token_hash": string
+            }[]
+                           },
 "brand_logo_path":
 { Args: { "p_tenant"?: string }; Returns: string
                            },
@@ -1762,6 +1883,12 @@ isOneToOne: false
               "body": string,"id": string,"kind": string,"language": string,"params": Json,"phone": string,"template_name": string,"url_param": string
             }[]
                            },
+"messaging_pix_fallback":
+{ Args: { "p_message": string,"p_note": string }; Returns: boolean
+                           },
+"messaging_pix_resolve":
+{ Args: { "p_charge": string,"p_message": string }; Returns: Json
+                           },
 "messaging_result":
 { Args: { "p_error"?: string,"p_id": string,"p_provider_id": string }; Returns: undefined
                            },
@@ -1782,7 +1909,7 @@ isOneToOne: false
                            },
 "pix_link":
 { Args: { "p_id": string }; Returns: {
-              "amount": number,"code": string,"company": string,"due_date": string,"label": string
+              "amount": number,"code": string,"company": string,"due_date": string,"invoice_url": string,"label": string
             }[]
                            },
 "platform_billing_charge_cancelled":

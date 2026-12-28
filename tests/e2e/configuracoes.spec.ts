@@ -81,4 +81,24 @@ test.describe('configurações', () => {
     await expect(me.getByRole('button', { name: 'Desativar' })).toHaveCount(0)
     await expect(me.getByRole('combobox')).toHaveCount(0)
   })
+
+  test('recebimentos pelo Asaas: não conectado, recusa chave fora do formato; só o administrador acessa', async ({ page }) => {
+    await login(page, USERS.admin)
+    await gotoReady(page, '/configuracoes')
+    await page.getByRole('link', { name: /Recebimentos pelo Asaas/ }).click()
+    await expect(page.getByRole('heading', { name: 'Recebimentos pelo Asaas' })).toBeVisible()
+    await expect(page.getByText('Não conectado')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Últimas cobranças no Asaas' })).toBeVisible()
+
+    const form = page.getByTestId('asaas-connect-form')
+    await form.getByLabel(/Chave da API do Asaas/).fill('chave-sem-prefixo')
+    await form.getByRole('button', { name: 'Conectar o Asaas' }).click()
+    await expect(form.getByText(/Cole a chave completa/)).toBeVisible()
+    await expect(page.getByText('Não conectado')).toBeVisible()
+
+    await page.context().clearCookies()
+    await login(page, USERS.gerente)
+    await page.goto('/configuracoes/asaas')
+    await expect(page).toHaveURL(/\/sem-permissao/)
+  })
 })

@@ -142,6 +142,33 @@ Passos: `npx supabase db push`; publicar a aplicação; cadastrar a chave Pix em
 em Mensagens > Modelos, salvar os modelos com o campo Pix (vão para aprovação com o botão); depois da
 aprovação, ligar a cobrança em Mensagens > Cobrança automática.
 
+### Recebimentos pelo Asaas da locadora (migration `20270111000100_asaas_locadoras.sql`)
+
+Cada locadora pode ligar a própria conta do Asaas em **Configurações > Recebimentos pelo Asaas**
+(só administrador). Com a conta ligada:
+
+- Os lembretes de mensalidade e as cobranças de parcela vencida com o campo **Pix copia e cola**
+  levam o Pix de uma **cobrança do Asaas só daquela parcela**, criada no momento do envio com o valor
+  da mensagem (lembrete: saldo da parcela, vencendo no dia do vencimento; parcela vencida: valor
+  atualizado com multa e juros, vencendo no dia do envio). Uma cobrança pendente por parcela: um novo
+  envio reaproveita a cobrança e só altera valor/vencimento no Asaas.
+- Quando o motorista paga, o Asaas chama `https://rodatrampo.com/integracoes/asaas/locadoras/{id da locadora}`
+  e o sistema lança o recebimento na parcela (baixa automática), separando multa e juros pelo valor pago.
+  Cada evento é processado uma vez só.
+- Parcela recebida por outro meio, cancelada, excluída ou com o saldo alterado tem a cobrança cancelada
+  no Asaas pelo processador da mensageria (até 5 tentativas; depois, o motivo aparece na tela).
+- Se o Asaas falhar no envio, a mensagem sai com o Pix estático da chave de Configurações > Empresa
+  (sem baixa automática). Sem chave na empresa, a mensagem falha com o motivo.
+- Estorno no Asaas não desfaz o recebimento sozinho: a cobrança fica "Estornada" e o financeiro
+  ajusta manualmente.
+- Nenhuma variável de ambiente nova: a chave de cada locadora fica no Supabase Vault e o token do
+  webhook só como SHA-256.
+
+Passos: `npx supabase db push`; publicar a aplicação. Para cada locadora: no Asaas, cadastrar uma chave
+Pix (Pix > Minhas chaves) e gerar a chave da API (Integrações > Chaves de API); no Rodatrampo, colar a
+chave em Configurações > Recebimentos pelo Asaas. O sistema confere a chave, mostra a conta e cadastra o
+webhook na conta da locadora. Os dados bancários continuam em Configurações > Empresa.
+
 ## 2. Hospedagem: Cloudflare Workers
 
 Publicado em **https://vetta-locacoes.yuri-yca.workers.dev** (endereço temporário `workers.dev`),

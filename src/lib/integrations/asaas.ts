@@ -31,6 +31,18 @@ export function asaasConfig(): AsaasConfig | null {
   return { apiKey, environment, baseUrl: environment === 'producao' ? ASAAS_PRODUCTION_URL : ASAAS_SANDBOX_URL }
 }
 
+/** Ambiente de uma chave pelo prefixo (chave da locadora: sem prefixo conhecido, vale o informado). */
+export function asaasEnvironmentOf(apiKey: string, fallback: AsaasEnvironment = 'producao'): AsaasEnvironment {
+  if (apiKey.startsWith('$aact_prod_')) return 'producao'
+  if (apiKey.startsWith('$aact_hmlg_')) return 'sandbox'
+  return fallback
+}
+
+/** Configuração para a chave de uma locadora (guardada no Vault, lida pelo servidor). */
+export function asaasConfigFor(apiKey: string, environment: AsaasEnvironment): AsaasConfig {
+  return { apiKey, environment, baseUrl: environment === 'producao' ? ASAAS_PRODUCTION_URL : ASAAS_SANDBOX_URL }
+}
+
 /** Token que o Asaas envia no cabeçalho asaas-access-token dos webhooks (32 a 255 caracteres). */
 export function asaasWebhookToken(): string | null {
   const token = env('ASAAS_WEBHOOK_TOKEN')
@@ -159,6 +171,73 @@ export class AsaasClient {
 
   async deletePayment(id: string): Promise<void> {
     await this.request<unknown>('DELETE', `/payments/${encodeURIComponent(id)}`)
+  }
+
+  // --------------------------------------------------------------- conta da locadora (Pix por parcela)
+
+  /** Dados da conta dona da chave (nome, CPF/CNPJ, carteira). Também serve para testar a chave. */
+  myAccount() {
+    return this.request<{ name?: string; cpfCnpj?: string; email?: string; walletId?: string }>('GET', '/myAccount')
+  }
+
+  /** Quantas chaves Pix ativas a conta tem (sem chave Pix o Asaas não gera QR Code). */
+  async activePixKeys(): Promise<number> {
+    const r = await this.request<List<{ status?: string }>>('GET', '/pix/addressKeys?status=ACTIVE&limit=10')
+    return (r?.data ?? []).filter((k) => !k.status || k.status === 'ACTIVE').length
+  }
+
+  createWebhook(body: { name: string; url: string; email?: string | null; authToken: string; events: string[] }) {
+    return this.request<{ id: string }>('POST', '/webhooks', {
+      name: body.name, url: body.url, enabled: true, interrupted: false, apiVersion: 3, authToken: body.authToken,
+      sendType: 'SEQUENTIALLY', events: body.events, ...(body.email ? { email: body.email } : {}),
+    })
+  }
+
+  async deleteWebhook(id: string): Promise<void> {
+    await this.request<unknown>('DELETE', `/webhooks/${encodeURIComponent(id)}`)
+  }
+
+  async findCustomerByDocument(cpfCnpj: string): Promise<{ id: string } | null> {
+    const r = await this.request<List<{ id: string; deleted?: boolean }>>('GET', `/customers?cpfCnpj=${encodeURIComponent(cpfCnpj)}&limit=10`)
+    return r?.data?.find((c) => !c.deleted) ?? null
+  }
+
+  /** Cliente sem notificações do Asaas: o aviso ao motorista é a mensagem de WhatsApp do sistema. */
+  createQuietCustomer(input: { name: string; cpfCnpj: string; email?: string | null; mobilePhone?: string | null; externalReference: string }) {
+    return this.request<{ id: string }>('POST', '/customers', {
+      name: input.name.slice(0, 100),
+      cpfCnpj: input.cpfCnpj,
+      ...(input.email ? { email: input.email } : {}),
+      ...(input.mobilePhone ? { mobilePhone: input.mobilePhone } : {}),
+      externalReference: input.externalReference,
+      notificationDisabled: true,
+    })
+  }
+
+  /** Cobrança só por Pix, com o valor exato pedido na mensagem (sem multa/juros do Asaas: a regra é do sistema). */
+  createPixPayment(input: { customer: string; value: number; dueDate: string; description: string; externalReference: string }) {
+    return this.request<AsaasPayment>('POST', '/payments', {
+      customer: input.customer,
+      billingType: 'PIX',
+      value: input.value,
+      dueDate: input.dueDate,
+      description: input.description.slice(0, 500),
+      externalReference: input.externalReference,
+    })
+  }
+
+  updatePayment(id: string, input: { value: number; dueDate: string }) {
+    return this.request<AsaasPayment>('POST', `/payments/${encodeURIComponent(id)}`, {
+      billingType: 'PIX', value: input.value, dueDate: input.dueDate,
+    })
+  }
+
+  getPayment(id: string) {
+    return this.request<AsaasPayment & { deleted?: boolean }>('GET', `/payments/${encodeURIComponent(id)}`)
+  }
+
+  pixQrCode(id: string) {
+    return this.request<{ payload?: string; expirationDate?: string | null; success?: boolean }>('GET', `/payments/${encodeURIComponent(id)}/pixQrCode`)
   }
 }
 
