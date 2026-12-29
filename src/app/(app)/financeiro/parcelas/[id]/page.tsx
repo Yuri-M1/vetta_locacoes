@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { FileText } from 'lucide-react'
+import { FileText, QrCode } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
 import { can } from '@/lib/auth/permissions'
 import { Card, CardContent } from '@/components/ui/card'
@@ -18,6 +18,8 @@ import { ADJUSTMENT_KINDS, PAYMENT_METHODS, RECEIVABLE_SITUATION } from '@/lib/l
 import { formatRentalNumber, receivableSituation } from '@/lib/rentals'
 import { getReceivable } from '@/modules/finance/queries'
 import { ReceivableActions, ReverseButton } from '@/modules/finance/receivable-actions'
+import { getAsaasStatus, getReceivablePix } from '@/modules/asaas/queries'
+import { ReceivablePixPanel } from '@/modules/asaas/receivable-pix'
 
 export const metadata: Metadata = { title: 'Parcela' }
 
@@ -35,6 +37,8 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
   const sit = receivableSituation(r.status, r.due_date, today)
   const surcharges = Number(r.surcharge_amount)
   const extraDiscount = Number(r.extra_discount)
+  const open = r.status === 'em_aberto' || r.status === 'parcialmente_pago'
+  const [asaas, asaasPix] = canManage && open ? await Promise.all([getAsaasStatus(), getReceivablePix(r.id)]) : [null, null]
 
   return (
     <>
@@ -95,6 +99,13 @@ export default async function ReceivablePage({ params }: PageProps<'/financeiro/
           ]} />
         </CardContent></Card>
       </div>
+
+      {asaas?.connected && (
+        <Card className="mt-4"><CardContent>
+          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-signal"><QrCode className="size-4" aria-hidden /> Pix do Asaas</h2>
+          <ReceivablePixPanel receivableId={r.id} initial={asaasPix} />
+        </CardContent></Card>
+      )}
 
       <section className="mt-6">
         <h2 className="mb-2 text-base font-semibold">Recebimentos</h2>

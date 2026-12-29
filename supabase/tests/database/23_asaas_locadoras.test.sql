@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
-select plan(46);
+select plan(52);
 
 insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
   ('00000000-0000-0000-0000-0000000023a1', 'admin23@teste.local',    '{"role":"admin","tenant_id":"00000000-0000-4000-a000-000000000001"}',    '{"full_name":"Admin Asaas"}'),
@@ -127,6 +127,23 @@ select is((select invoice_url from public.pix_link((select id from m1))), 'https
 reset role;
 
 -- -----------------------------------------------------------------------------
+-- Botão "Gerar Pix do Asaas" da parcela: valor e vencimento calculados no banco
+-- -----------------------------------------------------------------------------
+create temp table late1 as
+  select round(1000 + (l ->> 'fine')::numeric + (l ->> 'interest')::numeric, 2) as amount
+    from (select private.receivable_late_calc((select r1 from ids), private.today_br()) as l) x;
+grant select on late1 to authenticated;
+select ok(not has_function_privilege('anon', 'public.receivable_asaas_quote(uuid)', 'execute'), 'anônimo não calcula Pix de parcela');
+select pg_temp.login('00000000-0000-0000-0000-0000000023a2');
+select is((select amount::text || '|' || charge_due::text from public.receivable_asaas_quote((select r4 from ids))),
+  '1000.00|' || (private.today_br() + 7)::text, 'parcela a vencer: saldo, no vencimento da parcela');
+select is((select amount::text || '|' || charge_due::text from public.receivable_asaas_quote((select r1 from ids))),
+  (select amount::text from late1) || '|' || private.today_br()::text, 'parcela vencida: valor atualizado para hoje, vencendo hoje');
+select pg_temp.login('00000000-0000-0000-0000-0000000023a3');
+select throws_ok($$select * from public.receivable_asaas_quote((select r4 from ids))$$, '42501', null, 'operador não gera Pix da parcela');
+select pg_temp.logout();
+
+-- -----------------------------------------------------------------------------
 -- Webhook: baixa automática
 -- -----------------------------------------------------------------------------
 select pg_temp.as_service();
@@ -196,6 +213,9 @@ select is((select string_agg(status, ',' order by id) from public.receivable_cha
 -- Agendador chama o processador quando há cobrança a cancelar (sem Vault configurado nos testes: só não falha).
 select lives_ok('select private.messaging_tick()', 'agendador com cobranças a cancelar');
 select set_config('app.tenant_id', '00000000-0000-4000-a000-000000000001', false);
+select pg_temp.login('00000000-0000-0000-0000-0000000023a2');
+select throws_ok($$select * from public.receivable_asaas_quote((select r2 from ids))$$, 'P0001', 'A parcela não está em aberto.', 'parcela quitada não gera Pix');
+select pg_temp.logout();
 
 -- -----------------------------------------------------------------------------
 -- Isolamento entre locadoras
@@ -223,6 +243,10 @@ select lives_ok('select public.asaas_account_disconnect()', 'administrador desco
 select is((select connected::text || '|' || coalesce(key_hint, '-') from public.asaas_account_status()), 'false|-', 'desligado e sem a chave');
 select pg_temp.logout();
 select is((select count(*)::int from vault.secrets where name = 'asaas_api_key_00000000-0000-4000-a000-000000000001'), 0, 'chave apagada do Vault');
+select pg_temp.login('00000000-0000-0000-0000-0000000023a1');
+select throws_ok($$select * from public.receivable_asaas_quote((select r1 from ids))$$, 'P0001', 'Conecte o Asaas em Configurações > Recebimentos pelo Asaas.',
+  'sem o Asaas conectado, o botão avisa');
+select pg_temp.logout();
 update public.company_settings set pix_key_type = 'cnpj', pix_key = '41221432000100' where tenant_id = '00000000-0000-4000-a000-000000000001';
 create temp table m2 as
   select private.message_enqueue('00000000-0000-0000-0000-0000000023c1', '00000000-0000-0000-0000-0000000023d1', '{}', null, null, null, null) as id;

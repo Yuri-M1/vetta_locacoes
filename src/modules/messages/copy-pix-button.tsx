@@ -5,7 +5,7 @@ import { Check, Copy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /** Copia o Pix copia e cola; sem a API de área de transferência, cai no execCommand com uma caixa de texto temporária. */
-export function CopyPixButton({ code }: { code: string }) {
+export function CopyPixButton({ code, copiedHint = 'Agora cole no app do seu banco.' }: { code: string; copiedHint?: string }) {
   const [copied, setCopied] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -37,7 +37,7 @@ export function CopyPixButton({ code }: { code: string }) {
         {copied ? 'Código copiado' : 'Copiar código Pix'}
       </Button>
       <p role="status" aria-live="polite" className="text-center text-xs text-muted-foreground">
-        {copied ? 'Agora cole no app do seu banco.' : failed ? 'Não foi possível copiar: toque e segure o código acima para copiar.' : ''}
+        {copied ? copiedHint : failed ? 'Não foi possível copiar: toque e segure o código acima para copiar.' : ''}
       </p>
     </div>
   )

@@ -5,11 +5,16 @@ vi.mock('server-only', () => ({}))
 const rpc = vi.fn()
 const from = vi.fn()
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({ rpc, from }) }))
+const userRpc = vi.fn()
+vi.mock('@/lib/supabase/server', () => ({ createClient: async () => ({ rpc: userRpc }) }))
+vi.mock('@/lib/auth/session', () => ({ requirePermission: vi.fn(async () => ({ id: 'u1', role: 'gerente', email: 'g@teste.local' })) }))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 import { AsaasClient, asaasConfigFor, asaasEnvironmentOf, ASAAS_PRODUCTION_URL, ASAAS_SANDBOX_URL } from '@/lib/integrations/asaas'
 import { asaasMobile, resolveAsaasPix, tenantWebhookPath, TENANT_WEBHOOK_EVENTS } from '@/modules/asaas/service'
 import { asaasConnectSchema } from '@/schemas/asaas'
 import { POST as tenantWebhookPOST } from '@/app/integracoes/asaas/locadoras/[tenant]/route'
+import { generateReceivablePixAction } from '@/modules/asaas/actions'
 
 const TENANT = '00000000-0000-4000-a000-000000000001'
 const config = asaasConfigFor('$aact_hmlg_abc', 'sandbox')
@@ -38,6 +43,7 @@ function chain(result: { data: unknown; error: unknown }) {
 afterEach(() => {
   rpc.mockReset()
   from.mockReset()
+  userRpc.mockReset()
 })
 
 describe('Asaas da locadora: chave e ambiente', () => {
@@ -171,5 +177,39 @@ describe('Asaas da locadora: Pix na mensagem', () => {
   it('mensagens sem Pix do Asaas não consultam nada', async () => {
     await resolveAsaasPix({ rpc, from } as never, [])
     expect(from).not.toHaveBeenCalled()
+  })
+})
+
+describe('Asaas da locadora: botão "Gerar Pix do Asaas" da parcela', () => {
+  const RECEIVABLE = '00000000-0000-4000-a000-0000000000f1'
+  const quote = { tenant_id: TENANT, amount: 1102.33, charge_due: '2099-01-10' }
+  const active = { data: [{ active: true, api_key: '$aact_hmlg_abc', environment: 'sandbox' }], error: null }
+
+  it('parcela inválida é recusada sem consultar nada', async () => {
+    expect(await generateReceivablePixAction('x')).toEqual({ ok: false, error: 'Parcela inválida.' })
+    expect(userRpc).not.toHaveBeenCalled()
+  })
+  it('o valor vem do banco, com a permissão do usuário; recusa do banco aparece na tela', async () => {
+    userRpc.mockResolvedValueOnce({ data: null, error: { code: 'P0001', message: 'A parcela não está em aberto.' } })
+    expect(await generateReceivablePixAction(RECEIVABLE)).toEqual({ ok: false, error: 'A parcela não está em aberto.' })
+    expect(userRpc).toHaveBeenCalledWith('receivable_asaas_quote', { p_receivable: RECEIVABLE })
+  })
+  it('integração desligada no servidor: avisa para conectar', async () => {
+    userRpc.mockResolvedValueOnce({ data: [quote], error: null })
+    rpc.mockResolvedValueOnce({ data: [], error: null })
+    const r = await generateReceivablePixAction(RECEIVABLE)
+    expect(r).toMatchObject({ ok: false, error: expect.stringContaining('Conecte o Asaas') })
+  })
+  it('cobrança pendente com o mesmo valor: devolve o Pix dela sem chamar o Asaas', async () => {
+    userRpc.mockResolvedValueOnce({ data: [quote], error: null })
+    rpc.mockResolvedValueOnce(active)
+    from
+      .mockReturnValueOnce(chain({ data: { id: 'c1', environment: 'sandbox', external_id: 'pay_1', value: 1102.33, due_date: '2099-01-10', pix_payload: '000201abc', pix_expires_at: null }, error: null }))
+      .mockReturnValueOnce(chain({ data: { value: 1102.33, due_date: '2099-01-10', invoice_url: 'https://sandbox.asaas.com/i/pay1', pix_expires_at: null }, error: null }))
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const r = await generateReceivablePixAction(RECEIVABLE)
+    expect(r).toMatchObject({ ok: true, data: { payload: '000201abc', value: 1102.33, dueDate: '2099-01-10', invoiceUrl: 'https://sandbox.asaas.com/i/pay1' } })
+    expect(fetchSpy).not.toHaveBeenCalled()
+    fetchSpy.mockRestore()
   })
 })

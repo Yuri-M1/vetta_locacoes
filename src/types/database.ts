@@ -1997,6 +1997,11 @@ isOneToOne: false
 "receivable_adjust":
 { Args: { "p_amount": number,"p_date"?: string,"p_kind": Database["public"]['Enums']["adjustment_kind"],"p_reason": string,"p_receivable": string }; Returns: string
                            },
+"receivable_asaas_quote":
+{ Args: { "p_receivable": string }; Returns: {
+              "amount": number,"charge_due": string,"tenant_id": string
+            }[]
+                           },
 "receivable_delete":
 { Args: { "p_id": string,"p_reason": string }; Returns: string
                            },

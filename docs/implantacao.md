@@ -157,6 +157,11 @@ Cada locadora pode ligar a própria conta do Asaas em **Configurações > Recebi
   Cada evento é processado uma vez só.
 - Parcela recebida por outro meio, cancelada, excluída ou com o saldo alterado tem a cobrança cancelada
   no Asaas pelo processador da mensageria (até 5 tentativas; depois, o motivo aparece na tela).
+- **Financeiro > Parcela > Gerar Pix do Asaas** (administrador/gerente, parcela em aberto): cria ou
+  atualiza na hora a cobrança da parcela (saldo + multa e juros calculados para hoje; vence no vencimento
+  da parcela ou hoje, se já venceu) e mostra o Pix copia e cola para enviar ao motorista por fora. É a
+  mesma cobrança usada pelas mensagens, com a mesma baixa automática (migration
+  `20270112000100_asaas_pix_parcela.sql`).
 - Se o Asaas falhar no envio, a mensagem sai com o Pix estático da chave de Configurações > Empresa
   (sem baixa automática). Sem chave na empresa, a mensagem falha com o motivo.
 - Estorno no Asaas não desfaz o recebimento sozinho: a cobrança fica "Estornada" e o financeiro
@@ -164,7 +169,7 @@ Cada locadora pode ligar a própria conta do Asaas em **Configurações > Recebi
 - Nenhuma variável de ambiente nova: a chave de cada locadora fica no Supabase Vault e o token do
   webhook só como SHA-256.
 
-Passos: `npx supabase db push`; publicar a aplicação. Para cada locadora: no Asaas, cadastrar uma chave
+Passos: `npx supabase db push` (as duas migrations); publicar a aplicação. Para cada locadora: no Asaas, cadastrar uma chave
 Pix (Pix > Minhas chaves) e gerar a chave da API (Integrações > Chaves de API); no Rodatrampo, colar a
 chave em Configurações > Recebimentos pelo Asaas. O sistema confere a chave, mostra a conta e cadastra o
 webhook na conta da locadora. Os dados bancários continuam em Configurações > Empresa.

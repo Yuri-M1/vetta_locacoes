@@ -9,7 +9,9 @@ import { dbError, validationError, type ActionResult } from '@/lib/actions'
 import { AsaasClient, AsaasError, asaasConfigFor, asaasEnvironmentOf, type AsaasEnvironment } from '@/lib/integrations/asaas'
 import { pixLinkBase } from '@/lib/integrations/whatsapp/template-components'
 import { asaasConnectSchema } from '@/schemas/asaas'
-import { TENANT_WEBHOOK_EVENTS, tenantAsaas, tenantWebhookPath } from './service'
+import { z } from 'zod'
+import { ensureReceivableCharge, TENANT_WEBHOOK_EVENTS, tenantAsaas, tenantWebhookPath } from './service'
+import type { ReceivablePix } from './queries'
 
 function refresh() {
   revalidatePath('/configuracoes/asaas')
@@ -129,4 +131,46 @@ export async function disconnectAsaasAction(): Promise<ActionResult> {
   if (error) return dbError(error, 'Não foi possível desconectar o Asaas.')
   refresh()
   return { ok: true, message: 'Asaas desconectado. As próximas mensagens usam o Pix da chave cadastrada em Dados da empresa.' }
+}
+
+/**
+ * Botão "Gerar Pix do Asaas" da parcela: cria (ou atualiza) a cobrança Pix da parcela no Asaas da
+ * locadora com o valor calculado pelo banco para hoje, e devolve o copia e cola para enviar por fora.
+ */
+export async function generateReceivablePixAction(receivableId: string): Promise<ActionResult<ReceivablePix>> {
+  await requirePermission('finance.manage')
+  if (!z.uuid().safeParse(receivableId).success) return { ok: false, error: 'Parcela inválida.' }
+  const supabase = await createClient()
+  const { data: quotes, error } = await supabase.rpc('receivable_asaas_quote', { p_receivable: receivableId })
+  if (error) return dbError(error, 'Não foi possível calcular o valor da cobrança.')
+  const quote = quotes?.[0]
+  if (!quote) return { ok: false, error: 'Parcela não encontrada.' }
+
+  const admin = createAdminClient()
+  const asaas = await tenantAsaas(admin, quote.tenant_id)
+  if (!asaas) return { ok: false, error: 'Conecte o Asaas em Configurações > Recebimentos pelo Asaas.' }
+  try {
+    const charge = await ensureReceivableCharge(admin, quote.tenant_id, asaas, {
+      receivableId, value: Number(quote.amount), dueDate: quote.charge_due,
+    })
+    const { data: row } = await admin.from('receivable_charges')
+      .select('value, due_date, invoice_url, pix_expires_at').eq('id', charge.id).single()
+    revalidatePath(`/financeiro/parcelas/${receivableId}`)
+    revalidatePath('/configuracoes/asaas')
+    return {
+      ok: true,
+      message: 'Pix do Asaas pronto para enviar ao motorista.',
+      data: {
+        payload: charge.payload,
+        value: Number(row?.value ?? quote.amount),
+        dueDate: row?.due_date ?? quote.charge_due,
+        invoiceUrl: row?.invoice_url ?? null,
+        expiresAt: row?.pix_expires_at ?? null,
+      },
+    }
+  } catch (e) {
+    console.error('[asaas-locadora] pix da parcela', e instanceof Error ? e.message : e)
+    if (e instanceof AsaasError) return { ok: false, error: asaasMessage(e) }
+    return { ok: false, error: e instanceof Error ? e.message : 'Não foi possível gerar o Pix no Asaas.' }
+  }
 }

@@ -1013,9 +1013,12 @@ Worker; `scripts/configurar-emails.mjs`; token pessoal do Supabase para `configu
   multa e juros separados pelo valor pago; pagamento de parcela já quitada fica anotado, sem segundo lançamento.
 - Cancelamento no Asaas das cobranças de parcelas quitadas por outro meio, canceladas ou com saldo alterado.
 - Reserva: Pix estático da empresa se o Asaas falhar.
+- Botão "Gerar Pix do Asaas" na parcela (Financeiro > Parcela): cria/atualiza a cobrança com o valor
+  calculado no banco (`receivable_asaas_quote`, migration `20270112000100_asaas_pix_parcela.sql`) e mostra o
+  copia e cola com botão de copiar e o link da cobrança no Asaas.
 
 **Arquivos**: migration `20270111000100_asaas_locadoras.sql`; `src/modules/asaas/*`;
 `src/app/(app)/configuracoes/asaas/page.tsx`; `src/app/integracoes/asaas/locadoras/[tenant]/route.ts`;
 `src/lib/integrations/asaas.ts`; `src/modules/messages/dispatcher.ts`.
 
-**Testes**: pgTAP 23 (46); unitários `asaas-locadoras.test.ts` (19); E2E em `configuracoes.spec.ts`.
+**Testes**: pgTAP 23 (52); unitários `asaas-locadoras.test.ts` (23); E2E em `configuracoes.spec.ts`.

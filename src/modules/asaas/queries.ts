@@ -73,3 +73,19 @@ export async function getBankData() {
     .maybeSingle()
   return data
 }
+
+/** Pix do Asaas gerado para a parcela (cobrança pendente), mostrado na tela da parcela. */
+export type ReceivablePix = { value: number; dueDate: string; payload: string; invoiceUrl: string | null; expiresAt: string | null }
+
+export async function getReceivablePix(receivableId: string): Promise<ReceivablePix | null> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('receivable_charges')
+    .select('value, due_date, pix_payload, invoice_url, pix_expires_at')
+    .eq('receivable_id', receivableId)
+    .eq('status', 'pendente')
+    .is('cancel_requested_at', null)
+    .maybeSingle()
+  if (!data?.pix_payload) return null
+  return { value: Number(data.value), dueDate: data.due_date, payload: data.pix_payload, invoiceUrl: data.invoice_url, expiresAt: data.pix_expires_at }
+}
