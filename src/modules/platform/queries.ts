@@ -1,5 +1,7 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import type { Database } from '@/types/database'
 import { requirePlatformAdmin, type SubscriptionState } from '@/lib/auth/session'
 import type { Charge } from '@/modules/billing/service'
 
@@ -134,4 +136,38 @@ export async function getPlatformSettings(): Promise<PlatformSettings> {
   const { data, error } = await supabase.rpc('platform_settings_get')
   if (error || !data) throw new Error('Não foi possível carregar as configurações.')
   return data as PlatformSettings
+}
+
+export type PlatformListingPost = Database['public']['Functions']['platform_listing_posts']['Returns'][number] & {
+  image_url: string | null
+}
+
+export const LISTING_QUEUES = [
+  { value: 'pendente', label: 'Para aprovar' },
+  { value: 'publicada', label: 'Publicados' },
+  { value: 'recusada', label: 'Recusados e cancelados' },
+] as const
+export type ListingQueue = (typeof LISTING_QUEUES)[number]['value']
+
+/** Pedidos de publicação no Instagram @rodatrampo, com a arte por URL assinada (service role). */
+export async function getPlatformListingPosts(queue: ListingQueue): Promise<PlatformListingPost[]> {
+  // A página renderiza em paralelo ao layout: o guard precisa estar aqui também.
+  await requirePlatformAdmin()
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('platform_listing_posts', { p_status: queue, p_limit: 60 })
+  if (error) throw new Error('Não foi possível carregar os anúncios.')
+  const rows = data ?? []
+  const urls = new Map<string, string>()
+  if (rows.length) {
+    const { data: signed } = await createAdminClient().storage.from('vehicles').createSignedUrls(rows.map((r) => r.image_path), 1800)
+    for (const s of signed ?? []) if (s.path && s.signedUrl) urls.set(s.path, s.signedUrl)
+  }
+  return rows.map((r) => ({ ...r, image_url: urls.get(r.image_path) ?? null }))
+}
+
+export async function getPlatformListingPendingCount(): Promise<number> {
+  await requirePlatformAdmin()
+  const supabase = await createClient()
+  const { data } = await supabase.rpc('platform_listing_pending_count')
+  return data ?? 0
 }

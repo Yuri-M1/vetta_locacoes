@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   'drivers.manage': ['admin', 'gerente', 'operador'],
   'vehicles.manage': ['admin', 'gerente', 'operador'],
   'vehicles.types': ['admin', 'gerente'],
+  'vehicles.listing': ['admin', 'gerente'],
   'rentals.manage': ['admin', 'gerente', 'operador'],
   'rentals.amend': ['admin', 'gerente'],
   'rentals.concurrent': ['admin'],

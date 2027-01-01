@@ -1022,3 +1022,42 @@ Worker; `scripts/configurar-emails.mjs`; token pessoal do Supabase para `configu
 `src/lib/integrations/asaas.ts`; `src/modules/messages/dispatcher.ts`.
 
 **Testes**: pgTAP 23 (52); unitários `asaas-locadoras.test.ts` (23); E2E em `configuracoes.spec.ts`.
+
+## Anúncio do veículo e Instagram @rodatrampo — 01/01/2027
+
+Pedido: no cadastro do veículo, colocar o veículo para locação com valor semanal, caução, em quantas
+parcelas o caução pode ser dividido e quem paga manutenção e seguro (motorista, locador ou divididos);
+gerar a imagem de divulgação (modelo de referência enviado, com o ano do veículo) e postar no Instagram
+@rodatrampo. Decisões do usuário: **modelo fixo sem IA**, **aprovação no painel /admin** antes de publicar
+e **imagem no feed** (o Reels só aceita vídeo).
+
+**Implementado**
+- Aba **Anúncio** no veículo (não aparece para vendido): valor semanal, caução (vazio = sem caução),
+  caução dividido em até 1–24 parcelas, manutenção e seguro pagos pelo locador, motorista ou divididos
+  (separados), observações para a legenda e "veículo anunciado" (pausa sem apagar). Administrador e
+  gerente editam; operador vê e baixa a arte.
+- Arte 1080 × 1350 (4:5, feed) desenhada no navegador com a foto real do veículo (escolha entre as fotos
+  cadastradas, zoom e enquadramento), logotipo ou nome da locadora, marca + modelo, selo com o ano
+  (fabricação/modelo), subtítulo por tipo de veículo, quadro com caução (e parcelamento), semana e
+  manutenção/seguro, e botão "Fale com a {locadora}". Prévia ao vivo enquanto digita; botão **Baixar
+  imagem** (JPEG).
+- **Publicar no @rodatrampo**: envia a arte ao Storage e cria o pedido com a legenda montada pelo
+  servidor (valores, ano, manutenção/seguro, observações, WhatsApp da locadora e hashtags) e uma
+  fotografia dos valores. Só veículo disponível, com anúncio salvo e ativo; um pedido em análise por
+  veículo; a locadora pode cancelar enquanto pendente e vê o status, o motivo da recusa e o link da
+  publicação.
+- Painel da plataforma **/admin/anuncios** (selo com a quantidade no menu): filas "Para aprovar",
+  "Publicados" e "Recusados e cancelados"; legenda editável; **Aprovar e publicar** (Graph API:
+  contêiner → aguarda → publica → link) ou **Recusar** com motivo. Veículo que deixou de estar disponível
+  não é publicado. Falha fica registrada e pode ser aprovada de novo.
+- Parcela do caução calculada no banco (coluna gerada `deposit_installment_amount`).
+
+**Arquivos**: migration `20270113000100_anuncios_veiculos.sql`; `src/modules/listings/*` (format, ad-render,
+form-values, queries, actions, listing-panel, listing-posts, listing-tab); `src/schemas/listings.ts`;
+`src/lib/integrations/instagram.ts`; `src/modules/platform/listings.ts`; `src/app/admin/anuncios/page.tsx`;
+`src/components/platform/listing-review-card.tsx`; aba em `src/app/(app)/veiculos/[id]/page.tsx`.
+
+**Testes**: pgTAP 24 (35); unitários `anuncios.test.ts` (18); E2E `anuncios.spec.ts`.
+
+**Pendências**: configurar a conta do Instagram (docs/implantacao.md, "Instagram @rodatrampo") e subir
+`INSTAGRAM_ACCESS_TOKEN`/`INSTAGRAM_USER_ID` ao Worker.

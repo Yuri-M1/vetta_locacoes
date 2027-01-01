@@ -90,6 +90,14 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   por anônimos). A cobrança automática só é configurada por administrador/gerente, não usa texto livre
   e não reenvia a cobrança de parcela já quitada.
 
+- Anúncios (Instagram @rodatrampo): condições do anúncio lidas pela equipe ativa e gravadas só por
+  administrador e gerente (RLS; sem DELETE, o anúncio é pausado). Pedidos de publicação só pelas RPCs
+  `listing_post_request`/`listing_post_cancel` (admin/gerente) e `platform_listing_*` (administração da
+  plataforma, registradas em `platform_log`). A arte e a legenda levam só dados do veículo e da locadora
+  (nome, logotipo e WhatsApp comercial), nunca do motorista. A foto vai a público: a tela orienta a usar
+  foto sem pessoas e com a placa fora do quadro, e a plataforma revisa antes de publicar. O token do
+  Instagram é segredo do Worker; a arte fica no bucket privado e o Instagram a baixa por URL assinada de 1 h.
+
 ## Storage
 
 | Bucket | Público | Leitura | Envio | Alteração/remoção |

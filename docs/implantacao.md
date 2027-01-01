@@ -345,6 +345,37 @@ A busca do valor FIPE usa a API pública `fipe.parallelum.com.br`, sem configura
 dia por IP). Se o limite for atingido, crie um token gratuito no site e informe `FIPE_API_TOKEN` no
 `.env.nuvem` antes de publicar. Sem a API, o valor FIPE é digitado à mão.
 
+### Instagram @rodatrampo (anúncios de veículos — migration `20270113000100_anuncios_veiculos.sql`)
+
+As locadoras montam a arte do veículo na aba **Anúncio** e pedem a publicação; a administração da
+plataforma aprova em **/admin/anuncios** e o servidor publica a imagem no **feed** do @rodatrampo pela
+Graph API (Content Publishing). Sem as variáveis abaixo, a fila funciona, mas o botão "Aprovar e publicar"
+fica desabilitado: nada é publicado nem simulado.
+
+1. No app do Instagram, transforme o @rodatrampo em **conta profissional** (Empresa ou Criador de
+   conteúdo) e vincule-a a uma **Página do Facebook** do mesmo portfólio empresarial do app da Meta
+   (o mesmo app da mensageria serve).
+2. Em developers.facebook.com, no app: adicione o produto **Instagram** (API do Instagram com login do
+   Facebook) e as permissões `instagram_basic`, `instagram_content_publish`, `pages_show_list` e
+   `pages_read_engagement`. O app precisa estar no modo **Ao vivo**. Se a Meta exigir acesso avançado para
+   `instagram_content_publish`, envie o app para análise (App Review) explicando que ele publica só no
+   perfil da própria empresa.
+3. Em business.facebook.com > Usuários do sistema: atribua ao usuário do sistema a Página e a conta do
+   Instagram e gere um **token permanente** com as permissões acima.
+4. Descubra o id da conta do Instagram (não é o @):
+   `GET https://graph.facebook.com/v23.0/me/accounts?fields=name,instagram_business_account{id,username}`
+   com o token; use o `instagram_business_account.id`.
+5. No `.env.nuvem`: `INSTAGRAM_ACCESS_TOKEN` e `INSTAGRAM_USER_ID` (opcionais: `INSTAGRAM_API_VERSION`,
+   padrão `v23.0`; `INSTAGRAM_GRAPH_HOST=graph.instagram.com` só se usar token do "login do Instagram",
+   que expira em 60 dias). Suba os segredos ao Worker e publique. O /admin/anuncios passa a mostrar
+   "Instagram conectado".
+
+Como funciona a publicação: a arte (JPEG 1080 × 1350) fica no bucket privado `vehicles`, em
+`{veículo}/anuncios/`; ao aprovar, o servidor gera uma URL assinada de 1 hora só para o Instagram baixar a
+imagem. Limite da Meta: cerca de 100 publicações pela API a cada 24 horas por conta. Se a publicação
+falhar, o pedido fica como "Falha ao publicar" com o motivo e pode ser aprovado de novo; um pedido parado
+em "Publicando" por mais de 10 minutos também pode ser reenviado — confira antes no perfil se ele não saiu.
+
 ## 4. Verificação pós-implantação
 
 - Login, recuperação de senha (e-mail chega e o link funciona) e logout.

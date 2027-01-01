@@ -4,12 +4,14 @@ import { requirePlatformAdmin } from '@/lib/auth/session'
 import { Logo } from '@/components/common/logo'
 import { UserMenu } from '@/components/layout/user-menu'
 import { AdminNav } from '@/components/platform/admin-nav'
+import { getPlatformListingPendingCount } from '@/modules/platform/queries'
 
 export const metadata: Metadata = { title: { default: 'Plataforma', template: '%s · Plataforma Rodatrampo' } }
 
 /** Painel da plataforma: só administradores do Rodatrampo (platform_admins). */
 export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
   const profile = await requirePlatformAdmin()
+  const pendingListings = await getPlatformListingPendingCount()
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-30 border-b border-border bg-asphalt/90 pt-safe backdrop-blur supports-[backdrop-filter]:bg-asphalt/75">
@@ -20,7 +22,7 @@ export default async function AdminLayout({ children }: LayoutProps<'/admin'>) {
           </Link>
           <UserMenu name={profile.full_name} email={profile.email} roleLabel="Administração da plataforma" />
         </div>
-        <AdminNav />
+        <AdminNav pendingListings={pendingListings} />
       </header>
       <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-12 lg:px-8 lg:pt-8">{children}</main>
     </div>

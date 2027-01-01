@@ -76,6 +76,13 @@ locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta
   `src/modules/emails/templates.ts` e enviados pela API do Resend com chave de idempotência. O pg_cron
   `rodatrampo-emails` chama `/integracoes/emails/processar` de hora em hora; boas-vindas e pagamento
   saem na hora (`after()`). Sem `RESEND_API_KEY`, nada é enviado nem simulado.
+- **Anúncios no Instagram @rodatrampo**: cada veículo tem um anúncio (`vehicle_listings`: semana, caução e
+  parcelas, quem paga manutenção e seguro). A arte é desenhada no navegador (canvas, modelo fixo, sem IA) e
+  enviada ao bucket `vehicles` em `{veículo}/anuncios/`; `listing_post_request` cria o pedido com a
+  fotografia dos valores. A plataforma aprova em `/admin/anuncios` (`platform_listing_post_claim` reserva o
+  pedido e confere que o veículo segue disponível) e o servidor publica no feed pela Graph API
+  (`src/lib/integrations/instagram.ts`) com uma URL assinada de 1 h; o resultado volta por
+  `platform_listing_post_result`. Um pedido em andamento por anúncio (índice único parcial).
 - Rotinas do sistema (mensageria, despesas recorrentes) percorrem as locadoras com o GUC de cada
   uma; locadora sem acesso não recebe envios.
 
@@ -194,6 +201,9 @@ scripts/               criação de admin, usuários demo, geração da marca, c
 | Logotipo SVG convertido para PNG no navegador antes do envio | Gmail e Outlook não exibem SVG em e-mail |
 | Dois tipos de contrato (`contract_kind`: locação, locação + compra), cada um com seu modelo vigente; tipo escolhido na locação e confirmado ao gerar | Operações diferentes (devolução × transferência do veículo) precisam de textos diferentes; a versão gerada guarda o tipo, e o banco recusa modelo de outro tipo |
 | Multi-locadora com isolamento por RLS RESTRICTIVE e funções definer de dono `rt_definer` | A barreira continua no banco, inclusive para funções `security definer` antigas, sem reescrever cada uma |
+| Arte do anúncio desenhada no navegador (canvas) com modelo fixo, não por IA nem no servidor | Valores sempre exatos (IA erra números), sem custo por imagem e sem gastar CPU do Worker; a plataforma revisa a imagem antes de publicar |
+| Publicação no Instagram só depois da aprovação da plataforma, no feed (imagem 1080 × 1350 JPEG) | O @rodatrampo é a marca da plataforma: nada vai a público sem revisão. O Reels só aceita vídeo |
+| Legenda montada no servidor a partir do banco (`vehicle_listing_ad`) e fotografia dos valores no pedido | O que a plataforma aprova corresponde ao que estava gravado no pedido, mesmo que a locadora mude o anúncio depois |
 | Pagamentos das locadoras pelo Asaas (cobrança avulsa por período) ou registrados manualmente no painel | Valor variável por veículo calculado no banco; o webhook libera o acesso; o vencimento continua do fim do período anterior se pago dentro da carência |
 | Pix copia e cola estático (BR Code) montado no PostgreSQL (`private.pix_brcode`, CRC16 no banco) com a chave da locadora | Sem PSP nem Pix dinâmico: o código sai com valor e referência da parcela; a baixa continua manual no financeiro |
 | Botão "Copiar código Pix" = botão de link do modelo (`/pix/{{1}}`, {{1}} = id da mensagem) e página pública que lê `message_pix` por `pix_link` | O WhatsApp não tem botão de copiar com valor variável em todos os provedores; o link funciona na Meta e na Vonage e não expõe dado do motorista |

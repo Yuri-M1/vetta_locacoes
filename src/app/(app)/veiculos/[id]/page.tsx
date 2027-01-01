@@ -39,6 +39,8 @@ import { getFinancePeriods, getFinanceSummary, getVehiclePayback, listRecurrence
 import { VehiclePaybackCard } from '@/components/finance/vehicle-payback'
 import { getMaintenanceAlerts, listMaintenance, listPlannedMaintenance } from '@/modules/maintenance/records-queries'
 import { CalendarPlus, Plus, Repeat } from 'lucide-react'
+import { Suspense } from 'react'
+import { ListingTab } from '@/modules/listings/listing-tab'
 
 export const metadata: Metadata = { title: 'Veículo' }
 
@@ -206,6 +208,11 @@ export default async function VehiclePage({ params, searchParams }: PageProps<'/
               />
             ),
           },
+          ...(v.status !== 'vendido' ? [{ value: 'anuncio', label: 'Anúncio', content: (
+            <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando o anúncio…</p>}>
+              <ListingTab vehicleId={v.id} canEdit={can(profile.role, 'vehicles.listing')} />
+            </Suspense>
+          ) }] : []),
           { value: 'locacoes', label: 'Locações', content: (
             <RentalsTab
               rentals={rentals}

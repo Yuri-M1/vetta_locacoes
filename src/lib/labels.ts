@@ -244,3 +244,19 @@ export const MESSAGE_RECURRENCE: Record<Enums['message_recurrence'], string> = {
   semanal: 'Toda semana',
   mensal: 'Todo mês',
 }
+
+/** Quem paga manutenção e seguro do veículo anunciado. */
+export const COST_RESPONSIBILITY: Record<Enums['cost_responsibility'], string> = {
+  locador: 'Locador',
+  motorista: 'Motorista',
+  dividido: 'Dividido',
+}
+
+export const LISTING_POST_STATUS: Record<Enums['listing_post_status'], { label: string; tone: Tone }> = {
+  pendente: { label: 'Aguardando aprovação', tone: 'info' },
+  publicando: { label: 'Publicando', tone: 'info' },
+  publicada: { label: 'Publicada', tone: 'positive' },
+  recusada: { label: 'Recusada', tone: 'negative' },
+  falhou: { label: 'Falha ao publicar', tone: 'warning' },
+  cancelada: { label: 'Cancelada', tone: 'neutral' },
+}
