@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { requirePermission } from '@/lib/auth/session'
+import { can } from '@/lib/auth/permissions'
 import { dbError, uniqueViolation, validationError, type ActionResult } from '@/lib/actions'
 import { driverSchema } from '@/schemas/drivers'
 
@@ -12,14 +13,21 @@ const UNIQUE = {
   drivers_cnh_key: ['cnh_number', 'Já existe um motorista com esta CNH.'],
 } as const satisfies Record<string, [string, string]>
 
-export async function createDriverAction(input: unknown): Promise<ActionResult<{ id: string }>> {
-  await requirePermission('drivers.manage')
+/** leadId: motorista interessado aprovado de onde veio o cadastro (fica ligado a ele). */
+export async function createDriverAction(input: unknown, leadId?: string): Promise<ActionResult<{ id: string }>> {
+  const profile = await requirePermission('drivers.manage')
   const parsed = driverSchema.safeParse(input)
   if (!parsed.success) return validationError(parsed.error)
 
   const supabase = await createClient()
   const { data, error } = await supabase.from('drivers').insert(parsed.data).select('id').single()
   if (error || !data) return uniqueViolation(error, UNIQUE) ?? dbError(error)
+
+  if (leadId && z.uuid().safeParse(leadId).success && can(profile.role, 'drivers.leads')) {
+    const { error: linkError } = await supabase.rpc('driver_lead_link_driver', { p_lead: leadId, p_driver: data.id })
+    if (linkError) console.error('[motoristas] ligação com o interessado', linkError.message)
+    else revalidatePath(`/motoristas/interessados/${leadId}`)
+  }
 
   revalidatePath('/motoristas')
   revalidatePath('/dashboard')

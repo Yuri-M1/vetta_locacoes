@@ -83,6 +83,17 @@ locadora legada Vetta Locações (`00000000-0000-4000-a000-000000000001`, isenta
   pedido e confere que o veículo segue disponível) e o servidor publica no feed pela Graph API
   (`src/lib/integrations/instagram.ts`) com uma URL assinada de 1 h; o resultado volta por
   `platform_listing_post_result`. Um pedido em andamento por anúncio (índice único parcial).
+- **Motorista interessado** (botão "Cadastre-se" do anúncio pago): cada anúncio tem um código público
+  (`vehicle_listings.public_code`, imutável). `cadastromotorista.rodatrampo.com/{código}` é reescrito pelo
+  proxy (`src/proxy.ts`) para a rota pública `/cadastro-motorista/{código}`. O formulário (5 etapas,
+  `src/modules/driver-leads/lead-form.tsx`) chama Server Actions sem sessão que usam a service role só
+  depois de validar: `driver_lead_create` (limite de 5 por hora por hash de IP, status `enviando`) →
+  URLs de envio assinadas do bucket privado `driver-leads` → o navegador envia os arquivos →
+  `driver_lead_submit` (token do envio, arquivos conferidos no Storage, status `em_analise`, aviso no sino
+  dos administradores). E-mails ao motorista e aos administradores pelo Resend (`after()`). O
+  administrador analisa em `/motoristas/interessados` (`driver_lead_decide`; reprovar exige motivo) e,
+  aprovado, cadastra como motorista com os dados preenchidos (`driver_lead_link_driver`). O pg_cron
+  `rodatrampo-interessados-limpeza` apaga envios não concluídos em 2 dias.
 - Rotinas do sistema (mensageria, despesas recorrentes) percorrem as locadoras com o GUC de cada
   uma; locadora sem acesso não recebe envios.
 
@@ -203,6 +214,7 @@ scripts/               criação de admin, usuários demo, geração da marca, c
 | Multi-locadora com isolamento por RLS RESTRICTIVE e funções definer de dono `rt_definer` | A barreira continua no banco, inclusive para funções `security definer` antigas, sem reescrever cada uma |
 | Arte do anúncio desenhada no navegador (canvas) com modelo fixo, não por IA nem no servidor | Valores sempre exatos (IA erra números), sem custo por imagem e sem gastar CPU do Worker; a plataforma revisa a imagem antes de publicar |
 | Publicação no Instagram só depois da aprovação da plataforma, no feed (imagem 1080 × 1350 JPEG) | O @rodatrampo é a marca da plataforma: nada vai a público sem revisão. O Reels só aceita vídeo |
+| Cadastro do motorista interessado separado do cadastro de motoristas (`driver_leads`), visível só ao administrador; aprovado, vira motorista pelo formulário normal | O formulário público não pede CNH nem nascimento; dados de quem ainda não é cliente ficam fora da base operacional até a locadora decidir (minimização) |
 | Legenda montada no servidor a partir do banco (`vehicle_listing_ad`) e fotografia dos valores no pedido | O que a plataforma aprova corresponde ao que estava gravado no pedido, mesmo que a locadora mude o anúncio depois |
 | Pagamentos das locadoras pelo Asaas (cobrança avulsa por período) ou registrados manualmente no painel | Valor variável por veículo calculado no banco; o webhook libera o acesso; o vencimento continua do fim do período anterior se pago dentro da carência |
 | Pix copia e cola estático (BR Code) montado no PostgreSQL (`private.pix_brcode`, CRC16 no banco) com a chave da locadora | Sem PSP nem Pix dinâmico: o código sai com valor e referência da parcela; a baixa continua manual no financeiro |

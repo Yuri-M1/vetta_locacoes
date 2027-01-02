@@ -15,6 +15,7 @@ import { COST_RESPONSIBILITY, LISTING_POST_STATUS, VEHICLE_STATUS } from '@/lib/
 import { formatAdMoney, yearLabel, type ListingAd } from '@/modules/listings/format'
 import { approveListingPostAction, rejectListingPostAction } from '@/modules/platform/listings'
 import type { PlatformListingPost } from '@/modules/platform/queries'
+import { SignupLink } from '@/modules/driver-leads/signup-link'
 
 export function ListingReviewCard({ post, instagramReady }: { post: PlatformListingPost; instagramReady: boolean }) {
   const router = useRouter()
@@ -66,6 +67,13 @@ export function ListingReviewCard({ post, instagramReady }: { post: PlatformList
           <div><dt className="text-xs text-muted-foreground">Manutenção</dt><dd>{s.maintenance_by ? COST_RESPONSIBILITY[s.maintenance_by] : '—'}</dd></div>
           <div><dt className="text-xs text-muted-foreground">Seguro</dt><dd>{s.insurance_by ? COST_RESPONSIBILITY[s.insurance_by] : '—'}</dd></div>
         </dl>
+
+        {s.public_code && (
+          <div className="grid gap-1">
+            <p className="text-xs text-muted-foreground">Link “Cadastre-se” (botão do anúncio pago)</p>
+            <SignupLink code={s.public_code} compact />
+          </div>
+        )}
 
         {post.error && <p role="alert" className="rounded-lg bg-warning/10 p-2 text-sm text-warning">Última tentativa: {post.error}</p>}
         {post.review_note && <p className="text-sm"><span className="text-muted-foreground">Motivo da recusa:</span> {post.review_note}</p>}

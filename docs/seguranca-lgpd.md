@@ -98,6 +98,17 @@ A matriz da aplicação está em `src/lib/auth/permissions.ts`; o banco aplica a
   foto sem pessoas e com a placa fora do quadro, e a plataforma revisa antes de publicar. O token do
   Instagram é segredo do Worker; a arte fica no bucket privado e o Instagram a baixa por URL assinada de 1 h.
 
+- Motorista interessado (formulário público do anúncio): a página não tem sessão nem é indexada; o
+  servidor valida tudo (Zod) antes de usar a service role, e as funções `driver_signup_info`,
+  `driver_lead_create`, `driver_lead_submit` e `driver_lead_email_sent` só aceitam a service role. Limite de
+  5 cadastros por hora por conexão (hash SHA-256 do IP com sal, nunca o IP) e campo-armadilha para robôs.
+  O envio dos documentos usa URL assinada de um caminho gerado pelo servidor; a conclusão exige o token do
+  envio (só o hash fica no banco) e confere tipo e tamanho reais no Storage. Dados e documentos
+  (`driver_leads`, `driver_lead_files`, bucket privado `driver-leads`) são lidos só pelo **administrador**
+  da locadora do anúncio (RLS + isolamento por locadora); gerente e operador não veem. Cadastros não
+  concluídos são apagados em 2 dias. O consentimento (texto com o nome da locadora e data) fica gravado.
+  O e-mail à locadora leva só o nome do motorista; o resto fica no sistema.
+
 ## Storage
 
 | Bucket | Público | Leitura | Envio | Alteração/remoção |

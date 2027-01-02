@@ -41,19 +41,22 @@ export function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 }
 
-type Block =
+export type Block =
   | { type: 'p'; text: string }
   | { type: 'muted'; text: string }
   | { type: 'facts'; rows: [label: string, value: string][] }
   | { type: 'steps'; items: string[] }
 
-type Layout = {
+export type Layout = {
   preheader: string
   eyebrow: string
   title: string
   blocks: Block[]
-  cta: { label: string; href: string }
+  /** Botão principal (e-mails ao motorista interessado podem não ter). */
+  cta?: { label: string; href: string }
   tenantName: string
+  /** Substitui a linha "Mensagem automática … para os administradores de X" (e-mails a quem não é da locadora). */
+  footer?: string
   tone?: 'signal' | 'warning' | 'positive'
 }
 
@@ -101,7 +104,7 @@ function blockText(b: Block): string {
 export function renderLayout(l: Layout): { html: string; text: string } {
   const site = emailSiteUrl()
   const tone = TONES[l.tone ?? 'signal']
-  const name = escapeHtml(l.tenantName)
+  const footer = l.footer ?? `Mensagem automática do Rodatrampo para os administradores de ${l.tenantName}.`
   const html = `<!doctype html>
 <html lang="pt-BR">
   <head>
@@ -126,7 +129,7 @@ export function renderLayout(l: Layout): { html: string; text: string } {
           <tr><td style="padding:26px 28px 0;font-size:11px;line-height:16px;letter-spacing:3px;text-transform:uppercase;font-family:'Courier New',Courier,monospace;color:${tone}">${escapeHtml(l.eyebrow)}</td></tr>
           <tr><td style="padding:8px 28px 0;font-size:24px;line-height:31px;font-weight:bold;color:#F3F5F7">${escapeHtml(l.title)}</td></tr>
           ${l.blocks.map(renderBlock).join('\n          ')}
-          <tr><td style="padding:24px 28px 8px">
+          ${l.cta ? `<tr><td style="padding:24px 28px 8px">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
               <td align="center" bgcolor="#F5B82E" style="background:#F5B82E;border-radius:10px">
                 <a href="${escapeHtml(l.cta.href)}" style="display:block;padding:15px 24px;font-size:16px;line-height:20px;font-weight:bold;color:#0E1217;text-decoration:none;border-radius:10px">${escapeHtml(l.cta.label)}</a>
@@ -135,11 +138,11 @@ export function renderLayout(l: Layout): { html: string; text: string } {
           </td></tr>
           <tr><td style="padding:12px 28px 26px;font-size:12px;line-height:18px;color:#6B7684;text-align:center">
             Ou acesse <a href="${site}" style="color:#F5B82E;text-decoration:underline">${escapeHtml(site.replace(/^https?:\/\//, ''))}</a>
-          </td></tr>
+          </td></tr>` : '<tr><td style="padding:0 0 26px"></td></tr>'}
         </table>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
           <tr><td style="padding:20px 8px 0;font-size:12px;line-height:18px;color:#939EAC;text-align:center">
-            Mensagem automática do Rodatrampo para os administradores de ${name}.
+            ${escapeHtml(footer)}
           </td></tr>
           <tr><td style="padding:8px 8px 0;font-size:11px;line-height:16px;color:#6B7684;text-align:center">
             Rodatrampo é um sistema desenvolvido pela Vetta Locações (CNPJ 41.221.432/0001-00), que detém todos os direitos autorais.
@@ -155,9 +158,8 @@ export function renderLayout(l: Layout): { html: string; text: string } {
     l.title.toUpperCase(),
     '',
     ...l.blocks.map(blockText).flatMap((t) => [t, '']),
-    `${l.cta.label}: ${l.cta.href}`,
-    '',
-    `Mensagem automática do Rodatrampo para os administradores de ${l.tenantName}.`,
+    ...(l.cta ? [`${l.cta.label}: ${l.cta.href}`, ''] : []),
+    footer,
   ].join('\n')
   return { html, text }
 }

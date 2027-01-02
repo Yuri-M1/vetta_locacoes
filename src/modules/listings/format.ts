@@ -8,6 +8,8 @@ export type BaseKind = Enums['vehicle_base_kind']
 /** Dados da arte e da legenda (public.vehicle_listing_ad). Sem anúncio, os campos do anúncio vêm nulos. */
 export type ListingAd = {
   listing_id: string | null
+  /** Código do link público de cadastro do motorista interessado. */
+  public_code: string | null
   vehicle_id: string
   brand: string
   model: string

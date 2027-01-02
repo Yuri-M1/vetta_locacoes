@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ChevronRight, Plus, Users } from 'lucide-react'
+import { ChevronRight, Plus, UserPlus, Users } from 'lucide-react'
 import { requirePermission } from '@/lib/auth/session'
+import { can } from '@/lib/auth/permissions'
+import { countPendingLeads } from '@/modules/driver-leads/queries'
 import { PageHeader } from '@/components/layout/page-header'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/common/empty-state'
@@ -19,12 +21,16 @@ import { DRIVER_FILTERS, listDrivers, PAGE_SIZE } from '@/modules/drivers/querie
 export const metadata: Metadata = { title: 'Motoristas' }
 
 export default async function DriversPage({ searchParams }: PageProps<'/motoristas'>) {
-  await requirePermission('drivers.manage')
+  const profile = await requirePermission('drivers.manage')
+  const canLeads = can(profile.role, 'drivers.leads')
   const sp = await searchParams
   const q = firstParam(sp.q)
   const filter = firstParam(sp.situacao)
   const page = parsePage(sp.pagina)
-  const { drivers, total, today, alertDays } = await listDrivers({ q, filter, page })
+  const [{ drivers, total, today, alertDays }, pendingLeads] = await Promise.all([
+    listDrivers({ q, filter, page }),
+    canLeads ? countPendingLeads() : Promise.resolve(0),
+  ])
   const filtered = Boolean(q || filter)
 
   return (
@@ -32,7 +38,19 @@ export default async function DriversPage({ searchParams }: PageProps<'/motorist
       <PageHeader
         title="Motoristas"
         description={`${total} ${total === 1 ? 'motorista' : 'motoristas'}${filtered ? (total === 1 ? ' encontrado' : ' encontrados') : (total === 1 ? ' cadastrado' : ' cadastrados')}`}
-        actions={<Button asChild><Link href="/motoristas/novo"><Plus /> Novo motorista</Link></Button>}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {canLeads && (
+              <Button asChild variant="outline">
+                <Link href="/motoristas/interessados" data-testid="leads-link">
+                  <UserPlus /> Interessados
+                  {pendingLeads > 0 && <span className="ml-1 rounded-full bg-signal px-1.5 text-xs font-bold text-asphalt tabular-nums">{pendingLeads}</span>}
+                </Link>
+              </Button>
+            )}
+            <Button asChild><Link href="/motoristas/novo"><Plus /> Novo motorista</Link></Button>
+          </div>
+        }
       />
       <ListToolbar placeholder="Buscar por nome ou CPF" filters={[...DRIVER_FILTERS]} />
 

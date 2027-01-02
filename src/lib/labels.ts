@@ -260,3 +260,25 @@ export const LISTING_POST_STATUS: Record<Enums['listing_post_status'], { label: 
   falhou: { label: 'Falha ao publicar', tone: 'warning' },
   cancelada: { label: 'Cancelada', tone: 'neutral' },
 }
+
+/** Cadastro do motorista interessado (link "Cadastre-se" do anúncio). */
+export const DRIVER_LEAD_STATUS: Record<Enums['driver_lead_status'], { label: string; tone: Tone }> = {
+  enviando: { label: 'Enviando', tone: 'neutral' },
+  em_analise: { label: 'Em análise', tone: 'info' },
+  aprovado: { label: 'Aprovado', tone: 'positive' },
+  reprovado: { label: 'Reprovado', tone: 'negative' },
+}
+
+export const LEAD_APPS = { uber: 'Uber', '99': '99', indrive: 'inDrive', particular: 'Particular', outro: 'Outro' } as const
+export type LeadApp = keyof typeof LEAD_APPS
+
+export const LEAD_APP_EXPERIENCE = { '0-1': '0 a 1 ano', '1-2': '1 a 2 anos', '2-4': '2 a 4 anos', '4+': 'Mais de 4 anos' } as const
+export type LeadAppExperience = keyof typeof LEAD_APP_EXPERIENCE
+
+export const LEAD_FILE_KINDS = {
+  comprovante_residencia: 'Comprovante de residência',
+  cnh: 'CNH',
+  prints_app: 'Prints do aplicativo',
+  selfie_documento: 'Foto segurando um documento',
+} as const
+export type LeadFileKind = keyof typeof LEAD_FILE_KINDS

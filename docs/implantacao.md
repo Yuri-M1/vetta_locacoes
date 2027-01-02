@@ -376,6 +376,23 @@ imagem. Limite da Meta: cerca de 100 publicações pela API a cada 24 horas por 
 falhar, o pedido fica como "Falha ao publicar" com o motivo e pode ser aprovado de novo; um pedido parado
 em "Publicando" por mais de 10 minutos também pode ser reenviado — confira antes no perfil se ele não saiu.
 
+### Cadastro do motorista interessado (migration `20270114000100_motoristas_interessados.sql`)
+
+O botão "Cadastre-se" do anúncio pago aponta para `https://cadastromotorista.rodatrampo.com/{código}` (o
+link de cada veículo aparece na aba **Anúncio** e no /admin/anuncios). Para o subdomínio funcionar:
+
+1. Aplique a migration (`npx supabase db push`).
+2. No painel da Cloudflare: Workers e Pages > o Worker do Rodatrampo > Configurações > Domínios e rotas >
+   **Adicionar domínio personalizado** `cadastromotorista.rodatrampo.com` (a zona rodatrampo.com já está na
+   Cloudflare; o DNS e o certificado são criados automaticamente).
+3. Confira: `https://cadastromotorista.rodatrampo.com/` leva à landing, e o link de um anúncio ativo abre o
+   formulário. Outro endereço? Defina `NEXT_PUBLIC_DRIVER_SIGNUP_URL` (ex.: `https://cadastro.exemplo.com`)
+   antes do build e adicione esse domínio ao Worker.
+
+Os e-mails (confirmação, aviso à locadora e resultado) usam o Resend já configurado; sem `RESEND_API_KEY`
+o fluxo funciona sem e-mails. A resposta do motorista vai para o e-mail cadastrado em Configurações >
+Empresa, então confira que ele está preenchido.
+
 ## 4. Verificação pós-implantação
 
 - Login, recuperação de senha (e-mail chega e o link funciona) e logout.

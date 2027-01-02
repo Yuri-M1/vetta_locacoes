@@ -21,7 +21,7 @@ import { DRIVER_APPS, DRIVER_STATUS, MARITAL_STATUS } from '@/lib/labels'
 import { DRIVER_STEPS, driverSchema, type DriverData, type DriverInput } from '@/schemas/drivers'
 import { createDriverAction, updateDriverAction } from './actions'
 
-export function DriverForm({ driverId, defaults }: { driverId?: string; defaults: DriverInput }) {
+export function DriverForm({ driverId, defaults, leadId }: { driverId?: string; defaults: DriverInput; leadId?: string }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const form = useForm<DriverInput, unknown, DriverData>({ resolver: zodResolver(driverSchema), defaultValues: defaults, mode: 'onTouched' })
@@ -35,7 +35,7 @@ export function DriverForm({ driverId, defaults }: { driverId?: string; defaults
   function submit() {
     startTransition(async () => {
       const values = form.getValues()
-      const result = driverId ? await updateDriverAction(driverId, values) : await createDriverAction(values)
+      const result = driverId ? await updateDriverAction(driverId, values) : await createDriverAction(values, leadId)
       if (!result.ok) {
         applyFieldErrors(result, form.setError)
         toast.error(result.error)

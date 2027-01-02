@@ -11,6 +11,7 @@ import { listingSchema } from '@/schemas/listings'
 
 const ad: ListingAd = {
   listing_id: '00000000-0000-0000-0000-0000000000c1',
+  public_code: 'dolphin01x',
   vehicle_id: '00000000-0000-0000-0000-0000000000e1',
   brand: 'BYD',
   model: 'Dolphin',

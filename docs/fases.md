@@ -1061,3 +1061,42 @@ form-values, queries, actions, listing-panel, listing-posts, listing-tab); `src/
 
 **Pendências**: configurar a conta do Instagram (docs/implantacao.md, "Instagram @rodatrampo") e subir
 `INSTAGRAM_ACCESS_TOKEN`/`INSTAGRAM_USER_ID` ao Worker.
+
+## Cadastro do motorista interessado — 01/01/2027
+
+Pedido: o anúncio pago no Instagram terá o botão "Cadastre-se aqui", que abre um formulário com os mesmos
+campos do modelo enviado (Conexxa Locações), hospedado em cadastromotorista.rodatrampo.com. O motorista
+recebe e-mail de que o cadastro está em análise pela locadora do anúncio; o administrador da locadora
+recebe e-mail, vê todos os dados no Rodatrampo e aprova ou reprova (com motivo, normalmente documentos);
+o motorista recebe o resultado por e-mail e a conversa segue por e-mail ou WhatsApp. Decisão do usuário:
+**só aprova; cadastro depois** (aprovado, a locadora cadastra como motorista com os dados preenchidos).
+
+**Implementado**
+- Link de cadastro por anúncio (`cadastromotorista.rodatrampo.com/{código}`), mostrado na aba Anúncio do
+  veículo e no cartão do /admin/anuncios, com botões de copiar e abrir. Anúncio pausado não aceita cadastros.
+- Formulário público em 5 etapas, pensado para o celular: dados pessoais (nome, RG, CPF, WhatsApp, e-mail,
+  Instagram), endereço de moradia e de pernoite do carro ("mesmo endereço") com comprovante, rotina
+  (km por dia, horário, aplicativos, tempo de aplicativo, Black, particular, garagem, modelo de interesse já
+  preenchido com o veículo, caução e aluguel, outra atividade, experiência com elétrico), duas referências
+  e documentos (CNH obrigatória, até 6 prints do app, selfie com documento) com autorização LGPD em nome da
+  locadora. Fotos comprimidas no navegador; arquivos até 10 MB; origem do anúncio (utm_*, fbclid) guardada.
+- E-mails: confirmação ao motorista ("em análise pela {locadora}", resposta vai para o e-mail da locadora),
+  aviso aos administradores com o link da análise (só o nome do motorista) e resultado da análise
+  (aprovado, ou reprovado com o motivo). Aviso também no sino do sistema.
+- **Motoristas › Interessados** (só administrador; botão com a quantidade em análise na lista de
+  motoristas): lista por situação e página com todos os dados, documentos (links de 10 min), WhatsApp e
+  e-mail do motorista e das referências, **Aprovar** (recado opcional) ou **Reprovar** (motivo obrigatório),
+  possibilidade de mudar a decisão e **Reenviar e-mail**. Aprovado: **Cadastrar como motorista** abre o
+  cadastro preenchido (nome, CPF, RG, e-mail, celular, aplicativos, tempo de app e observações com
+  endereços e referências); a locadora completa nascimento e CNH e o motorista fica ligado ao interessado.
+
+**Arquivos**: migration `20270114000100_motoristas_interessados.sql`; `src/modules/driver-leads/*`;
+`src/schemas/driver-leads.ts`; `src/app/cadastro-motorista/[code]/page.tsx`;
+`src/app/(app)/motoristas/interessados/*`; `src/proxy.ts` (subdomínio); `renderLayout` com botão e rodapé
+opcionais.
+
+**Testes**: pgTAP 25 (31); unitários `interessados.test.ts` (17); E2E `interessados.spec.ts`.
+
+**Pendências**: aplicar a migration na nuvem; adicionar o domínio personalizado
+`cadastromotorista.rodatrampo.com` ao Worker (docs/implantacao.md, "Cadastro do motorista interessado").
+Arquivos de cadastros não concluídos (apagados após 2 dias) ficam no bucket até uma limpeza manual.
